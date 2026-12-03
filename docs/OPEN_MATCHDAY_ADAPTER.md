@@ -1,0 +1,31 @@
+# Open-Matchday source adapter notes
+
+## Source verified
+
+- Repository: https://github.com/oladeeayo/open-matchday
+- Season code: `2627` (2026/27)
+- Summary: `build_summary.json`
+- Raw CSV base: `https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data`
+- Upstream README describes access as free for non-commercial use. Commercial use must not be assumed to be permitted; review the upstream license and attribution terms first.
+
+## Supported competitions
+
+The project manifest `config/data_sources.json` maps all 12 target competitions to their exact upstream folders.
+
+## Observed CSV formats
+
+- Fixtures: `gw,date,time,home,away`
+- Results: `gw,date,time,home,away,ft_home,ft_away,ft_result,ht_home,ht_away,ht_result,home_shots,away_shots,home_target,away_target,home_fouls,away_fouls,home_corners,away_corners,home_corners_1h,away_corners_1h,home_corners_2h,away_corners_2h,home_yellow,away_yellow,home_red,away_red,goal_minutes,source`
+- Detailed odds: `match_id,event_id,bookmaker,market,scope,line,selection,selection_index,odds,odds_open`
+
+## Critical controls before model use
+
+1. The upstream fixtures/results CSVs do not expose a canonical kickoff timezone. The data dictionary describes a fixed CET-1 convention for `time`; this must be normalized carefully and must not be mistaken for each venue's local timezone.
+2. The observed detailed odds file has no explicit observation timestamp. Do not treat `odds` as a historically available price at a known prediction cutoff. It can support market inventory/coverage exploration, but strict odds-based backtests need a timestamped odds source.
+3. Results statistics are post-match. They are valid for historical feature engineering only after the match is completed and only for later predictions.
+4. The source summary reports daily totals and warnings; capture it with every sync. A successful download is not proof that every competition is complete.
+5. Preserve raw source files and source commit/retrieval metadata separately from normalized project tables.
+
+## Verified source snapshot
+
+The source `build_summary.json` inspected for this adapter was generated at `2026-12-02T20:56:31Z`. The 12 mapped competitions were present in that summary. Counts and freshness are snapshot-specific and must be refreshed on every run.
