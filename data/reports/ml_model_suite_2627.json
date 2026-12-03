@@ -1,0 +1,35 @@
+{
+  "generated_at_utc": "2026-12-03T17:21:31.859899+00:00",
+  "information_cutoff": "Earlier source-local calendar dates only; target-day results excluded.",
+  "iterations_per_match_per_model": 100000,
+  "minimum_training_matches": 60,
+  "available_prior_match_rows": 1752,
+  "cold_start_fallback_rows": 136,
+  "models": {
+    "xgboost": {
+      "predictions": 4151,
+      "matches": 1752,
+      "accuracy": 0.4469178082191781,
+      "log_loss": 1.0561450962765386,
+      "brier_score": 0.6369949968962333
+    },
+    "lightgbm": {
+      "predictions": 4151,
+      "matches": 1752,
+      "accuracy": 0.4537671232876712,
+      "log_loss": 1.0509077302243577,
+      "brier_score": 0.6336200600551363
+    }
+  },
+  "feature_inputs": [
+    "competition",
+    "prior full-time goals",
+    "time-decayed expected goals",
+    "pre-match Elo"
+  ],
+  "limitations": [
+    "Current-season results are the only supervised score-training labels.",
+    "Cold-start forecasts use the time-decayed Poisson rate until 60 settled prior matches exist.",
+    "No odds, lineup, xG or player-availability features are used in these tree models."
+  ]
+}

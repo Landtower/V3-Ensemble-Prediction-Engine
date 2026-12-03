@@ -1,0 +1,42 @@
+{
+  "generated_at_utc": "2026-12-03T17:24:06.862913+00:00",
+  "prediction_rows": 1752,
+  "settled_rows": 598,
+  "models": [
+    "model_a_poisson",
+    "xg_skellam",
+    "time_decayed_poisson",
+    "elo_adjusted_poisson",
+    "dixon_coles",
+    "bivariate_poisson",
+    "bayesian_gamma_poisson",
+    "xgboost",
+    "lightgbm"
+  ],
+  "simulations_per_match": 100000,
+  "stacking": "chronological simplex-weighted probability and expected-goal blend; minimum 30 prior settled matches else equal weights",
+  "calibration": "temperature scaling fit only to earlier dates' out-of-sample ensemble predictions; minimum 30 else identity",
+  "markets": [
+    "1X2",
+    "over/under goals",
+    "BTTS",
+    "correct score",
+    "first half",
+    "team goals"
+  ],
+  "bootstrap": {
+    "resamples": 1000,
+    "brier_95pct": [
+      0.6008201579558693,
+      0.6385324397448251
+    ],
+    "log_loss_95pct": [
+      1.005482608490446,
+      1.059045928630597
+    ]
+  },
+  "limitations": [
+    "Scenario rows are goal-rate stresses; lineup/player effects and timestamped odds are unavailable.",
+    "Base-model probabilities and score rates are averaged; independent model dependence is not explicitly modeled."
+  ]
+}
