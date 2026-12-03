@@ -22,7 +22,7 @@ The initial Model A is an independent-Poisson score baseline using only full-tim
 - Home and away scoring/conceding rates are estimated separately, with league averages and fixed pseudo-count priors to shrink small team samples.
 - The model uses an expanding history. It excludes every match from the target's source-local calendar date because reliable kickoff UTC offsets are unavailable; this avoids using a same-day result that may have started earlier in another timezone.
 - The forecast is generated before actual goals and result labels are attached. The backtest reports 1X2 accuracy, log loss, multiclass Brier score, and home/away goal MAE.
-- The current snapshot only includes 2026/27 season-to-date results, so early fixtures have a cold start and there is no previous-season warm start.
+- The current snapshot only includes 2026/27 season-to-date results, so early fixtures have a cold start and there is no previous-season warm start.\n- Every fixture is also sampled 100,000 times per current forecast stream (team-rate Poisson Model A and league-average benchmark) using deterministic match/model seeds. These Monte Carlo draws produce 1X2, goals-total, both-teams-to-score, team-goals and most-likely-score estimates; the analytical probabilities remain available for backtest metrics.
 - This baseline does not use odds, lineups, or post-match statistics. It is a starting point for comparison, not a performance claim or betting recommendation.
 
 ## Market coverage
