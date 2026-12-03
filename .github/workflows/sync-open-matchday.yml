@@ -36,7 +36,7 @@ jobs:
         run: python src/v3_engine/ingest_openplay_xg.py
       - name: Generate leakage-safe xG Skellam forecasts
         run: python src/v3_engine/xg_skellam.py
-      - name: Generate Model A walk-forward baseline
+      - name: Generate expanding-window statistical models\n        run: python src/v3_engine/statistical_models.py\n      - name: Generate Model A walk-forward baseline
         run: python src/v3_engine/model_a_baseline.py
       - name: Generate first-half walk-forward forecasts
         run: python src/v3_engine/first_half_baseline.py
