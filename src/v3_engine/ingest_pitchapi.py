@@ -35,10 +35,10 @@ LEAGUES = {
     "ESP-LA-LIGA": ("Spain", ("LaLiga", "La Liga")),
     "ITA-SERIE-A": ("Italy", ("Serie A",)),
     "FRA-LIGUE-1": ("France", ("Ligue 1",)),
-    "NED-EREDIVISIE": ("Netherlands", ("Eredivisie",)),
-    "POR-PRIMEIRA-LIGA": ("Portugal", ("Liga Portugal", "Primeira Liga")),
+    "NED-EREDIVISIE": ("Netherlands", ("Eredivisie", "Dutch Eredivisie")),
+    "POR-PRIMEIRA-LIGA": ("Portugal", ("Liga Portugal", "Liga Portugal Betclic", "Primeira Liga")),
     "TUR-SUPER-LIG": ("Türkiye", ("Super Lig", "Süper Lig")),
-    "TUR-1-LIG": ("Türkiye", ("1. Lig",)),
+    "TUR-1-LIG": ("Türkiye", ("1. Lig", "TFF 1. Lig", "Trendyol 1. Lig")),
     "JPN-J1-LEAGUE": ("Japan", ("J. League", "J League", "J1 League")),
 }
 PLAYER_FIELDS = [
@@ -65,7 +65,7 @@ COUNTRY_ALIASES = {
     "england": {"gb", "gbr", "uk", "eng", "england", "united kingdom", "great britain"},
     "germany": {"de", "deu", "ger", "germany"}, "spain": {"es", "esp", "spain"},
     "italy": {"it", "ita", "italy"}, "france": {"fr", "fra", "france"},
-    "netherlands": {"nl", "nld", "netherlands", "holland"}, "portugal": {"pt", "prt", "portugal"},
+    "netherlands": {"nl", "nld", "ned", "netherlands", "holland"}, "portugal": {"pt", "prt", "por", "portugal"},
     "turkiye": {"tr", "tur", "turkey", "türkiye"}, "japan": {"jp", "jpn", "japan"},
 }
 
