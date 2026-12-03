@@ -1,11 +1,32 @@
 {
-  "generated_at_utc": "2026-12-03T15:47:34.056552+00:00",
+  "generated_at_utc": "2026-12-03T16:04:11.895785+00:00",
   "model": "Model A score-only independent-Poisson baseline",
   "method": "Expanding same-competition history; only matches on earlier source-local calendar dates are used. All matches on the target date are excluded because source kickoff UTC offsets are unavailable.",
   "feature_inputs": [
     "prior full-time home and away goals"
   ],
   "market_odds_used": false,
+  "simulation": {
+    "method": "Independent Poisson Monte Carlo with deterministic match/model seeds",
+    "iterations_per_match_per_model": 100000,
+    "streams": [
+      "team-rate Poisson Model A",
+      "league-average benchmark"
+    ],
+    "simulated_markets": [
+      "1X2",
+      "totals 1.5-5.5",
+      "BTTS",
+      "team goals 0.5-2.5",
+      "most likely exact score"
+    ],
+    "not_yet_available": [
+      "first-half markets",
+      "lineup/player scenarios",
+      "xG-based markets",
+      "odds-based markets"
+    ]
+  },
   "fixture_predictions": 4151,
   "completed_matches_evaluated": 1752,
   "cold_start_predictions": 20,
