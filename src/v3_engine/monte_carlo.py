@@ -7,7 +7,7 @@ import hashlib
 import numpy as np
 
 DEFAULT_ITERATIONS = 100_000
-TOTAL_LINES = (1.5, 2.5, 3.5, 4.5, 5.5)
+TOTAL_LINES = (0.5, 1.5, 2.5, 3.5, 4.5, 5.5)
 TEAM_GOAL_LINES = (0.5, 1.5, 2.5)
 
 
