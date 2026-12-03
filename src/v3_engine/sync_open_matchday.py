@@ -83,7 +83,7 @@ def sync(output_root: Path = DEFAULT_OUTPUT) -> dict:
         "retrieved_at_utc": retrieved_at.isoformat(),
         "upstream_commit": commit_sha,
         "summary_generated_utc": summary.get("generated_utc"),
-        "snapshot_directory": str(snapshot_dir.relative_to(ROOT)),
+        "snapshot_directory": str(snapshot_dir.resolve()),
         "downloaded_count": len(downloaded),
         "missing_count": len(missing),
         "failure_count": len(failures),
