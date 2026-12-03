@@ -20,6 +20,7 @@ v3-validate-open-matchday = "v3_engine.validate_open_matchday:main"
 v3-normalize-open-matchday = "v3_engine.normalize_open_matchday:main"
 v3-model-a-backtest = "v3_engine.model_a_baseline:main"
 v3-first-half-backtest = "v3_engine.first_half_baseline:main"
+v3-ingest-openplay-xg = "v3_engine.ingest_openplay_xg:main"
 
 [project.optional-dependencies]
 dev = [
