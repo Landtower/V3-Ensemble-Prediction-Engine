@@ -1,0 +1,55 @@
+{
+  "generated_at_utc": "2026-12-03T16:54:35.850856+00:00",
+  "information_cutoff": "Earlier source-local calendar dates only; target-day results excluded.",
+  "iterations_per_match_per_model": 100000,
+  "models": {
+    "bayesian_gamma_poisson": {
+      "predictions": 4151,
+      "matches": 1752,
+      "accuracy": 0.4560502283105023,
+      "log_loss": 1.06549301750872,
+      "brier_score": 0.6380019655415532
+    },
+    "bivariate_poisson": {
+      "predictions": 4151,
+      "matches": 1752,
+      "accuracy": 0.4577625570776256,
+      "log_loss": 1.070411464842304,
+      "brier_score": 0.6398092672842471
+    },
+    "dixon_coles": {
+      "predictions": 4151,
+      "matches": 1752,
+      "accuracy": 0.4549086757990868,
+      "log_loss": 1.0687480496720325,
+      "brier_score": 0.638946537089955
+    },
+    "elo_adjusted_poisson": {
+      "predictions": 4151,
+      "matches": 1752,
+      "accuracy": 0.4611872146118721,
+      "log_loss": 1.0660298541096263,
+      "brier_score": 0.6375995934260276
+    },
+    "time_decayed_poisson": {
+      "predictions": 4151,
+      "matches": 1752,
+      "accuracy": 0.4549086757990868,
+      "log_loss": 1.0672714986572378,
+      "brier_score": 0.6385258072335619
+    }
+  },
+  "prediction_rows": 20755,
+  "markets": [
+    "1X2",
+    "total goals 0.5-5.5",
+    "BTTS",
+    "team goals 0.5-2.5",
+    "most likely score"
+  ],
+  "limitations": [
+    "Elo uses a transparent fixed K-factor and is not yet optimized.",
+    "Dixon-Coles rho is a documented fixed prior and is not yet fitted.",
+    "Player availability and lineup timing are unavailable and are not inferred."
+  ]
+}
