@@ -1,0 +1,30 @@
+{
+  "generated_at_utc": "2026-12-03T16:40:44.896121+00:00",
+  "model": "OpenPlay xG time-decayed independent-Poisson / Skellam score-difference model",
+  "information_cutoff": "Historical xG availability date must be strictly earlier than fixture local date.",
+  "historical_xg_rows": 21555,
+  "supported_competitions": [
+    "ENG-PREMIER-LEAGUE",
+    "ESP-LA-LIGA",
+    "FRA-LIGUE-1",
+    "GER-BUNDESLIGA",
+    "ITA-SERIE-A"
+  ],
+  "fixture_predictions": 1752,
+  "iterations_per_match_per_model": 100000,
+  "half_life_days": 730.0,
+  "prior_strength": 8.0,
+  "evaluated_completed_matches": 598,
+  "overall": {
+    "matches": 598,
+    "accuracy": 0.4899665551839465,
+    "log_loss": 1.0359590518754362,
+    "brier_score": 0.6226787589762539
+  },
+  "source": "OpenPlay data-v0.1.0 (Noah Bair), CC BY 4.0",
+  "limitations": [
+    "Pinned xG ends in 2025/26; no current-season xG is available.",
+    "Coverage is limited to five competitions; unsupported leagues are omitted.",
+    "This is an xG score-difference model, not a player or lineup model."
+  ]
+}
