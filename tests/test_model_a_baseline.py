@@ -4,6 +4,7 @@ import json
 import pytest
 
 from v3_engine import model_a_baseline as model
+from v3_engine.monte_carlo import simulate_match
 
 
 def _write_csv(path, fields, rows):
@@ -67,3 +68,14 @@ def test_outcome_probabilities_are_finite_and_normalized():
     probabilities = model.outcome_probabilities(1.4, 1.1)
     assert all(0 <= value <= 1 for value in probabilities)
     assert sum(probabilities) == pytest.approx(1.0)
+
+
+def test_monte_carlo_is_reproducible_and_returns_requested_markets():
+    first = simulate_match(1.4, 1.1, match_id="sample-1", model_id="poisson_model_a", iterations=5000)
+    second = simulate_match(1.4, 1.1, match_id="sample-1", model_id="poisson_model_a", iterations=5000)
+    assert first == second
+    assert first["iterations"] == 5000
+    assert sum(first[f"prob_{outcome}"] for outcome in ("home_win", "draw", "away_win")) == pytest.approx(1.0)
+    assert 0 <= first["prob_btts_yes"] <= 1
+    assert 0 <= first["prob_over_2_5"] <= 1
+    assert "-" in first["most_likely_score"]
