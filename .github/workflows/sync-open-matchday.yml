@@ -25,11 +25,9 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run source sync
-        run: |
-          python src/v3_engine/sync_open_matchday.py
+        run: python src/v3_engine/sync_open_matchday.py
       - name: Validate imported source data
-        run: |
-          python src/v3_engine/validate_open_matchday.py || echo "Validation found issues; reports will be committed for review."
+        run: python src/v3_engine/validate_open_matchday.py
       - name: Commit updated source snapshot
         run: |
           git config user.name "github-actions[bot]"
@@ -41,3 +39,14 @@ jobs:
             git commit -m "data: refresh Open-Matchday 2026/27 snapshot"
             git push origin main
           fi
+      - name: Preserve reports for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-matchday-sync-reports
+          path: |
+            data/raw/open_matchday/current/sync_report.json
+            data/reports/quality_summary.json
+            data/reports/import_inventory.csv
+            data/reports/import_errors.csv
+          if-no-files-found: ignore
