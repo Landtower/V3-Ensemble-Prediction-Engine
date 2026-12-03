@@ -1,0 +1,316 @@
+"""Optional free PitchAPI enrichment sync for player form and matchday lineups.
+
+Set PITCHAPI_API_KEY to enable. The API's free tier provides 15,000 requests/day.
+This importer preserves response envelopes under data/raw and normalized rows under
+data/processed. It never treats unconfirmed predicted lineups as confirmed.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import time
+import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[2]
+MANIFEST = ROOT / "config" / "data_sources.json"
+FIXTURES = ROOT / "data" / "processed" / "fixtures_2627.csv"
+RAW = ROOT / "data" / "raw" / "pitchapi" / "current"
+PLAYER_ROWS = ROOT / "data" / "processed" / "pitchapi_player_match_stats.csv"
+LINEUP_ROWS = ROOT / "data" / "processed" / "pitchapi_lineups.csv"
+REPORT = ROOT / "data" / "reports" / "pitchapi_import.json"
+BASE_URL = "https://api.pitchapi.dev/v1"
+LEAGUES = {
+    "ENG-PREMIER-LEAGUE": ("England", ("Premier League",)),
+    "ENG-CHAMPIONSHIP": ("England", ("Championship", "EFL Championship")),
+    "GER-BUNDESLIGA": ("Germany", ("Bundesliga",)),
+    "GER-2-BUNDESLIGA": ("Germany", ("2. Bundesliga",)),
+    "ESP-LA-LIGA": ("Spain", ("LaLiga", "La Liga")),
+    "ITA-SERIE-A": ("Italy", ("Serie A",)),
+    "FRA-LIGUE-1": ("France", ("Ligue 1",)),
+    "NED-EREDIVISIE": ("Netherlands", ("Eredivisie",)),
+    "POR-PRIMEIRA-LIGA": ("Portugal", ("Liga Portugal", "Primeira Liga")),
+    "TUR-SUPER-LIG": ("Türkiye", ("Super Lig", "Süper Lig")),
+    "TUR-1-LIG": ("Türkiye", ("1. Lig",)),
+    "JPN-J1-LEAGUE": ("Japan", ("J. League", "J League")),
+}
+PLAYER_FIELDS = [
+    "competition_id", "season", "match_id", "match_date_utc", "kickoff_utc",
+    "home_team", "away_team", "home_team_id", "away_team_id", "team_id",
+    "player_id", "player_name", "minutes", "rating", "xg", "xa", "goals",
+    "assists", "source_url", "retrieved_at_utc",
+]
+LINEUP_FIELDS = [
+    "competition_id", "season", "match_id", "match_date_utc", "kickoff_utc",
+    "home_team", "away_team", "team_id", "side", "confirmed", "lineup_type",
+    "formation", "player_id", "player_name", "is_starting", "position_id",
+    "retrieved_at_utc", "source_url",
+]
+
+
+def normalize(value: object) -> str:
+    text = unicodedata.normalize("NFKD", str(value or ""))
+    text = "".join(ch for ch in text if not unicodedata.combining(ch)).casefold()
+    return " ".join("".join(ch if ch.isalnum() else " " for ch in text).split())
+
+
+def read_csv(path: Path) -> list[dict[str, str]]:
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def write_csv(path: Path, fields: list[str], rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def unwrap(payload: dict, key: str | None = None):
+    data = payload.get("data", payload)
+    if key and isinstance(data, dict):
+        return data.get(key, [])
+    return data
+
+
+def get_json(path: str, api_key: str, params: dict | None = None) -> dict:
+    query = "?" + urlencode(params) if params else ""
+    url = f"{BASE_URL}{path}{query}"
+    request = Request(url, headers={"X-API-KEY": api_key, "Accept": "application/json"})
+    for attempt in range(4):
+        try:
+            with urlopen(request, timeout=30) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except HTTPError as error:
+            if error.code == 404:
+                return {}
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                raise RuntimeError(f"PitchAPI request failed with HTTP {error.code}: {path}") from error
+            retry_after = error.headers.get("Retry-After", "")
+            delay = float(retry_after) if retry_after.isdigit() else 2 ** attempt
+            time.sleep(min(delay, 30))
+        except (URLError, TimeoutError) as error:
+            if attempt == 3:
+                raise RuntimeError(f"PitchAPI request failed: {path}: {error}") from error
+            time.sleep(2 ** attempt)
+    raise RuntimeError(f"PitchAPI request failed after retries: {path}")
+
+
+def scalar_stats(player_row: dict) -> dict[str, float | int | None]:
+    """Read stats by stable keys, accepting the documented group/items envelope."""
+    wanted = {
+        "minutes": ("minutes", "minutes_played"),
+        "rating": ("rating",),
+        "xg": ("xg", "expected_goals"),
+        "xa": ("xa", "expected_assists"),
+        "goals": ("goals",),
+        "assists": ("assists",),
+    }
+    values: dict[str, float | int | None] = {name: None for name in wanted}
+    for group in player_row.get("stats", []) or []:
+        if not isinstance(group, dict):
+            continue
+        for item in group.get("items", group.get("stats", [])) or []:
+            if not isinstance(item, dict):
+                continue
+            key = normalize(item.get("key", ""))
+            for output, aliases in wanted.items():
+                if key not in aliases:
+                    continue
+                value = item.get("value")
+                if value is None:
+                    continue
+                try:
+                    number = float(value)
+                    values[output] = int(number) if output in ("minutes", "goals", "assists") else number
+                except (TypeError, ValueError):
+                    pass
+    return values
+
+
+def player_rows(payload: dict, match: dict, competition_id: str, season: str,
+                retrieved_at: str) -> list[dict]:
+    data = unwrap(payload)
+    if isinstance(data, dict):
+        data = data.get("players", [])
+    if not isinstance(data, list):
+        return []
+    home = match.get("home_team") or match.get("home") or {}
+    away = match.get("away_team") or match.get("away") or {}
+    home_id, away_id = str(home.get("id") or home.get("team_id") or ""), str(away.get("id") or away.get("team_id") or "")
+    rows = []
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        player = item.get("player") or {}
+        team = item.get("team") or {}
+        team_id = str(item.get("team_id") or team.get("id") or team.get("team_id") or "")
+        p_id = str(player.get("id") or item.get("player_id") or "")
+        if not p_id or not team_id:
+            continue
+        row = {
+            "competition_id": competition_id, "season": season,
+            "match_id": str(match.get("id") or match.get("match_id") or ""),
+            "match_date_utc": str(match.get("date") or match.get("starts_at") or "")[:10],
+            "kickoff_utc": str(match.get("starts_at") or match.get("time_utc") or ""),
+            "home_team": str(home.get("name") or ""), "away_team": str(away.get("name") or ""),
+            "home_team_id": home_id, "away_team_id": away_id, "team_id": team_id,
+            "player_id": p_id, "player_name": str(player.get("name") or item.get("name") or ""),
+            "source_url": f"{BASE_URL}/matches/{match.get('id')}/players",
+            "retrieved_at_utc": retrieved_at,
+        }
+        row.update(scalar_stats(item))
+        rows.append(row)
+    return rows
+
+
+def lineup_rows(payload: dict, match: dict, competition_id: str, season: str,
+                retrieved_at: str) -> list[dict]:
+    data = unwrap(payload)
+    if not isinstance(data, dict):
+        return []
+    home = match.get("home_team") or match.get("home") or {}
+    away = match.get("away_team") or match.get("away") or {}
+    rows = []
+    for side, team in (("home", home), ("away", away)):
+        lineup = data.get(side) or {}
+        confirmed = bool(lineup.get("confirmed", False))
+        for is_starting, list_key in ((True, "starters"), (False, "bench")):
+            for player in lineup.get(list_key, []) or []:
+                p_id = str(player.get("id") or player.get("player_id") or "")
+                if not p_id:
+                    continue
+                rows.append({
+                    "competition_id": competition_id, "season": season,
+                    "match_id": str(match.get("id") or match.get("match_id") or ""),
+                    "match_date_utc": str(match.get("date") or match.get("starts_at") or "")[:10],
+                    "kickoff_utc": str(match.get("starts_at") or match.get("time_utc") or ""),
+                    "home_team": str(home.get("name") or ""), "away_team": str(away.get("name") or ""),
+                    "team_id": str(team.get("id") or team.get("team_id") or ""),
+                    "side": side, "confirmed": str(confirmed).lower(),
+                    "lineup_type": str(lineup.get("lineup_type") or ""),
+                    "formation": str(lineup.get("formation") or ""),
+                    "player_id": p_id, "player_name": str(player.get("name") or ""),
+                    "is_starting": str(is_starting).lower(),
+                    "position_id": player.get("position_id"),
+                    "retrieved_at_utc": retrieved_at,
+                    "source_url": f"{BASE_URL}/matches/{match.get('id')}/lineups",
+                })
+    return rows
+
+
+def append_jsonl(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as handle:
+        for row in rows:
+            handle.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
+def run(api_key: str | None = None) -> dict:
+    key = api_key or os.getenv("PITCHAPI_API_KEY", "")
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    if not key:
+        report = {
+            "provider": "PitchAPI", "status": "skipped_no_api_key",
+            "note": "Set the PITCHAPI_API_KEY GitHub Actions secret to enable this optional free-source sync.",
+            "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        }
+        REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(report))
+        return report
+
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    registry = {row["id"]: row for row in manifest["competitions"]}
+    catalogue = unwrap(get_json("/leagues", key), "leagues")
+    if not isinstance(catalogue, list):
+        raise RuntimeError("PitchAPI /leagues response has no data.leagues array.")
+    now = datetime.now(timezone.utc).isoformat()
+    players, lineups, raw_players, raw_lineups = [], [], [], []
+    league_report = {}
+    for competition_id, (country, names) in LEAGUES.items():
+        if competition_id not in registry:
+            continue
+        candidates = [
+            league for league in catalogue
+            if normalize(league.get("country")) == normalize(country)
+            and normalize(league.get("name")) in {normalize(name) for name in names}
+        ]
+        if len(candidates) != 1:
+            league_report[competition_id] = {
+                "status": "ambiguous_or_missing_provider_league",
+                "candidate_count": len(candidates),
+            }
+            continue
+        league_id = str(candidates[0].get("id") or "")
+        seasons = ("2025", "2026") if competition_id == "JPN-J1-LEAGUE" else ("2025/2026", "2026/2027")
+        matched_count = 0
+        for season in seasons:
+            payload = get_json(f"/leagues/{league_id}/matches", key, {"season": season, "status": "all"})
+            matches = unwrap(payload, "matches")
+            if not isinstance(matches, list):
+                continue
+            for match in matches:
+                match_id = str(match.get("id") or match.get("match_id") or "")
+                if not match_id:
+                    continue
+                status = str(match.get("status") or "").casefold()
+                is_upcoming = status in {"not_started", "scheduled", "upcoming"}
+                if not is_upcoming:
+                    response = get_json(f"/matches/{match_id}/players", key)
+                    raw_players.append({
+                        "competition_id": competition_id, "season": season, "match_id": match_id,
+                        "retrieved_at_utc": now, "payload": response,
+                    })
+                    players.extend(player_rows(response, match, competition_id, season, now))
+                if is_upcoming:
+                    response = get_json(f"/matches/{match_id}/lineups", key)
+                    raw_lineups.append({
+                        "competition_id": competition_id, "season": season, "match_id": match_id,
+                        "retrieved_at_utc": now, "payload": response,
+                    })
+                    lineups.extend(lineup_rows(response, match, competition_id, season, now))
+                matched_count += 1
+        league_report[competition_id] = {
+            "status": "ok", "provider_league_id": league_id, "matches_seen": matched_count,
+        }
+
+    write_csv(PLAYER_ROWS, PLAYER_FIELDS, players)
+    write_csv(LINEUP_ROWS, LINEUP_FIELDS, lineups)
+    append_jsonl(RAW / "player_stats.jsonl", raw_players)
+    append_jsonl(RAW / "lineups.jsonl", raw_lineups)
+    report = {
+        "provider": "PitchAPI", "status": "success", "retrieved_at_utc": now,
+        "free_plan_request_limit_per_day": 15000,
+        "player_stat_rows": len(players), "lineup_player_rows": len(lineups),
+        "lineups_confirmed": sum(row["confirmed"] == "true" for row in lineups),
+        "lineups_unconfirmed": sum(row["confirmed"] == "false" for row in lineups),
+        "competitions": league_report,
+        "limits": [
+            "Historical player stats are post-match measurements and are eligible only for later kickoff dates.",
+            "Only lineups marked confirmed=true may be treated as confirmed; the retrieval time is recorded.",
+            "This importer does not add odds; a separate odds source is still needed.",
+        ],
+    }
+    REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, indent=2))
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--api-key", default=None, help="Prefer PITCHAPI_API_KEY environment variable.")
+    args = parser.parse_args()
+    run(args.api_key)
+
+
+if __name__ == "__main__":
+    main()
