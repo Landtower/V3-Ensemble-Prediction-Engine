@@ -32,6 +32,10 @@ jobs:
         run: python src/v3_engine/validate_open_matchday.py
       - name: Normalize source matches
         run: python src/v3_engine/normalize_open_matchday.py
+      - name: Import optional free PitchAPI player and lineup data
+        run: python src/v3_engine/ingest_pitchapi.py
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
       - name: Audit historical scorer event coverage
         run: python src/v3_engine/player_goal_diagnostics.py
       - name: Import pinned OpenPlay historical xG data
@@ -54,6 +58,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f data/raw/open_matchday/current
           git add -f data/reports/quality_summary.json data/reports/import_inventory.csv data/reports/import_errors.csv data/reports/player_goal_scorer_coverage_2627.csv
+          if [ -f data/reports/pitchapi_import.json ]; then git add -f data/reports/pitchapi_import.json; fi
+          if [ -f data/processed/pitchapi_player_match_stats.csv ]; then git add -f data/processed/pitchapi_player_match_stats.csv data/processed/pitchapi_lineups.csv; fi
+          if [ -d data/raw/pitchapi/current ]; then git add -f data/raw/pitchapi/current; fi
           git add -f data/processed/fixtures_2627.csv data/processed/results_2627.csv data/processed/team_match_stats_2627.csv data/processed/openplay_xg_history.csv
           git add -f data/predictions/statistical_model_suite_2627.csv data/predictions/ml_model_suite_2627.csv data/predictions/model_a_walk_forward_2627.csv data/predictions/first_half_walk_forward_2627.csv data/predictions/xg_skellam_2627.csv data/predictions/ensemble_v3_1_2627.csv
           git add -f data/reports/statistical_model_suite_2627.json data/reports/ml_model_suite_2627.json data/reports/model_a_backtest_2627.json data/reports/first_half_backtest_2627.json data/reports/openplay_xg_import.json data/reports/xg_skellam_backtest_2627.json data/reports/ensemble_validation_2627.json data/reports/ensemble_scenarios_2627.csv
@@ -74,6 +81,10 @@ jobs:
             data/reports/import_inventory.csv
             data/reports/import_errors.csv
             data/reports/player_goal_scorer_coverage_2627.csv
+            data/reports/pitchapi_import.json
+            data/processed/pitchapi_player_match_stats.csv
+            data/processed/pitchapi_lineups.csv
+            data/raw/pitchapi/current/*
             data/processed/fixtures_2627.csv
             data/processed/results_2627.csv
             data/processed/team_match_stats_2627.csv
