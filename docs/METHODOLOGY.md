@@ -25,6 +25,14 @@ The initial Model A is an independent-Poisson score baseline using only full-tim
 - The current snapshot only includes 2026/27 season-to-date results, so early fixtures have a cold start and there is no previous-season warm start.\n- Every fixture is also sampled 100,000 times per current forecast stream (team-rate Poisson Model A and league-average benchmark) using deterministic match/model seeds. These Monte Carlo draws produce 1X2, goals-total, both-teams-to-score, team-goals and most-likely-score estimates; the analytical probabilities remain available for backtest metrics.
 - This baseline does not use odds, lineups, or post-match statistics. It is a starting point for comparison, not a performance claim or betting recommendation.
 
+## First-half baseline
+
+A separate independent-Poisson first-half score model is evaluated chronologically using only prior half-time goals. It excludes all target-day outcomes for the same timezone reason. Team scoring and conceding rates are shrunk toward competition-level first-half averages with fixed pseudo-count priors. Each fixture receives 100,000 deterministic Monte Carlo draws, producing first-half 1X2, totals 0.5–5.5, BTTS, team-goal lines and the modal half-time score. These outputs and metrics are stored separately from full-time forecasts. The model currently uses only 2026/27 results and is not part of a calibrated ensemble.
+
+## Post-match statistics
+
+The normalized `team_match_stats_2627.csv` table preserves shots, shots on target, fouls, corners and cards from completed Open-Matchday results. Every row carries `feature_timing=post_match_only`; these values are never valid for that match's pre-match forecast. They may only be used for later fixtures after their source-local match date, with same-day results excluded.
+
 ## Market coverage
 
 Only evaluate markets with a verifiable pre-match price and a verifiable settled outcome. Store bookmaker, market, selection, odds and odds timestamp separately. Do not synthesize missing odds or outcomes.
