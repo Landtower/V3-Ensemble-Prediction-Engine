@@ -77,7 +77,7 @@ def summarize(home: np.ndarray, away: np.ndarray) -> dict:
         "prob_home_win": float((home > away).mean()),
         "prob_draw": float((home == away).mean()),
         "prob_away_win": float((home < away).mean()),
-        "prob_btts_yes": float(((home > 0) & (away > 0)).mean()),
+        "prob_btts_yes": float(((home > 0) & (away > 0)).mean()),\n        "prob_btts_no": float(((home == 0) | (away == 0)).mean()),
         "most_likely_score": f"{mh}-{ma}",
         "most_likely_score_probability": float(counts[modal] / home.size),
     }
