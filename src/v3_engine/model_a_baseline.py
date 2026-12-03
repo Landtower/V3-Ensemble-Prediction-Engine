@@ -162,7 +162,7 @@ def score_metrics(
         target = {"H": 0, "D": 1, "A": 2}[row["actual_outcome"]]
         losses.append(-math.log(max(eps, probabilities[target])))
         briers.append(sum((p - (1.0 if i == target else 0.0)) ** 2 for i, p in enumerate(probabilities)))
-        correct += row["predicted_outcome"] == row["actual_outcome"]
+        correct += row[f"{prefix}predicted_outcome"] == row["actual_outcome"]
         home_errors.append(abs(int(row["actual_home_goals"]) - float(row[f"{prefix}expected_home_goals"])))
         away_errors.append(abs(int(row["actual_away_goals"]) - float(row[f"{prefix}expected_away_goals"])))
     count = len(evaluated)
