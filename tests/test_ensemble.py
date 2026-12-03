@@ -13,10 +13,12 @@ def test_stacking_favors_the_predictive_model():
     rows = []
     for i in range(60):
         label = i % 3
-        perfect = np.full((3, 3), 0.05)
-        perfect[:, label] = 0.90
-        poor = np.full((3, 3), 0.40)
-        poor[:, label] = 0.20
+        perfect = np.full(3, 0.05)
+        perfect[label] = 0.90
+        perfect /= perfect.sum()
+        poor = np.full(3, 0.40)
+        poor[label] = 0.20
+        poor /= poor.sum()
         rows.append((np.stack([perfect, poor]), label))
     weights = optimize_weights(rows, 2)
     assert weights[0] > weights[1]
