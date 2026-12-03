@@ -40,7 +40,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f data/raw/open_matchday/current
           git add -f data/reports/quality_summary.json data/reports/import_inventory.csv data/reports/import_errors.csv
-          git add -f data/processed/fixtures_2627.csv data/processed/results_2627.csv
+          git add -f data/processed/fixtures_2627.csv data/processed/results_2627.csv data/processed/team_match_stats_2627.csv
           git add -f data/predictions/model_a_walk_forward_2627.csv
           git add -f data/reports/model_a_backtest_2627.json
           if git diff --cached --quiet; then
@@ -61,6 +61,7 @@ jobs:
             data/reports/import_errors.csv
             data/processed/fixtures_2627.csv
             data/processed/results_2627.csv
+            data/processed/team_match_stats_2627.csv
             data/predictions/model_a_walk_forward_2627.csv
             data/reports/model_a_backtest_2627.json
           if-no-files-found: ignore
