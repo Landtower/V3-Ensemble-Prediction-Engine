@@ -19,7 +19,7 @@ REPORT = ROOT / "data" / "reports" / "ensemble_validation_2627.json"
 ITERATIONS = 100_000
 MODEL_NAMES = (
     "model_a_poisson", "xg_skellam", "time_decayed_poisson", "elo_adjusted_poisson",
-    "dixon_coles", "bivariate_poisson", "bayesian_gamma_poisson", "xgboost", "lightgbm",
+    "dixon_coles", "bivariate_poisson", "bayesian_gamma_poisson", "xgboost", "lightgbm", "player_effect",
 )
 FILES = {
     "model_a_poisson": ("data/predictions/model_a_walk_forward_2627.csv", ""),
@@ -31,6 +31,7 @@ FILES = {
     "bayesian_gamma_poisson": ("data/predictions/statistical_model_suite_2627.csv", "bayesian_gamma_poisson"),
     "xgboost": ("data/predictions/ml_model_suite_2627.csv", "xgboost"),
     "lightgbm": ("data/predictions/ml_model_suite_2627.csv", "lightgbm"),
+    "player_effect": ("data/predictions/player_effect_2627.csv", "player_effect"),
 }
 OUTCOME = {"H": 0, "D": 1, "A": 2}
 
@@ -135,6 +136,8 @@ def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
     for name, (rel, filter_model) in FILES.items():
         for row in load_rows(ROOT / rel):
             if filter_model and row.get("model") != filter_model:
+                continue
+            if name == "player_effect" and row.get("player_effect_available", "").casefold() != "true":
                 continue
             by_model.setdefault(row["match_id"], {})[name] = row
             metadata.setdefault(row["match_id"], row)
@@ -241,7 +244,7 @@ def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
         "calibration": "temperature scaling fit only to earlier dates' out-of-sample ensemble predictions; minimum 30 else identity",
         "markets": ["1X2", "over/under goals", "BTTS", "correct score", "first half", "team goals"],
         "bootstrap": bootstrap_metrics(settled),
-        "limitations": ["Scenario rows are goal-rate stresses; lineup/player effects and timestamped odds are unavailable.",
+        "limitations": ["Scenario rows are goal-rate stresses; confirmed lineup/player effects are included only for fixtures with complete prior player history.",
                         "Base-model probabilities and score rates are averaged; independent model dependence is not explicitly modeled."],
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
