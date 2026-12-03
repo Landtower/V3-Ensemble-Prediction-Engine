@@ -15,6 +15,8 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from v3_engine.monte_carlo import DEFAULT_ITERATIONS, simulate_match
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_FIXTURES = ROOT / "data" / "processed" / "fixtures_2627.csv"
 DEFAULT_RESULTS = ROOT / "data" / "processed" / "results_2627.csv"
@@ -34,6 +36,14 @@ PREDICTION_FIELDS = [
     "league_baseline_expected_home_goals", "league_baseline_expected_away_goals",
     "league_baseline_prob_home_win", "league_baseline_prob_draw",
     "league_baseline_prob_away_win", "league_baseline_predicted_outcome",
+    "monte_carlo_iterations", "mc_prob_home_win", "mc_prob_draw", "mc_prob_away_win",
+    "mc_predicted_outcome", "mc_prob_btts_yes", "mc_prob_btts_no",
+    "mc_most_likely_score", "mc_most_likely_score_probability",
+    *[f"mc_prob_{side}_over_{line}" for side in ("home", "away") for line in ("0_5", "1_5", "2_5")],
+    *[f"mc_prob_{direction}_{line}" for line in ("1_5", "2_5", "3_5", "4_5", "5_5") for direction in ("over", "under")],
+    "league_mc_prob_home_win", "league_mc_prob_draw", "league_mc_prob_away_win",
+    "league_mc_predicted_outcome", "league_mc_most_likely_score",
+    "league_mc_most_likely_score_probability",
     "actual_home_goals",
     "actual_away_goals", "actual_outcome", "source_url", "retrieved_at_utc",
 ]
@@ -222,6 +232,24 @@ def run_backtest(
             _, league_home, league_away = league_rates_for(history, competition_id)
             p_home, p_draw, p_away = outcome_probabilities(lambda_home, lambda_away)
             base_home, base_draw, base_away = outcome_probabilities(league_home, league_away)
+            monte_carlo = simulate_match(
+                lambda_home, lambda_away, match_id=fixture["match_id"],
+                model_id="poisson_model_a", iterations=DEFAULT_ITERATIONS,
+            )
+            league_monte_carlo = simulate_match(
+                league_home, league_away, match_id=fixture["match_id"],
+                model_id="league_average_benchmark", iterations=DEFAULT_ITERATIONS,
+            )
+            mc_probs = {
+                "H": float(monte_carlo["prob_home_win"]),
+                "D": float(monte_carlo["prob_draw"]),
+                "A": float(monte_carlo["prob_away_win"]),
+            }
+            league_mc_probs = {
+                "H": float(league_monte_carlo["prob_home_win"]),
+                "D": float(league_monte_carlo["prob_draw"]),
+                "A": float(league_monte_carlo["prob_away_win"]),
+            }
             probs = {"H": p_home, "D": p_draw, "A": p_away}
             predictions.append({
                 "match_id": fixture["match_id"],
@@ -247,6 +275,15 @@ def run_backtest(
                     {"H": base_home, "D": base_draw, "A": base_away},
                     key={"H": base_home, "D": base_draw, "A": base_away}.get,
                 ),
+                "monte_carlo_iterations": DEFAULT_ITERATIONS,
+                **{f"mc_{key}": value for key, value in monte_carlo.items() if key != "iterations"},
+                "mc_predicted_outcome": max(mc_probs, key=mc_probs.get),
+                "league_mc_predicted_outcome": max(league_mc_probs, key=league_mc_probs.get),
+                **{
+                    f"league_mc_{key}": value for key, value in league_monte_carlo.items()
+                    if key not in ("iterations", "prob_btts_yes", "prob_btts_no")
+                    and not key.startswith(("prob_over_", "prob_under_", "prob_home_over_", "prob_away_over_"))
+                },
                 "actual_home_goals": "",
                 "actual_away_goals": "",
                 "actual_outcome": "",
