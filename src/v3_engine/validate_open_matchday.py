@@ -70,11 +70,14 @@ def validate(input_dir: Path = DEFAULT_INPUT, output_dir: Path = DEFAULT_OUTPUT)
 
             seen = set()
             for row_number, row in enumerate(rows, start=2):
-                match_key = (row.get("date", ""), row.get("home", "").strip(), row.get("away", "").strip())
-                if match_key in seen:
-                    issues.append({"competition_id": comp["id"], "file": filename, "row": row_number, "issue": "duplicate_match_key", "detail": match_key})
-                    totals["duplicate_rows"] += 1
-                seen.add(match_key)
+                # Goal files contain one row per scoring event, so multiple rows per
+                # match are expected. Duplicate-match checks apply to match-level files only.
+                if filename in {"fixtures_2627.csv", "results_2627.csv"}:
+                    match_key = (row.get("date", ""), row.get("home", "").strip(), row.get("away", "").strip())
+                    if match_key in seen:
+                        issues.append({"competition_id": comp["id"], "file": filename, "row": row_number, "issue": "duplicate_match_key", "detail": match_key})
+                        totals["duplicate_rows"] += 1
+                    seen.add(match_key)
 
                 try:
                     match_date = date.fromisoformat(row["date"])
