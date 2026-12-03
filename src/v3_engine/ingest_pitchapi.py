@@ -108,10 +108,10 @@ def get_json(path: str, api_key: str, params: dict | None = None) -> dict:
 def scalar_stats(player_row: dict) -> dict[str, float | int | None]:
     """Read stats by stable keys, accepting the documented group/items envelope."""
     wanted = {
-        "minutes": ("minutes", "minutes_played"),
+        "minutes": ("minutes", "minutes played"),
         "rating": ("rating",),
-        "xg": ("xg", "expected_goals"),
-        "xa": ("xa", "expected_assists"),
+        "xg": ("xg", "expected goals"),
+        "xa": ("xa", "expected assists"),
         "goals": ("goals",),
         "assists": ("assists",),
     }
@@ -184,8 +184,10 @@ def lineup_rows(payload: dict, match: dict, competition_id: str, season: str,
     for side, team in (("home", home), ("away", away)):
         lineup = data.get(side) or {}
         confirmed = bool(lineup.get("confirmed", False))
-        for is_starting, list_key in ((True, "starters"), (False, "bench")):
-            for player in lineup.get(list_key, []) or []:
+        starters = lineup.get("starters", lineup.get("starting_xi", [])) or []
+        bench = lineup.get("bench", lineup.get("substitutes", [])) or []
+        for is_starting, squad in ((True, starters), (False, bench)):
+            for player in squad:
                 p_id = str(player.get("id") or player.get("player_id") or "")
                 if not p_id:
                     continue
