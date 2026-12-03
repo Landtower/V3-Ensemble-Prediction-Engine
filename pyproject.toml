@@ -13,6 +13,9 @@ dependencies = [
   "PyYAML>=6",
 ]
 
+[project.scripts]
+v3-sync-open-matchday = "v3_engine.sync_open_matchday:main"
+
 [project.optional-dependencies]
 dev = [
   "pytest>=8",
