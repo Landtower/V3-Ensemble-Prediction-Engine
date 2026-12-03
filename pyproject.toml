@@ -21,7 +21,7 @@ v3-normalize-open-matchday = "v3_engine.normalize_open_matchday:main"
 v3-model-a-backtest = "v3_engine.model_a_baseline:main"
 v3-first-half-backtest = "v3_engine.first_half_baseline:main"
 v3-ingest-openplay-xg = "v3_engine.ingest_openplay_xg:main"
-v3-xg-skellam = "v3_engine.xg_skellam:main"
+v3-xg-skellam = "v3_engine.xg_skellam:main"\nv3-statistical-models = "v3_engine.statistical_models:main"
 
 [project.optional-dependencies]
 dev = [
