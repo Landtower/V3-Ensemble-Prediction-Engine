@@ -50,7 +50,7 @@ pytest
 
 ## Current implementation status
 
-The repository includes the 12-league registry, pinned-commit Open-Matchday sync, data-quality validation, canonical fixtures/results, and a score-only Model A Poisson baseline with date-safe walk-forward evaluation. The latest verified snapshot contains 4,151 matches (1,752 completed and 2,399 scheduled). This is an initial baseline, not a tuned production model. Open-Matchday does not provide reliable kickoff UTC offsets; no odds or timestamped lineup inputs are used, so market-performance claims and Model B evaluation remain pending.
+The repository includes the 12-league registry, pinned-commit Open-Matchday sync, data-quality validation, canonical fixtures/results, and a score-only Model A Poisson baseline with date-safe walk-forward evaluation and 100,000 reproducible Monte Carlo score draws per match for Model A and its league-average benchmark. Simulated outputs include 1X2, goal totals, both-teams-to-score, team-goal lines and most-likely score. The richer model families (Dixon–Coles, bivariate Poisson, xG–Skellam, Bayesian, XGBoost, LightGBM, time-dependent goals, player effects), bootstrap/scenario analysis, stacking and calibrated ensemble have not yet been implemented. The latest verified snapshot contains 4,151 matches (1,752 completed and 2,399 scheduled). This is an initial baseline, not a tuned production model. Open-Matchday does not provide reliable kickoff UTC offsets; no odds or timestamped lineup inputs are used, so market-performance claims and Model B evaluation remain pending.
 
 ## Data synchronization
 
