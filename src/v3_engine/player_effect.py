@@ -106,10 +106,10 @@ def run(fixtures_path: Path = DEFAULT_FIXTURES, results_path: Path = DEFAULT_RES
             adj_a = base_away * math.exp(SHRINKAGE * (a_attack - REFERENCE_ATTACK)) if a_attack is not None else base_away
             adj_h = max(0.15, min(5.0, adj_h))
             adj_a = max(0.15, min(5.0, adj_a))
-            if h_attack is not None and a_attack is not None:
+            available = bool(h_count >= 11 and a_count >= 11 and rates)
+            if available:
                 lineup_covered += 1
-                if rates:
-                    player_history_covered += 1
+                player_history_covered += 1
             rng_seed = sum((i + 1) * ord(c) for i, c in enumerate(f["match_id"] + "player_effect"))
             rng = np.random.default_rng(rng_seed)
             home = rng.poisson(adj_h, DEFAULT_ITERATIONS)
@@ -141,6 +141,7 @@ def run(fixtures_path: Path = DEFAULT_FIXTURES, results_path: Path = DEFAULT_RES
                 "kickoff_date_local": day, "home_team": f["home_team"], "away_team": f["away_team"],
                 "expected_home_goals": f"{adj_h:.6f}", "expected_away_goals": f"{adj_a:.6f}",
                 "confirmed_home_starters": h_count, "confirmed_away_starters": a_count,
+                "player_effect_available": str(available).lower(),
                 "simulation_iterations": str(DEFAULT_ITERATIONS), "actual_outcome": "",
                 "actual_home_goals": "", "actual_away_goals": "",
             }
