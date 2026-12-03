@@ -61,17 +61,18 @@ def run(fixtures_path: Path = DEFAULT_FIXTURES, results_path: Path = DEFAULT_RES
     competitions = sorted({f["competition_id"] for f in fixtures})
     comp_index = {name: i for i, name in enumerate(competitions)}
     for f in fixtures:
-        groups[(f["competition_id"], f["kickoff_date_local"])].append(f)
+        groups[f["kickoff_date_local"]].append(f)
 
     history: list[dict] = []
     training_x, training_home, training_away = [], [], []
     elo = defaultdict(lambda: 1500.0)
     predictions = []
     cold_start_rows = 0
-    for (competition, day), day_fixtures in sorted(groups.items()):
+    for day, day_fixtures in sorted(groups.items()):
         cutoff = date.fromisoformat(day)
         features_by_id = {}
-        for f in sorted(day_fixtures, key=lambda r: (r["kickoff_time_local"], r["match_id"])):
+        for f in sorted(day_fixtures, key=lambda r: (r["competition_id"], r["kickoff_time_local"], r["match_id"])):
+            competition = f["competition_id"]
             home_key = (competition, team_key(f["home_team"]))
             away_key = (competition, team_key(f["away_team"]))
             features_by_id[f["match_id"]] = feature_vector(
@@ -105,7 +106,8 @@ def run(fixtures_path: Path = DEFAULT_FIXTURES, results_path: Path = DEFAULT_RES
             lgb_home.fit(x_train, np.asarray(training_home, dtype=float))
             lgb_away.fit(x_train, np.asarray(training_away, dtype=float))
 
-        for f in sorted(day_fixtures, key=lambda r: (r["kickoff_time_local"], r["match_id"])):
+        for f in sorted(day_fixtures, key=lambda r: (r["competition_id"], r["kickoff_time_local"], r["match_id"])):
+            competition = f["competition_id"]
             features = features_by_id[f["match_id"]]
             _, fallback_home, fallback_away = weighted_rates(
                 history, competition, cutoff, f["home_team"], f["away_team"]
@@ -142,6 +144,7 @@ def run(fixtures_path: Path = DEFAULT_FIXTURES, results_path: Path = DEFAULT_RES
 
         # Freeze every target-day forecast before appending any outcomes from this date.
         for f in day_fixtures:
+            competition = f["competition_id"]
             actual = result_by_id.get(f["match_id"])
             if not actual or not actual.get("home_goals", "").strip() or not actual.get("away_goals", "").strip():
                 continue
