@@ -1,0 +1,85 @@
+{
+  "primary_source": "open-matchday",
+  "season_code": "2627",
+  "repository": "https://github.com/oladeeayo/open-matchday",
+  "raw_base_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master",
+  "summary_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/build_summary.json",
+  "license_note": "Upstream README describes the data as free for non-commercial use. Verify the upstream license and attribution requirements before any commercial use or redistribution.",
+  "competitions": [
+    {
+      "id": "ENG-PREMIER-LEAGUE",
+      "name": "Premier League",
+      "folder": "data/ENG_1_premier-league"
+    },
+    {
+      "id": "ENG-CHAMPIONSHIP",
+      "name": "EFL Championship",
+      "folder": "data/ENG_2_championship"
+    },
+    {
+      "id": "GER-BUNDESLIGA",
+      "name": "Bundesliga",
+      "folder": "data/GER_1_bundesliga"
+    },
+    {
+      "id": "GER-2-BUNDESLIGA",
+      "name": "2. Bundesliga",
+      "folder": "data/GER_2_2-bundesliga"
+    },
+    {
+      "id": "ESP-LA-LIGA",
+      "name": "La Liga",
+      "folder": "data/ESP_1_la-liga"
+    },
+    {
+      "id": "ITA-SERIE-A",
+      "name": "Serie A",
+      "folder": "data/ITA_1_serie-a"
+    },
+    {
+      "id": "FRA-LIGUE-1",
+      "name": "Ligue 1",
+      "folder": "data/FRA_1_ligue-1"
+    },
+    {
+      "id": "NED-EREDIVISIE",
+      "name": "Eredivisie",
+      "folder": "data/NED_1_eredivisie"
+    },
+    {
+      "id": "POR-PRIMEIRA-LIGA",
+      "name": "Primeira Liga",
+      "folder": "data/POR_1_primeira-liga"
+    },
+    {
+      "id": "TUR-SUPER-LIG",
+      "name": "Süper Lig",
+      "folder": "data/TUR_1_super-lig"
+    },
+    {
+      "id": "TUR-1-LIG",
+      "name": "1. Lig",
+      "folder": "data/TUR_2_1-lig"
+    },
+    {
+      "id": "JPN-J1-LEAGUE",
+      "name": "J1 League",
+      "folder": "data/JPN_1_j1-league"
+    }
+  ],
+  "file_patterns": [
+    "fixtures_2627.csv",
+    "results_2627.csv",
+    "odds_1x2_2627.csv",
+    "odds_fixtures_2627.csv",
+    "odds_markets_2627.csv",
+    "over25_2627.csv"
+  ],
+  "caveats": [
+    "Fixtures and results use the same season code for calendar-year competitions; Japan includes early-2026 matches.",
+    "The upstream results time field uses a fixed CET-1 convention and may be one hour off local summer time.",
+    "The odds_markets schema observed has odds and odds_open but no explicit quote timestamp; it is not sufficient by itself for strict point-in-time odds backtesting.",
+    "Results statistics are post-match outcomes and must never be used as pre-match features.",
+    "Upstream summary is a daily snapshot; record its generated_utc and pin the upstream commit for reproducibility."
+  ]
+}
