@@ -27,11 +27,14 @@ jobs:
       - name: Run source sync
         run: |
           python src/v3_engine/sync_open_matchday.py
+      - name: Validate imported source data
+        run: |
+          python src/v3_engine/validate_open_matchday.py || echo "Validation found issues; reports will be committed for review."
       - name: Commit updated source snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/open_matchday/current
+          git add data/raw/open_matchday/current data/reports/quality_summary.json data/reports/import_inventory.csv data/reports/import_errors.csv
           if git diff --cached --quiet; then
             echo "No source-data changes to commit."
           else
