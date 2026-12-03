@@ -1,0 +1,18 @@
+project:
+  name: V3 Ensemble Prediction Engine
+  season: 2026/27
+  timezone_storage: UTC
+  include_friendlies: false
+
+evaluation:
+  method: chronological_walk_forward
+  model_a: pre_match_features_only
+  model_b: pre_match_features_plus_confirmed_lineups
+  require_pre_kickoff_feature_timestamp: true
+  report_missing_market_coverage: true
+
+data:
+  raw_directory: data/raw
+  processed_directory: data/processed
+  predictions_directory: data/predictions
+  reports_directory: data/reports
