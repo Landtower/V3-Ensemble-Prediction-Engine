@@ -11,13 +11,16 @@ import argparse
 import csv
 import json
 import math
+import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
 from v3_engine.monte_carlo import DEFAULT_ITERATIONS, simulate_match
 
-ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_FIXTURES = ROOT / "data" / "processed" / "fixtures_2627.csv"
 DEFAULT_RESULTS = ROOT / "data" / "processed" / "results_2627.csv"
 DEFAULT_PREDICTIONS = ROOT / "data" / "predictions" / "model_a_walk_forward_2627.csv"
