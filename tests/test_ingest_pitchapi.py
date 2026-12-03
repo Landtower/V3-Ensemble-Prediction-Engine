@@ -1,4 +1,8 @@
-from datetime import datetime, timezone\n\nfrom v3_engine.ingest_pitchapi import (\n    completed_match, lineup_in_window, lineup_rows, player_rows, scalar_stats,\n)
+from datetime import datetime, timezone
+
+from v3_engine.ingest_pitchapi import (
+    completed_match, lineup_in_window, lineup_rows, player_rows, scalar_stats,
+)
 
 
 def test_scalar_stats_reads_stable_keys_and_nullable_fields():
