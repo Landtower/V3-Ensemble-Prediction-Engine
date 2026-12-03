@@ -9,14 +9,25 @@ import argparse
 import csv
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data/processed/strikerapi_odds_today.csv"
+FIXTURES = ROOT / "data/processed/fixtures_2627.csv"
 REPORT = ROOT / "data/reports/strikerapi_odds_import.json"
+UPCOMING_WINDOW_DAYS = 4
+COMPETITION_TIMEZONES = {
+    "ENG-PREMIER-LEAGUE": "Europe/London", "ENG-CHAMPIONSHIP": "Europe/London",
+    "GER-BUNDESLIGA": "Europe/Berlin", "GER-2-BUNDESLIGA": "Europe/Berlin",
+    "ESP-LA-LIGA": "Europe/Madrid", "ITA-SERIE-A": "Europe/Rome",
+    "FRA-LIGUE-1": "Europe/Paris", "NED-EREDIVISIE": "Europe/Amsterdam",
+    "POR-PRIMEIRA-LIGA": "Europe/Lisbon", "TUR-SUPER-LIG": "Europe/Istanbul",
+    "TUR-1-LIG": "Europe/Istanbul", "JPN-J1-LEAGUE": "Asia/Tokyo",
+}
 URL = "https://mcp.strikerapi.com/v1/get_odds"
 FIELDS = [
     "game_id", "date_utc", "starts_at_utc", "home_team", "away_team",
@@ -105,6 +116,52 @@ def write_csv(path: Path, rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
+def fixture_kickoff_utc(row: dict[str, str]) -> datetime | None:
+    raw_utc = (row.get("kickoff_utc") or "").strip()
+    if raw_utc:
+        try:
+            return datetime.fromisoformat(raw_utc.replace("Z", "+00:00")).astimezone(timezone.utc)
+        except ValueError:
+            pass
+    date_local = (row.get("kickoff_date_local") or "").strip()
+    time_local = (row.get("kickoff_time_local") or "").strip()
+    if not date_local:
+        return None
+    try:
+        local = datetime.fromisoformat(f"{date_local}T{time_local or '00:00'}")
+    except ValueError:
+        return None
+    zone_name = COMPETITION_TIMEZONES.get(row.get("competition_id", ""))
+    if not zone_name:
+        return None
+    try:
+        local = local.replace(tzinfo=ZoneInfo(zone_name))
+    except ZoneInfoNotFoundError:
+        return None
+    return local.astimezone(timezone.utc)
+
+
+def upcoming_odds_date(now: datetime) -> tuple[str | None, int]:
+    """Select the nearest fixture UTC date covered by StrikerAPI's four-day window."""
+    if not FIXTURES.exists():
+        return None, 0
+    with FIXTURES.open(encoding="utf-8-sig", newline="") as handle:
+        fixtures = list(csv.DictReader(handle))
+    latest = now + timedelta(days=UPCOMING_WINDOW_DAYS)
+    eligible = []
+    for row in fixtures:
+        if (row.get("match_status") or "").strip().casefold() not in {"scheduled", "upcoming", "not_started"}:
+            continue
+        kickoff = fixture_kickoff_utc(row)
+        if kickoff is None or kickoff < now or kickoff > latest:
+            continue
+        eligible.append(kickoff)
+    if not eligible:
+        return None, 0
+    nearest = min(eligible).date().isoformat()
+    return nearest, sum(value.date().isoformat() == nearest for value in eligible)
+
+
 def request_odds(api_key: str, date_utc: str) -> dict:
     body = json.dumps({"date": date_utc, "league": "soccer"}).encode("utf-8")
     request = Request(URL, data=body, method="POST", headers={
@@ -126,38 +183,63 @@ def run(api_key: str | None = None, now: datetime | None = None, force: bool = F
     key = api_key or os.getenv("STRIKERAPI_API_KEY", "")
     now = now or datetime.now(timezone.utc)
     now = now.astimezone(timezone.utc)
-    date_utc = now.date().isoformat()
+    request_date_utc = now.date().isoformat()
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     if not key:
         report = {
             "provider": "StrikerAPI", "status": "skipped_no_api_key",
-            "date_utc": date_utc, "note": "Set the STRIKERAPI_API_KEY Actions secret to enable this free-tier source.",
+            "request_date_utc": request_date_utc,
+            "note": "Set the STRIKERAPI_API_KEY Actions secret to enable this free-tier source.",
         }
         REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        write_csv(OUT, [])
         return report
+
+    date_utc, eligible_fixture_count = upcoming_odds_date(now)
+    if not date_utc:
+        report = {
+            "provider": "StrikerAPI", "status": "skipped_no_fixture_in_odds_window",
+            "request_date_utc": request_date_utc, "retrieved_at_utc": now.isoformat(),
+            "upcoming_window_days": UPCOMING_WINDOW_DAYS, "eligible_fixture_count": 0,
+            "note": "No scheduled Open-Matchday fixture falls inside the provider's upcoming odds window; no credits were spent.",
+        }
+        REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        write_csv(OUT, [])
+        return report
+
     previous = {}
     if REPORT.exists():
         try:
             previous = json.loads(REPORT.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             previous = {}
-    if not force and previous.get("status") == "success" and previous.get("date_utc") == date_utc:
-        return {**previous, "status": "skipped_already_fetched_today"}
+    if not force and previous.get("request_date_utc") == request_date_utc and previous.get("request_made"):
+        report = {
+            **previous, "status": "skipped_already_fetched_today",
+            "note": "The daily request was already made in this UTC day; no credits were spent on a retry.",
+        }
+        REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        write_csv(OUT, [])
+        return report
+
     payload = request_odds(key, date_utc)
     rows = parse_response(payload, now)
     write_csv(OUT, rows)
+    games = payload.get("games", [])
     report = {
-        "provider": "StrikerAPI", "status": "success", "date_utc": date_utc,
-        "retrieved_at_utc": now.isoformat(), "games_returned": len(payload.get("games", [])),
+        "provider": "StrikerAPI", "status": "success", "request_date_utc": request_date_utc,
+        "date_utc": date_utc, "retrieved_at_utc": now.isoformat(),
+        "eligible_fixture_count_for_query_date": eligible_fixture_count,
+        "upcoming_window_days": UPCOMING_WINDOW_DAYS,
+        "games_returned": len(games) if isinstance(games, list) else 0,
         "pre_kickoff_book_rows": len(rows), "games_with_pre_kickoff_odds": len({r["game_id"] for r in rows}),
-        "credits_per_daily_request": 10, "free_monthly_credit_allowance": 500,
+        "request_made": True, "credits_per_daily_request": 10, "free_monthly_credit_allowance": 500,
         "storage_policy": "Raw book prices are not committed; only derived per-match forecasts and aggregate coverage reports are stored.",
         "limitations": ["Coverage depends on the provider's supported leagues and same-day odds availability.",
                         "Historical source captures are not backfilled by this daily sync."],
     }
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
