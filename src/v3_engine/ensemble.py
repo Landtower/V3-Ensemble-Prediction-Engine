@@ -63,11 +63,11 @@ def optimize_weights(rows: list[tuple[np.ndarray, int]], count: int) -> np.ndarr
     labels = np.array([r[1] for r in rows], dtype=int)
     step = 0.25
     for _ in range(180):
-        mixed = np.einsum("m,mck->ck", w, matrix)
+        mixed = np.einsum("m,nmk->nk", w, matrix)
         chosen = np.clip(mixed[np.arange(len(labels)), labels], 1e-8, 1.0)
         grad = np.zeros(count)
         for m in range(count):
-            grad[m] = -np.mean(matrix[m, np.arange(len(labels)), labels] / chosen)
+            grad[m] = -np.mean(matrix[np.arange(len(labels)), m, labels] / chosen)
         w = simplex(w - step * grad)
         step *= 0.995
     return w
@@ -186,16 +186,11 @@ def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
                     "source": "counterfactual rate stress; no player or odds inputs",
                 })
         # Add settled outcomes only after every forecast on this local date was frozen.
-        for _, match_id in todays:
-            row = output[-len(todays) + todays.index((_, match_id))] if False else next(
-                r for r in reversed(output) if r["match_id"] == match_id
-            )
+        for model_probs, match_id in todays:
+            row = next(r for r in reversed(output) if r["match_id"] == match_id)
             label = row.get("actual_outcome", "")
             if label in OUTCOME:
-                history.append((by_model[match_id] and np.array([
-                    [probability(by_model[match_id][m], "prob_home_win"), probability(by_model[match_id][m], "prob_draw"),
-                     probability(by_model[match_id][m], "prob_away_win")] for m in MODEL_NAMES
-                ]), OUTCOME[label]))
+                history.append((model_probs, OUTCOME[label]))
                 calibrated_history.append((np.array([float(row["raw_prob_home_win"]), float(row["raw_prob_draw"]),
                                                       float(row["raw_prob_away_win"])]), OUTCOME[label]))
 
