@@ -1,0 +1,116 @@
+{
+  "release": "data-v0.1.0",
+  "source": "https://github.com/nlbair/openplay",
+  "license": "CC BY 4.0",
+  "attribution": "openplay (Noah Bair), data-v0.1.0, CC BY 4.0",
+  "matches": 21555,
+  "competition_coverage": {
+    "ENG-PREMIER-LEAGUE": {
+      "matches": 4554,
+      "home_xg_coverage": 4553,
+      "away_xg_coverage": 4553,
+      "seasons": [
+        "1415",
+        "1516",
+        "1617",
+        "1718",
+        "1819",
+        "1920",
+        "2021",
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526"
+      ]
+    },
+    "ESP-LA-LIGA": {
+      "matches": 4559,
+      "home_xg_coverage": 4559,
+      "away_xg_coverage": 4556,
+      "seasons": [
+        "1415",
+        "1516",
+        "1617",
+        "1718",
+        "1819",
+        "1920",
+        "2021",
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526"
+      ]
+    },
+    "ITA-SERIE-A": {
+      "matches": 4549,
+      "home_xg_coverage": 4549,
+      "away_xg_coverage": 4545,
+      "seasons": [
+        "1415",
+        "1516",
+        "1617",
+        "1718",
+        "1819",
+        "1920",
+        "2021",
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526"
+      ]
+    },
+    "GER-BUNDESLIGA": {
+      "matches": 3667,
+      "home_xg_coverage": 3665,
+      "away_xg_coverage": 3666,
+      "seasons": [
+        "1415",
+        "1516",
+        "1617",
+        "1718",
+        "1819",
+        "1920",
+        "2021",
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526"
+      ]
+    },
+    "FRA-LIGUE-1": {
+      "matches": 4226,
+      "home_xg_coverage": 4226,
+      "away_xg_coverage": 4224,
+      "seasons": [
+        "1415",
+        "1516",
+        "1617",
+        "1718",
+        "1819",
+        "1920",
+        "2021",
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526"
+      ]
+    }
+  },
+  "current_season_available": false,
+  "limitations": [
+    "Historical snapshot only, ending with 2025/26; no 2026/27 live xG.",
+    "Coverage is limited to five top-flight leagues.",
+    "No historical lineup publication timestamps are provided.",
+    "Exact match kickoff timezone offsets are not available; features are conservatively available from the next local calendar day."
+  ],
+  "asset_sha256": {
+    "matches.parquet": "99017d55a38c1c03eda15ffc500e23be7c6e5a380839809732f48e531f8526ac",
+    "shots.parquet": "1b8f5750af5fcce93a1c4dc6b14026b5df6c038463fb792f2764e9b27478e4c5"
+  },
+  "generated_at_utc": "2026-12-03T16:33:47.193651+00:00"
+}
