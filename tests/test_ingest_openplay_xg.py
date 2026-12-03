@@ -8,7 +8,7 @@ def test_openplay_xg_normalization_is_competition_scoped_and_date_safe():
         {
             "match_id": 10, "comp": "eng", "season": "2526", "date": "2025-08-15",
             "home_team": "Home FC", "away_team": "Away FC", "home_score_90": 2,
-            "away_score_90": 1, "home_ht_score": 1, "away_ht_score": 0,
+            "away_score_90": 1, "home_ht_score": None, "away_ht_score": 0,
             "url": "https://example.test/10", "xg_model": "test-xg",
             "in_v1_scope": True, "score_matches_events": True,
         },
@@ -39,6 +39,7 @@ def test_openplay_xg_normalization_is_competition_scoped_and_date_safe():
     assert rows[0]["competition_id"] == "ENG-PREMIER-LEAGUE"
     assert rows[0]["home_xg"] == "0.600000"
     assert rows[0]["away_xg"] == "0.300000"
+    assert rows[0]["half_time_home_goals"] == ""
     assert rows[0]["features_available_after_local_date"] == "2025-08-16"
     assert rows[0]["license_attribution"] == "openplay (Noah Bair), data-v0.1.0, CC BY 4.0"
     assert report["current_season_available"] is False
