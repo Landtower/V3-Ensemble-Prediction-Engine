@@ -36,7 +36,9 @@ jobs:
         run: python src/v3_engine/ingest_openplay_xg.py
       - name: Generate leakage-safe xG Skellam forecasts
         run: python src/v3_engine/xg_skellam.py
-      - name: Generate expanding-window statistical models\n        run: python src/v3_engine/statistical_models.py\n      - name: Generate Model A walk-forward baseline
+      - name: Generate expanding-window statistical models
+        run: python src/v3_engine/statistical_models.py
+      - name: Generate Model A walk-forward baseline
         run: python src/v3_engine/model_a_baseline.py
       - name: Generate first-half walk-forward forecasts
         run: python src/v3_engine/first_half_baseline.py
@@ -69,7 +71,9 @@ jobs:
             data/processed/results_2627.csv
             data/processed/team_match_stats_2627.csv
             data/processed/openplay_xg_history.csv
-            data/predictions/statistical_model_suite_2627.csv\n            data/reports/statistical_model_suite_2627.json\n            data/predictions/model_a_walk_forward_2627.csv
+            data/predictions/statistical_model_suite_2627.csv
+            data/reports/statistical_model_suite_2627.json
+            data/predictions/model_a_walk_forward_2627.csv
             data/predictions/first_half_walk_forward_2627.csv
             data/predictions/xg_skellam_2627.csv
             data/reports/model_a_backtest_2627.json
