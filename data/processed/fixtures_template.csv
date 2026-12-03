@@ -1,1 +1,1 @@
-match_id,source_match_id,competition_id,season,kickoff_utc,home_team_id,home_team,away_team_id,away_team,match_status,match_type,source,source_url,retrieved_at_utc
+match_id,source_match_id,competition_id,season,kickoff_date_local,kickoff_time_local,kickoff_utc,home_team_id,home_team,away_team_id,away_team,match_status,match_type,source,source_url,retrieved_at_utc
