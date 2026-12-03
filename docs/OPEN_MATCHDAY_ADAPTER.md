@@ -36,3 +36,15 @@ The source `build_summary.json` inspected for this adapter was generated at `202
 The upstream README and DISCLAIMER were inspected directly. The dataset is for **informational, non-commercial use**. The upstream expressly prohibits selling, licensing, sublicensing or charging for access to the data, and requires attribution for public use. Underlying provider terms also apply. This project must not place these data into a paid product, paid feed, or commercial redistribution without permission from the relevant rights holders.
 
 The automated sync intentionally downloads only the documented core files: fixtures, results and goal events where available. It does not bulk-copy the large odds-market exports into this public repository. Odds files are not part of the core documented layout and require separate schema, timestamp and rights review before ingestion.
+
+## Normalized tables
+
+The sync workflow now validates the raw snapshot, then runs
+`v3-normalize-open-matchday` before committing it. It writes two linked tables:
+
+- `data/processed/fixtures_2627.csv`: one row per unique source match, with source-local kickoff date/time, teams, match status and provenance.
+- `data/processed/results_2627.csv`: settled full-time outcomes and half-time scores where present, linked by the deterministic `match_id`.
+
+The adapter matches fixture and result rows by competition, date and normalized home/away names. If a result has no matching fixture row, it adds a completed fixture row so the historical result is not lost. It keeps source team names and leaves team IDs blank until an explicit crosswalk exists. Full-time outcomes live in a separate table to reduce the chance that a prediction feature pipeline reads the target score as an input.
+
+`kickoff_utc` remains blank. The source does not provide a reliable timezone offset for every match, and the observed results time convention can be off during summer time. The adapter preserves the original `kickoff_date_local` and `kickoff_time_local`; it does not guess a UTC conversion. Goal-event CSVs remain archived raw until an event-level canonical contract is designed.
