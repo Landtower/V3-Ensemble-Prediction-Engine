@@ -30,7 +30,11 @@ PREDICTION_FIELDS = [
     "match_id", "competition_id", "season", "kickoff_date_local",
     "kickoff_time_local", "home_team", "away_team", "prior_matches",
     "expected_home_goals", "expected_away_goals", "prob_home_win",
-    "prob_draw", "prob_away_win", "predicted_outcome", "actual_home_goals",
+    "prob_draw", "prob_away_win", "predicted_outcome",
+    "league_baseline_expected_home_goals", "league_baseline_expected_away_goals",
+    "league_baseline_prob_home_win", "league_baseline_prob_draw",
+    "league_baseline_prob_away_win", "league_baseline_predicted_outcome",
+    "actual_home_goals",
     "actual_away_goals", "actual_outcome", "source_url", "retrieved_at_utc",
 ]
 
@@ -70,11 +74,9 @@ def outcome_probabilities(home_rate: float, away_rate: float) -> tuple[float, fl
     return home_win / total, draw / total, away_win / total
 
 
-def rates_for(
+def league_rates_for(
     history: list[dict[str, object]],
     competition_id: str,
-    home_team: str,
-    away_team: str,
 ) -> tuple[int, float, float]:
     comp_matches = [match for match in history if match["competition_id"] == competition_id]
     n = len(comp_matches)
@@ -86,6 +88,17 @@ def rates_for(
     league_away = (sum_away + LEAGUE_PRIOR_STRENGTH * LEAGUE_PRIOR_AWAY) / (
         n + LEAGUE_PRIOR_STRENGTH
     )
+    return n, league_home, league_away
+
+
+def rates_for(
+    history: list[dict[str, object]],
+    competition_id: str,
+    home_team: str,
+    away_team: str,
+) -> tuple[int, float, float]:
+    n, league_home, league_away = league_rates_for(history, competition_id)
+    comp_matches = [match for match in history if match["competition_id"] == competition_id]
 
     teams: dict[str, dict[str, float]] = defaultdict(
         lambda: {"home_for": 0, "home_against": 0, "home_n": 0,
@@ -129,7 +142,9 @@ def actual_outcome(home_goals: int, away_goals: int) -> str:
     return "A"
 
 
-def score_metrics(rows: list[dict[str, str]]) -> dict[str, float | int | None]:
+def score_metrics(
+    rows: list[dict[str, str]], prefix: str = ""
+) -> dict[str, float | int | None]:
     evaluated = [row for row in rows if row["actual_outcome"]]
     if not evaluated:
         return {
@@ -140,14 +155,16 @@ def score_metrics(rows: list[dict[str, str]]) -> dict[str, float | int | None]:
     losses, briers, correct, home_errors, away_errors = [], [], 0, [], []
     for row in evaluated:
         probabilities = [
-            float(row["prob_home_win"]), float(row["prob_draw"]), float(row["prob_away_win"])
+            float(row[f"{prefix}prob_home_win"]),
+            float(row[f"{prefix}prob_draw"]),
+            float(row[f"{prefix}prob_away_win"]),
         ]
         target = {"H": 0, "D": 1, "A": 2}[row["actual_outcome"]]
         losses.append(-math.log(max(eps, probabilities[target])))
         briers.append(sum((p - (1.0 if i == target else 0.0)) ** 2 for i, p in enumerate(probabilities)))
         correct += row["predicted_outcome"] == row["actual_outcome"]
-        home_errors.append(abs(int(row["actual_home_goals"]) - float(row["expected_home_goals"])))
-        away_errors.append(abs(int(row["actual_away_goals"]) - float(row["expected_away_goals"])))
+        home_errors.append(abs(int(row["actual_home_goals"]) - float(row[f"{prefix}expected_home_goals"])))
+        away_errors.append(abs(int(row["actual_away_goals"]) - float(row[f"{prefix}expected_away_goals"])))
     count = len(evaluated)
     return {
         "matches": count,
@@ -156,6 +173,22 @@ def score_metrics(rows: list[dict[str, str]]) -> dict[str, float | int | None]:
         "brier_score": sum(briers) / count,
         "home_goals_mae": sum(home_errors) / count,
         "away_goals_mae": sum(away_errors) / count,
+    }
+
+
+def metric_delta(
+    model: dict[str, float | int | None],
+    baseline: dict[str, float | int | None],
+) -> dict[str, float | None]:
+    """Return score differences; negative means improvement for error metrics."""
+    keys = ("accuracy", "log_loss", "brier_score", "home_goals_mae", "away_goals_mae")
+    return {
+        key: (
+            float(model[key]) - float(baseline[key])
+            if model.get(key) is not None and baseline.get(key) is not None
+            else None
+        )
+        for key in keys
     }
 
 
@@ -186,7 +219,9 @@ def run_backtest(
             prior_count, lambda_home, lambda_away = rates_for(
                 history, competition_id, fixture["home_team"], fixture["away_team"]
             )
+            _, league_home, league_away = league_rates_for(history, competition_id)
             p_home, p_draw, p_away = outcome_probabilities(lambda_home, lambda_away)
+            base_home, base_draw, base_away = outcome_probabilities(league_home, league_away)
             probs = {"H": p_home, "D": p_draw, "A": p_away}
             predictions.append({
                 "match_id": fixture["match_id"],
@@ -203,6 +238,15 @@ def run_backtest(
                 "prob_draw": f"{p_draw:.8f}",
                 "prob_away_win": f"{p_away:.8f}",
                 "predicted_outcome": max(probs, key=probs.get),
+                "league_baseline_expected_home_goals": f"{league_home:.6f}",
+                "league_baseline_expected_away_goals": f"{league_away:.6f}",
+                "league_baseline_prob_home_win": f"{base_home:.8f}",
+                "league_baseline_prob_draw": f"{base_draw:.8f}",
+                "league_baseline_prob_away_win": f"{base_away:.8f}",
+                "league_baseline_predicted_outcome": max(
+                    {"H": base_home, "D": base_draw, "A": base_away},
+                    key={"H": base_home, "D": base_draw, "A": base_away}.get,
+                ),
                 "actual_home_goals": "",
                 "actual_away_goals": "",
                 "actual_outcome": "",
@@ -240,7 +284,15 @@ def run_backtest(
     per_competition = {}
     for competition_id in sorted({row["competition_id"] for row in predictions}):
         subset = [row for row in predictions if row["competition_id"] == competition_id]
-        per_competition[competition_id] = score_metrics(subset)
+        team_model = score_metrics(subset)
+        league_baseline = score_metrics(subset, prefix="league_baseline_")
+        per_competition[competition_id] = {
+            "model_a": team_model,
+            "league_average_benchmark": league_baseline,
+            "delta_model_a_minus_benchmark": metric_delta(team_model, league_baseline),
+        }
+    overall = score_metrics(predictions)
+    league_baseline_overall = score_metrics(predictions, prefix="league_baseline_")
     completed = [row for row in predictions if row["actual_outcome"]]
     report = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -255,7 +307,9 @@ def run_backtest(
         "fixture_predictions": len(predictions),
         "completed_matches_evaluated": len(completed),
         "cold_start_predictions": sum(int(row["prior_matches"]) == 0 for row in predictions),
-        "overall": score_metrics(predictions),
+        "overall": overall,
+        "league_average_benchmark": league_baseline_overall,
+        "delta_model_a_minus_benchmark": metric_delta(overall, league_baseline_overall),
         "by_competition": per_competition,
         "limitations": [
             "Only the available 2026/27 season-to-date outcomes are used; there is no prior-season warm start.",
