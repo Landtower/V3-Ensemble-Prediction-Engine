@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-03T19:38:10.905414+00:00",
+  "generated_at_utc": "2026-12-03T20:04:38.996991+00:00",
   "prediction_rows": 4151,
   "settled_rows": 1752,
   "models": [
@@ -38,8 +38,9 @@
       1.0569617633474866
     ]
   },
+  "sensitivity_analysis": "Eight deterministic independent-Poisson score-grid perturbations per fixture (overall \u00b120%, home/away \u00b110%); each row reports 1X2, totals, BTTS, team goals, correct score, and deltas from baseline rates.",
   "limitations": [
-    "Scenario rows are goal-rate stresses; confirmed lineup/player effects are included only for fixtures with complete prior player history.",
+    "Player and market-odds models are included only where their point-in-time sources qualify; current coverage is reported in the dedicated source reports.",
     "Base-model probabilities and score rates are averaged; independent model dependence is not explicitly modeled."
   ]
 }

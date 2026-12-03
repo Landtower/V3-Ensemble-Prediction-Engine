@@ -2,5 +2,5 @@
   "provider": "PitchAPI",
   "status": "skipped_no_api_key",
   "note": "Set the PITCHAPI_API_KEY GitHub Actions secret to enable this optional free-source sync.",
-  "retrieved_at_utc": "2026-12-03T19:27:27.001015+00:00"
+  "retrieved_at_utc": "2026-12-03T19:51:10.709735+00:00"
 }
