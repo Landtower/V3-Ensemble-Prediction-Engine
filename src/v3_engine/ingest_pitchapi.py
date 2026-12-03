@@ -113,7 +113,16 @@ def get_json(path: str, api_key: str, params: dict | None = None) -> dict:
             if error.code == 404:
                 return {}
             if error.code not in (429, 500, 502, 503, 504) or attempt == 3:
-                raise RuntimeError(f"PitchAPI request failed with HTTP {error.code}: {path}") from error
+                body = error.read().decode("utf-8", errors="replace")
+                try:
+                    detail = json.loads(body).get("error", {})
+                except (json.JSONDecodeError, AttributeError):
+                    detail = {}
+                code = str(detail.get("code") or "UNKNOWN")
+                message = str(detail.get("message") or body[:240] or error.reason)
+                raise RuntimeError(
+                    f"PitchAPI request failed with HTTP {error.code} ({code}) at {path}: {message}"
+                ) from error
             retry_after = error.headers.get("Retry-After", "")
             delay = float(retry_after) if retry_after.isdigit() else 2 ** attempt
             time.sleep(min(delay, 30))
