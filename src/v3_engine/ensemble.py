@@ -19,7 +19,7 @@ REPORT = ROOT / "data" / "reports" / "ensemble_validation_2627.json"
 ITERATIONS = 100_000
 MODEL_NAMES = (
     "model_a_poisson", "xg_skellam", "time_decayed_poisson", "elo_adjusted_poisson",
-    "dixon_coles", "bivariate_poisson", "bayesian_gamma_poisson", "xgboost", "lightgbm", "player_effect",
+    "dixon_coles", "bivariate_poisson", "bayesian_gamma_poisson", "xgboost", "lightgbm", "player_effect", "market_odds",
 )
 FILES = {
     "model_a_poisson": ("data/predictions/model_a_walk_forward_2627.csv", ""),
@@ -32,6 +32,7 @@ FILES = {
     "xgboost": ("data/predictions/ml_model_suite_2627.csv", "xgboost"),
     "lightgbm": ("data/predictions/ml_model_suite_2627.csv", "lightgbm"),
     "player_effect": ("data/predictions/player_effect_2627.csv", "player_effect"),
+    "market_odds": ("data/predictions/market_odds_2627.csv", "market_odds"),
 }
 OUTCOME = {"H": 0, "D": 1, "A": 2}
 
