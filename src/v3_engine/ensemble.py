@@ -106,6 +106,39 @@ def choose_temperature(rows: list[tuple[np.ndarray, int]]) -> float:
     return candidates[int(np.argmin(scores))]
 
 
+def poisson_score_summary(home_rate: float, away_rate: float, max_goals: int = 12) -> dict:
+    """Deterministic score-grid markets for rate sensitivity (separate from MC forecasts)."""
+    def pmf(rate: float) -> np.ndarray:
+        values = [math.exp(-max(0.0, rate))]
+        for goals in range(1, max_goals + 1):
+            values.append(values[-1] * max(0.0, rate) / goals)
+        result = np.asarray(values, dtype=float)
+        return result / result.sum()
+
+    home_p, away_p = pmf(home_rate), pmf(away_rate)
+    grid = np.outer(home_p, away_p)
+    total = np.convolve(home_p, away_p)
+    result = {
+        "prob_home_win": float(np.tril(grid, k=-1).sum()),
+        "prob_draw": float(np.trace(grid)),
+        "prob_away_win": float(np.triu(grid, k=1).sum()),
+        "prob_btts_yes": float(grid[1:, 1:].sum()),
+    }
+    for line in (0.5, 1.5, 2.5, 3.5, 4.5, 5.5):
+        index = int(line + 0.5)
+        result[f"prob_over_{str(line).replace('.', '_')}"] = float(total[index + 1:].sum())
+        result[f"prob_under_{str(line).replace('.', '_')}"] = float(total[:index].sum())
+    for side, probabilities in (("home", home_p), ("away", away_p)):
+        for line in (0.5, 1.5, 2.5):
+            index = int(line + 0.5)
+            result[f"prob_{side}_over_{str(line).replace('.', '_')}"] = float(probabilities[index + 1:].sum())
+    flat = int(np.argmax(grid))
+    home_score, away_score = np.unravel_index(flat, grid.shape)
+    result["most_likely_score"] = f"{home_score}-{away_score}"
+    result["most_likely_score_probability"] = float(grid[home_score, away_score])
+    return result
+
+
 def bootstrap_metrics(rows: list[tuple[np.ndarray, int]], seed: int = 1031, reps: int = 1000) -> dict:
     if not rows:
         return {"resamples": 0}
@@ -201,15 +234,38 @@ def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
             output.append(out)
             todays.append((tuple(available), model_probs, match_id))
 
-            # Rate stress scenarios are explicit and do not use future data.
-            for label, fh, fa in (("low_scoring", .8, .8), ("high_scoring", 1.2, 1.2),
-                                  ("home_attack_plus_15pct", 1.15, 1.0), ("away_attack_plus_15pct", 1.0, 1.15)):
-                scenario_rows.append({
+            # Deterministic score-grid sensitivity to plausible goal-rate perturbations.
+            base_scenario = poisson_score_summary(lam_h, lam_a)
+            stresses = (
+                ("overall_attack_minus_20pct", .8, .8),
+                ("overall_attack_plus_20pct", 1.2, 1.2),
+                ("home_attack_minus_10pct", .9, 1.0),
+                ("home_attack_plus_10pct", 1.1, 1.0),
+                ("away_attack_minus_10pct", 1.0, .9),
+                ("away_attack_plus_10pct", 1.0, 1.1),
+                ("both_attacks_minus_10pct", .9, .9),
+                ("both_attacks_plus_10pct", 1.1, 1.1),
+            )
+            market_keys = [
+                "prob_home_win", "prob_draw", "prob_away_win", "prob_btts_yes",
+                "prob_over_2_5", "prob_under_2_5", "prob_home_over_1_5",
+                "prob_away_over_1_5", "most_likely_score_probability",
+            ]
+            for label, fh, fa in stresses:
+                scenario = poisson_score_summary(lam_h * fh, lam_a * fa)
+                row = {
                     "match_id": match_id, "kickoff_date_local": day, "scenario": label,
+                    "stacking_models": "|".join(available),
                     "expected_home_goals": f"{lam_h * fh:.6f}", "expected_away_goals": f"{lam_a * fa:.6f}",
                     "home_goal_delta": f"{lam_h * (fh - 1):.6f}", "away_goal_delta": f"{lam_a * (fa - 1):.6f}",
-                    "source": "counterfactual rate stress; no player or odds inputs",
-                })
+                    "most_likely_score": scenario["most_likely_score"],
+                    "source": "counterfactual rate stress; deterministic independent-Poisson score grid",
+                }
+                for key, value in scenario.items():
+                    row[key] = f"{value:.8f}" if isinstance(value, float) else value
+                for key in market_keys:
+                    row[f"delta_{key}"] = f"{scenario[key] - base_scenario[key]:.8f}"
+                scenario_rows.append(row)
         # Add settled outcomes only after every forecast on this local date was frozen.
         for available, model_probs, match_id in todays:
             row = next(r for r in reversed(output) if r["match_id"] == match_id)
@@ -245,7 +301,8 @@ def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
         "calibration": "temperature scaling fit only to earlier dates' out-of-sample ensemble predictions; minimum 30 else identity",
         "markets": ["1X2", "over/under goals", "BTTS", "correct score", "first half", "team goals"],
         "bootstrap": bootstrap_metrics(settled),
-        "limitations": ["Scenario rows are goal-rate stresses; confirmed lineup/player effects are included only for fixtures with complete prior player history.",
+        "sensitivity_analysis": "Eight deterministic independent-Poisson score-grid perturbations per fixture (overall ±20%, home/away ±10%); each row reports 1X2, totals, BTTS, team goals, correct score, and deltas from baseline rates.",
+        "limitations": ["Player and market-odds models are included only where their point-in-time sources qualify; current coverage is reported in the dedicated source reports.",
                         "Base-model probabilities and score rates are averaged; independent model dependence is not explicitly modeled."],
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
