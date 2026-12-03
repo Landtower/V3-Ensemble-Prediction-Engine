@@ -53,6 +53,13 @@ def fetch_verified(name: str, expected_sha256: str, raw_dir: Path = RAW_DIR) -> 
     return destination
 
 
+def optional_int(value) -> int | str:
+    """Preserve incomplete score fields as blank instead of failing the whole import."""
+    if pd.isna(value):
+        return ""
+    return int(value)
+
+
 def normalize_tables(matches: pd.DataFrame, shots: pd.DataFrame) -> tuple[list[dict], dict]:
     required_match = {
         "match_id", "comp", "season", "date", "home_team", "away_team",
@@ -108,10 +115,10 @@ def normalize_tables(matches: pd.DataFrame, shots: pd.DataFrame) -> tuple[list[d
             "features_available_after_local_date": (match_date + timedelta(days=1)).isoformat(),
             "home_team": str(match["home_team"]),
             "away_team": str(match["away_team"]),
-            "home_goals": int(match["home_score_90"]),
-            "away_goals": int(match["away_score_90"]),
-            "half_time_home_goals": int(match["home_ht_score"]),
-            "half_time_away_goals": int(match["away_ht_score"]),
+            "home_goals": optional_int(match["home_score_90"]),
+            "away_goals": optional_int(match["away_score_90"]),
+            "half_time_home_goals": optional_int(match["home_ht_score"]),
+            "half_time_away_goals": optional_int(match["away_ht_score"]),
             "home_xg": "" if home_xg is None else f"{home_xg:.6f}",
             "away_xg": "" if away_xg is None else f"{away_xg:.6f}",
             "home_xg_shot_count": home_shots,
