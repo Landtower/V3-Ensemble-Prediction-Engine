@@ -347,9 +347,18 @@ def run_backtest(
         "simulation": {
             "method": "Independent Poisson Monte Carlo with deterministic match/model seeds",
             "iterations_per_match_per_model": DEFAULT_ITERATIONS,
-            "streams": ["team-rate Poisson Model A", "league-average benchmark"],
-            "simulated_markets": ["1X2", "totals 1.5-5.5", "BTTS", "team goals 0.5-2.5", "most likely exact score"],
-            "not_yet_available": ["first-half markets", "lineup/player scenarios", "xG-based markets", "odds-based markets"],
+            "streams": [
+                "team-rate Poisson Model A",
+                "league-average benchmark",
+                "separate leakage-safe first-half Poisson baseline",
+            ],
+            "simulated_markets": [
+                "full-time 1X2", "full-time totals 0.5-5.5", "BTTS",
+                "team goals 0.5-2.5", "most likely exact score",
+                "first-half 1X2", "first-half totals 0.5-5.5",
+                "first-half BTTS", "first-half team goals", "most likely half-time score",
+            ],
+            "not_yet_available": ["confirmed pre-match lineup inputs", "point-in-time xG inputs", "timestamped odds"],
         },
         "fixture_predictions": len(predictions),
         "completed_matches_evaluated": len(completed),
