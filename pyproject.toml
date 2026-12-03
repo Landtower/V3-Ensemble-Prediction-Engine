@@ -11,7 +11,7 @@ dependencies = [
   "pandas>=2.2,<4",
   "pyarrow>=16",
   "PyYAML>=6",
-  "numpy>=1.26,<3",
+  "numpy>=1.26,<3",\n  "xgboost>=2.1,<4",\n  "lightgbm>=4.5,<5",
 ]
 
 [project.scripts]
@@ -22,7 +22,7 @@ v3-model-a-backtest = "v3_engine.model_a_baseline:main"
 v3-first-half-backtest = "v3_engine.first_half_baseline:main"
 v3-ingest-openplay-xg = "v3_engine.ingest_openplay_xg:main"
 v3-xg-skellam = "v3_engine.xg_skellam:main"
-v3-statistical-models = "v3_engine.statistical_models:main"
+v3-statistical-models = "v3_engine.statistical_models:main"\nv3-ml-models = "v3_engine.ml_models:main"
 
 [project.optional-dependencies]
 dev = [
