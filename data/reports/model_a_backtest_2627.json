@@ -1,0 +1,124 @@
+{
+  "generated_at_utc": "2026-12-03T15:41:40.810386+00:00",
+  "model": "Model A score-only independent-Poisson baseline",
+  "method": "Expanding same-competition history; only matches on earlier source-local calendar dates are used. All matches on the target date are excluded because source kickoff UTC offsets are unavailable.",
+  "feature_inputs": [
+    "prior full-time home and away goals"
+  ],
+  "market_odds_used": false,
+  "fixture_predictions": 4151,
+  "completed_matches_evaluated": 1752,
+  "cold_start_predictions": 20,
+  "overall": {
+    "matches": 1752,
+    "accuracy": 0.4617579908675799,
+    "log_loss": 1.0459528210735838,
+    "brier_score": 0.6294929766605641,
+    "home_goals_mae": 1.0210771101598173,
+    "away_goals_mae": 0.9798408025114155
+  },
+  "by_competition": {
+    "ENG-CHAMPIONSHIP": {
+      "matches": 216,
+      "accuracy": 0.4861111111111111,
+      "log_loss": 1.0568313748435172,
+      "brier_score": 0.6367553169862611,
+      "home_goals_mae": 1.0286186250000002,
+      "away_goals_mae": 0.8862892824074075
+    },
+    "ENG-PREMIER-LEAGUE": {
+      "matches": 121,
+      "accuracy": 0.4049586776859504,
+      "log_loss": 1.0997275528669381,
+      "brier_score": 0.667262107399751,
+      "home_goals_mae": 1.1184503801652896,
+      "away_goals_mae": 0.8994334710743799
+    },
+    "ESP-LA-LIGA": {
+      "matches": 140,
+      "accuracy": 0.5214285714285715,
+      "log_loss": 1.0014109891125744,
+      "brier_score": 0.5969092389690436,
+      "home_goals_mae": 1.1002786000000002,
+      "away_goals_mae": 0.9012994071428567
+    },
+    "FRA-LIGUE-1": {
+      "matches": 108,
+      "accuracy": 0.4166666666666667,
+      "log_loss": 1.0584129275663476,
+      "brier_score": 0.6372926705216265,
+      "home_goals_mae": 0.9949017685185184,
+      "away_goals_mae": 0.9664295092592591
+    },
+    "GER-2-BUNDESLIGA": {
+      "matches": 117,
+      "accuracy": 0.452991452991453,
+      "log_loss": 1.0557810791288813,
+      "brier_score": 0.6343740253752839,
+      "home_goals_mae": 1.0783364358974359,
+      "away_goals_mae": 1.0432016495726497
+    },
+    "GER-BUNDESLIGA": {
+      "matches": 99,
+      "accuracy": 0.47474747474747475,
+      "log_loss": 1.0603377640380922,
+      "brier_score": 0.6413989179943478,
+      "home_goals_mae": 1.3179938181818176,
+      "away_goals_mae": 1.0839917878787884
+    },
+    "ITA-SERIE-A": {
+      "matches": 130,
+      "accuracy": 0.5230769230769231,
+      "log_loss": 0.9770775407764245,
+      "brier_score": 0.5812897336991857,
+      "home_goals_mae": 0.9286865076923078,
+      "away_goals_mae": 1.052353253846154
+    },
+    "JPN-J1-LEAGUE": {
+      "matches": 365,
+      "accuracy": 0.410958904109589,
+      "log_loss": 1.0776398714236837,
+      "brier_score": 0.6512561152560103,
+      "home_goals_mae": 0.9190312493150689,
+      "away_goals_mae": 0.9419415863013699
+    },
+    "NED-EREDIVISIE": {
+      "matches": 126,
+      "accuracy": 0.42063492063492064,
+      "log_loss": 1.0651601818275855,
+      "brier_score": 0.6399054667714114,
+      "home_goals_mae": 1.0146842063492059,
+      "away_goals_mae": 1.2747511984126987
+    },
+    "POR-PRIMEIRA-LIGA": {
+      "matches": 107,
+      "accuracy": 0.48598130841121495,
+      "log_loss": 1.0022469049483538,
+      "brier_score": 0.6022191338861393,
+      "home_goals_mae": 0.8987219439252342,
+      "away_goals_mae": 0.9645235420560752
+    },
+    "TUR-1-LIG": {
+      "matches": 106,
+      "accuracy": 0.42452830188679247,
+      "log_loss": 1.0846091992186042,
+      "brier_score": 0.6588078890491449,
+      "home_goals_mae": 0.9622191792452828,
+      "away_goals_mae": 0.9090319245283017
+    },
+    "TUR-SUPER-LIG": {
+      "matches": 117,
+      "accuracy": 0.5897435897435898,
+      "log_loss": 0.9519911271755602,
+      "brier_score": 0.5666953512392567,
+      "home_goals_mae": 1.1204571709401707,
+      "away_goals_mae": 0.9888069316239319
+    }
+  },
+  "limitations": [
+    "Only the available 2026/27 season-to-date outcomes are used; there is no prior-season warm start.",
+    "This is a baseline, not a tuned or validated production model.",
+    "No bookmaker odds or confirmed lineups are used.",
+    "Same-day matches are excluded from history due to unavailable reliable UTC offsets."
+  ]
+}
