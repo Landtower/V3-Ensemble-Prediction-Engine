@@ -16,6 +16,7 @@ dependencies = [
 [project.scripts]
 v3-sync-open-matchday = "v3_engine.sync_open_matchday:main"
 v3-validate-open-matchday = "v3_engine.validate_open_matchday:main"
+v3-normalize-open-matchday = "v3_engine.normalize_open_matchday:main"
 
 [project.optional-dependencies]
 dev = [
