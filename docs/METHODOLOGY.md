@@ -22,10 +22,16 @@ The initial Model A is an independent-Poisson score baseline using only full-tim
 - Home and away scoring/conceding rates are estimated separately, with league averages and fixed pseudo-count priors to shrink small team samples.
 - The model uses an expanding history. It excludes every match from the target's source-local calendar date because reliable kickoff UTC offsets are unavailable; this avoids using a same-day result that may have started earlier in another timezone.
 - The forecast is generated before actual goals and result labels are attached. The backtest reports 1X2 accuracy, log loss, multiclass Brier score, and home/away goal MAE.
-- The current snapshot only includes 2026/27 season-to-date results, so early fixtures have a cold start and there is no previous-season warm start.\n\n- Every fixture is also sampled 100,000 times per current forecast stream (team-rate Poisson Model A and league-average benchmark) using deterministic match/model seeds. These Monte Carlo draws produce 1X2, goals-total, both-teams-to-score, team-goals and most-likely-score estimates; the analytical probabilities remain available for backtest metrics.
+- The current snapshot only includes 2026/27 season-to-date results, so early fixtures have a cold start and there is no previous-season warm start.
+
+- Every fixture is also sampled 100,000 times per current forecast stream (team-rate Poisson Model A and league-average benchmark) using deterministic match/model seeds. These Monte Carlo draws produce 1X2, goals-total, both-teams-to-score, team-goals and most-likely-score estimates; the analytical probabilities remain available for backtest metrics.
 - This baseline does not use odds, lineups, or post-match statistics. It is a starting point for comparison, not a performance claim or betting recommendation.
 
-## Historical xG Skellam stream\n\nThe pinned OpenPlay CC BY 4.0 snapshot supplies match xG for five competitions from 2014/15 through 2025/26. For each 2026/27 fixture, only xG rows whose conservative availability date is strictly earlier than the fixture's local date are eligible. Team home/away xG for and against rates are exponentially weighted with a 730-day half-life and shrunk toward competition rates. Independent Poisson goals are sampled 100,000 times; their goal difference follows the Skellam distribution. The stream currently forecasts 1,752 fixtures and was evaluated on 598 completed matches across the five supported competitions. It does not provide live 2026/27 xG, confirmed lineups or player availability.\n\n## Additional full-time score models
+## Historical xG Skellam stream
+
+The pinned OpenPlay CC BY 4.0 snapshot supplies match xG for five competitions from 2014/15 through 2025/26. For each 2026/27 fixture, only xG rows whose conservative availability date is strictly earlier than the fixture's local date are eligible. Team home/away xG for and against rates are exponentially weighted with a 730-day half-life and shrunk toward competition rates. Independent Poisson goals are sampled 100,000 times; their goal difference follows the Skellam distribution. The stream currently forecasts 1,752 fixtures and was evaluated on 598 completed matches across the five supported competitions. It does not provide live 2026/27 xG, confirmed lineups or player availability.
+
+## Additional full-time score models
 
 The statistical suite uses the same strict prior-local-date cutoff as Model A and runs 100,000 deterministic draws per model and fixture. It emits 1X2, totals 0.5–5.5, BTTS, team-goal lines and modal score for each stream.
 
@@ -35,11 +41,17 @@ The statistical suite uses the same strict prior-local-date cutoff as Model A an
 - Bivariate Poisson adds a shared scoring component.
 - Bayesian Gamma–Poisson draws rates from a Gamma posterior before sampling goals.
 
-In the current 2026/27 snapshot, every stream forecasts 4,151 fixtures and has 1,752 settled full-time outcomes. Accuracy, log loss and Brier score are recorded per model in `data/reports/statistical_model_suite_2627.json`. These are separate out-of-sample streams, not a stacked or calibrated ensemble.
+In the current 2026/27 snapshot, every stream forecasts 4,151 fixtures and has 1,752 settled full-time outcomes. Accuracy, log loss and Brier score are recorded per model in `data/reports/statistical_model_suite_2627.json`. The chronological V3.1 ensemble combines all available streams per fixture; xG–Skellam is present only in its five supported leagues. Stacking weights and expected-goal rates are optimized from earlier settled forecasts, and temperature scaling is fit to earlier out-of-sample ensemble predictions. See data/reports/ensemble_validation_2627.json.
 
 ## First-half baseline
 
-A separate independent-Poisson first-half score model is evaluated chronologically using only prior half-time goals. It excludes all target-day outcomes for the same timezone reason. Team scoring and conceding rates are shrunk toward competition-level first-half averages with fixed pseudo-count priors. Each fixture receives 100,000 deterministic Monte Carlo draws, producing first-half 1X2, totals 0.5–5.5, BTTS, team-goal lines and the modal half-time score. These outputs and metrics are stored separately from full-time forecasts. The model currently uses only 2026/27 results and is not part of a calibrated ensemble.
+A separate independent-Poisson first-half score model is evaluated chronologically using only prior half-time goals. It excludes all target-day outcomes for the same timezone reason. Team scoring and conceding rates are shrunk toward competition-level first-half averages with fixed pseudo-count priors. Each fixture receives 100,000 deterministic Monte Carlo draws, producing first-half 1X2, totals 0.5–5.5, BTTS, team-goal lines and the modal half-time score. These outputs and metrics are stored separately from full-time forecasts. The integrated ensemble CSV carries the first-half market fields alongside its full-time markets; the first-half stream itself remains its own Poisson model.
+
+## V3.1 ensemble, calibration and uncertainty
+
+For each fixture, the ensemble uses every base model that has coverage for that fixture. xG–Skellam is limited to five competitions; the other full-time streams cover the 12 registered competitions. Weight fitting uses only compatible settled forecasts from earlier source-local dates, with equal weights until at least 30 compatible matches are available. A target date is frozen before that date's results enter training. Expected goals and 1X2 probabilities are blended with the same chronological simplex weights. Temperature scaling is fitted only to prior out-of-sample ensemble predictions.
+
+The ensemble runs 100,000 deterministic score simulations per fixture and emits 1X2, totals, BTTS, modal correct score, team-goal lines and first-half fields. ensemble_validation_2627.json reports 1,000-resample bootstrap confidence intervals for settled-match Brier score and log loss. ensemble_scenarios_2627.csv records low/high scoring and one-sided attack-rate stress tests; those are rate counterfactuals, not lineup-specific predictions.
 
 ## Post-match statistics
 
