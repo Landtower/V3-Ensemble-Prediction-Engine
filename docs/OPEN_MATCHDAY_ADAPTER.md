@@ -29,3 +29,10 @@ The project manifest `config/data_sources.json` maps all 12 target competitions 
 ## Verified source snapshot
 
 The source `build_summary.json` inspected for this adapter was generated at `2026-12-02T20:56:31Z`. The 12 mapped competitions were present in that summary. Counts and freshness are snapshot-specific and must be refreshed on every run.
+
+
+## License and redistribution restrictions
+
+The upstream README and DISCLAIMER were inspected directly. The dataset is for **informational, non-commercial use**. The upstream expressly prohibits selling, licensing, sublicensing or charging for access to the data, and requires attribution for public use. Underlying provider terms also apply. This project must not place these data into a paid product, paid feed, or commercial redistribution without permission from the relevant rights holders.
+
+The automated sync intentionally downloads only the documented core files: fixtures, results and goal events where available. It does not bulk-copy the large odds-market exports into this public repository. Odds files are not part of the core documented layout and require separate schema, timestamp and rights review before ingestion.
