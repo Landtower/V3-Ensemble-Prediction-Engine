@@ -43,7 +43,7 @@ PREDICTION_FIELDS = [
     "mc_predicted_outcome", "mc_prob_btts_yes", "mc_prob_btts_no",
     "mc_most_likely_score", "mc_most_likely_score_probability",
     *[f"mc_prob_{side}_over_{line}" for side in ("home", "away") for line in ("0_5", "1_5", "2_5")],
-    *[f"mc_prob_{direction}_{line}" for line in ("1_5", "2_5", "3_5", "4_5", "5_5") for direction in ("over", "under")],
+    *[f"mc_prob_{direction}_{line}" for line in ("0_5", "1_5", "2_5", "3_5", "4_5", "5_5") for direction in ("over", "under")],
     "league_mc_prob_home_win", "league_mc_prob_draw", "league_mc_prob_away_win",
     "league_mc_predicted_outcome", "league_mc_most_likely_score",
     "league_mc_most_likely_score_probability",
