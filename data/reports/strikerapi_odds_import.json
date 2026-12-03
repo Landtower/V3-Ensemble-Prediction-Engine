@@ -1,0 +1,6 @@
+{
+  "provider": "StrikerAPI",
+  "status": "skipped_no_api_key",
+  "date_utc": "2026-12-03",
+  "note": "Set the STRIKERAPI_API_KEY Actions secret to enable this free-tier source."
+}

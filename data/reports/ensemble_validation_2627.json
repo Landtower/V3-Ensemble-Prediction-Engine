@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-03T19:16:39.172038+00:00",
+  "generated_at_utc": "2026-12-03T19:38:10.905414+00:00",
   "prediction_rows": 4151,
   "settled_rows": 1752,
   "models": [
@@ -12,7 +12,8 @@
     "bayesian_gamma_poisson",
     "xgboost",
     "lightgbm",
-    "player_effect"
+    "player_effect",
+    "market_odds"
   ],
   "simulations_per_match": 100000,
   "model_coverage": "Model availability is fixture-specific; xG is limited to the five competitions with licensed historical xG coverage.",
