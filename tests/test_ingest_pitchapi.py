@@ -1,4 +1,4 @@
-from v3_engine.ingest_pitchapi import lineup_rows, player_rows, scalar_stats
+from datetime import datetime, timezone\n\nfrom v3_engine.ingest_pitchapi import (\n    completed_match, lineup_in_window, lineup_rows, player_rows, scalar_stats,\n)
 
 
 def test_scalar_stats_reads_stable_keys_and_nullable_fields():
@@ -59,3 +59,32 @@ def test_lineup_rows_keep_confirmed_flag_and_do_not_promote_prediction():
     assert next(row for row in rows if row["player_id"] == "p_1")["is_starting"] == "true"
     assert next(row for row in rows if row["player_id"] == "p_2")["is_starting"] == "false"
     assert next(row for row in rows if row["player_id"] == "p_3")["confirmed"] == "true"
+
+
+
+def test_sync_selection_uses_recent_completed_matches_and_four_day_lineup_window():
+    from datetime import timedelta
+
+    from v3_engine.ingest_pitchapi import match_datetime
+
+    now = datetime(2026, 12, 4, 12, tzinfo=timezone.utc)
+    old = {"id": "old", "status": "finished", "starts_at": "2026-11-01T12:00:00Z"}
+    upcoming = {"id": "soon", "status": "not_started", "starts_at": "2026-12-06T12:00:00Z"}
+    distant = {"id": "later", "status": "scheduled", "starts_at": "2026-12-10T12:01:00Z"}
+    assert completed_match(old, now)
+    assert not completed_match(upcoming, now)
+    assert not lineup_in_window(old, now)
+    assert lineup_in_window(upcoming, now)
+    assert not lineup_in_window(distant, now)
+    assert match_datetime(upcoming) == datetime(2026, 12, 6, 12, tzinfo=timezone.utc)
+
+
+def test_jsonl_cache_appends_without_rewriting_previous_payload(tmp_path):
+    from v3_engine.ingest_pitchapi import append_jsonl, read_jsonl
+
+    cache = tmp_path / "cache.jsonl"
+    first = {"match_id": "m1", "retrieved_at_utc": "2026-12-04T12:00:00+00:00", "payload": {"ok": 1}}
+    second = {"match_id": "m2", "retrieved_at_utc": "2026-12-04T12:01:00+00:00", "payload": {"ok": 2}}
+    append_jsonl(cache, [first])
+    append_jsonl(cache, [first, second])
+    assert read_jsonl(cache) == [first, second]
