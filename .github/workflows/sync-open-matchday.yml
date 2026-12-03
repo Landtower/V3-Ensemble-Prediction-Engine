@@ -34,6 +34,8 @@ jobs:
         run: python src/v3_engine/normalize_open_matchday.py
       - name: Generate Model A walk-forward baseline
         run: python src/v3_engine/model_a_baseline.py
+      - name: Generate first-half walk-forward forecasts
+        run: python src/v3_engine/first_half_baseline.py
       - name: Commit updated source snapshot
         run: |
           git config user.name "github-actions[bot]"
@@ -41,8 +43,8 @@ jobs:
           git add -f data/raw/open_matchday/current
           git add -f data/reports/quality_summary.json data/reports/import_inventory.csv data/reports/import_errors.csv
           git add -f data/processed/fixtures_2627.csv data/processed/results_2627.csv data/processed/team_match_stats_2627.csv
-          git add -f data/predictions/model_a_walk_forward_2627.csv
-          git add -f data/reports/model_a_backtest_2627.json
+          git add -f data/predictions/model_a_walk_forward_2627.csv data/predictions/first_half_walk_forward_2627.csv
+          git add -f data/reports/model_a_backtest_2627.json data/reports/first_half_backtest_2627.json
           if git diff --cached --quiet; then
             echo "No source-data changes to commit."
           else
@@ -63,5 +65,7 @@ jobs:
             data/processed/results_2627.csv
             data/processed/team_match_stats_2627.csv
             data/predictions/model_a_walk_forward_2627.csv
+            data/predictions/first_half_walk_forward_2627.csv
             data/reports/model_a_backtest_2627.json
+            data/reports/first_half_backtest_2627.json
           if-no-files-found: ignore
