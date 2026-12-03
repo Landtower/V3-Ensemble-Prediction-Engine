@@ -1,0 +1,65 @@
+{
+  "season": "2026/27",
+  "competitions": [
+    {
+      "id": "ENG-PREMIER-LEAGUE",
+      "name": "Premier League",
+      "country": "England"
+    },
+    {
+      "id": "ENG-CHAMPIONSHIP",
+      "name": "Championship",
+      "country": "England"
+    },
+    {
+      "id": "GER-BUNDESLIGA",
+      "name": "Bundesliga",
+      "country": "Germany"
+    },
+    {
+      "id": "GER-2-BUNDESLIGA",
+      "name": "2. Bundesliga",
+      "country": "Germany"
+    },
+    {
+      "id": "ESP-LA-LIGA",
+      "name": "La Liga",
+      "country": "Spain"
+    },
+    {
+      "id": "ITA-SERIE-A",
+      "name": "Serie A",
+      "country": "Italy"
+    },
+    {
+      "id": "FRA-LIGUE-1",
+      "name": "Ligue 1",
+      "country": "France"
+    },
+    {
+      "id": "NED-EREDIVISIE",
+      "name": "Eredivisie",
+      "country": "Netherlands"
+    },
+    {
+      "id": "POR-PRIMEIRA-LIGA",
+      "name": "Primeira Liga",
+      "country": "Portugal"
+    },
+    {
+      "id": "TUR-SUPER-LIG",
+      "name": "Türkiye Süper Lig",
+      "country": "Türkiye"
+    },
+    {
+      "id": "TUR-1-LIG",
+      "name": "Türkiye 1. Lig",
+      "country": "Türkiye"
+    },
+    {
+      "id": "JPN-J1-LEAGUE",
+      "name": "Japan J1 League",
+      "country": "Japan"
+    }
+  ]
+}
