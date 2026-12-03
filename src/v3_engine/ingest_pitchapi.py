@@ -13,7 +13,7 @@ import os
 import re
 import time
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -238,6 +238,72 @@ def append_jsonl(path: Path, rows: list[dict]) -> None:
             handle.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
+def match_datetime(match: dict) -> datetime | None:
+    for key in ("starts_at", "time_utc", "date"):
+        value = match.get(key)
+        if not value:
+            continue
+        try:
+            parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+def completed_match(match: dict, now: datetime) -> bool:
+    status = str(match.get("status") or "").casefold().replace("-", "_").replace(" ", "_")
+    if status in {"postponed", "cancelled", "canceled", "abandoned", "not_started", "scheduled", "upcoming"}:
+        return False
+    score_home = match.get("score_home")
+    score_away = match.get("score_away")
+    if score_home is None and score_away is None:
+        score = match.get("score")
+        if isinstance(score, dict):
+            score_home = score.get("home")
+            score_away = score.get("away")
+    if score_home is not None and score_away is not None:
+        return True
+    kickoff = match_datetime(match)
+    return kickoff is not None and kickoff < now and status not in {"live", "in_play", "half_time"}
+
+
+def lineup_in_window(match: dict, now: datetime, days: int = 4) -> bool:
+    status = str(match.get("status") or "").casefold().replace("-", "_").replace(" ", "_")
+    if status not in {"not_started", "scheduled", "upcoming"}:
+        return False
+    kickoff = match_datetime(match)
+    return kickoff is not None and now <= kickoff <= now + timedelta(days=days)
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    rows = []
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            try:
+                item = json.loads(line)
+                if isinstance(item, dict):
+                    rows.append(item)
+            except json.JSONDecodeError:
+                continue
+    return rows
+
+
+def append_jsonl(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    existing = read_jsonl(path)
+    seen = {(str(row.get("match_id")), str(row.get("retrieved_at_utc"))) for row in existing}
+    with path.open("a", encoding="utf-8") as handle:
+        for row in rows:
+            key = (str(row.get("match_id")), str(row.get("retrieved_at_utc")))
+            if key in seen:
+                continue
+            handle.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\\n")
+            seen.add(key)
+
+
 def run(api_key: str | None = None) -> dict:
     key = api_key or os.getenv("PITCHAPI_API_KEY", "")
     REPORT.parent.mkdir(parents=True, exist_ok=True)
@@ -247,7 +313,7 @@ def run(api_key: str | None = None) -> dict:
             "note": "Set the PITCHAPI_API_KEY GitHub Actions secret to enable this optional free-source sync.",
             "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
         }
-        REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        REPORT.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
         print(json.dumps(report))
         return report
 
@@ -256,7 +322,12 @@ def run(api_key: str | None = None) -> dict:
     catalogue = unwrap(get_json("/leagues", key), "leagues")
     if not isinstance(catalogue, list):
         raise RuntimeError("PitchAPI /leagues response has no data.leagues array.")
-    now = datetime.now(timezone.utc).isoformat()
+    now_dt = datetime.now(timezone.utc)
+    now = now_dt.isoformat()
+    cached_players = read_csv(PLAYER_ROWS)
+    cached_player_match_ids = {str(row.get("match_id")) for row in cached_players if row.get("match_id")}
+    cached_raw_players = read_jsonl(RAW / "player_stats.jsonl")
+    cached_player_match_ids.update(str(row.get("match_id")) for row in cached_raw_players if row.get("match_id"))
     players, lineups, raw_players, raw_lineups = [], [], [], []
     league_report = {}
     for competition_id, (country, names) in LEAGUES.items():
@@ -280,42 +351,57 @@ def run(api_key: str | None = None) -> dict:
         if isinstance(available_seasons, list) and available_seasons:
             seasons = tuple(sorted(
                 {str(value) for value in available_seasons},
-                key=lambda value: max((int(year) for year in re.findall(r"\d{4}", value)), default=0),
+                key=lambda value: max((int(year) for year in re.findall(r"\\d{4}", value)), default=0),
             )[-2:])
         else:
             seasons = ("2025", "2026") if competition_id == "JPN-J1-LEAGUE" else ("2025/2026", "2026/2027")
-        matched_count = 0
+        matches_by_id = {}
         for season in seasons:
             payload = get_json(f"/leagues/{league_id}/matches", key, {"season": season, "status": "all"})
             matches = unwrap(payload, "matches")
-            if not isinstance(matches, list):
-                continue
-            for match in matches:
-                match_id = str(match.get("id") or match.get("match_id") or "")
-                if not match_id:
-                    continue
-                status = str(match.get("status") or "").casefold()
-                is_upcoming = status in {"not_started", "scheduled", "upcoming"}
-                if not is_upcoming:
-                    response = get_json(f"/matches/{match_id}/players", key)
-                    raw_players.append({
-                        "competition_id": competition_id, "season": season, "match_id": match_id,
-                        "retrieved_at_utc": now, "payload": response,
-                    })
-                    players.extend(player_rows(response, match, competition_id, season, now))
-                if is_upcoming:
-                    response = get_json(f"/matches/{match_id}/lineups", key)
-                    raw_lineups.append({
-                        "competition_id": competition_id, "season": season, "match_id": match_id,
-                        "retrieved_at_utc": now, "payload": response,
-                    })
-                    lineups.extend(lineup_rows(response, match, competition_id, season, now))
-                matched_count += 1
+            if isinstance(matches, list):
+                for match in matches:
+                    match_id = str(match.get("id") or match.get("match_id") or "")
+                    if match_id:
+                        matches_by_id[match_id] = (match, season)
+
+        all_matches = list(matches_by_id.values())
+        completed = [(match, season) for match, season in all_matches if completed_match(match, now_dt)]
+        completed.sort(key=lambda item: match_datetime(item[0]) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+        candidates_for_stats = completed[:12]
+        uncached = [(match, season) for match, season in candidates_for_stats
+                    if str(match.get("id") or match.get("match_id")) not in cached_player_match_ids]
+        upcoming = [(match, season) for match, season in all_matches if lineup_in_window(match, now_dt)]
+        for match, season in uncached:
+            match_id = str(match.get("id") or match.get("match_id"))
+            response = get_json(f"/matches/{match_id}/players", key)
+            raw_players.append({
+                "competition_id": competition_id, "season": season, "match_id": match_id,
+                "retrieved_at_utc": now, "payload": response,
+            })
+            players.extend(player_rows(response, match, competition_id, season, now))
+        for match, season in upcoming:
+            match_id = str(match.get("id") or match.get("match_id"))
+            response = get_json(f"/matches/{match_id}/lineups", key)
+            raw_lineups.append({
+                "competition_id": competition_id, "season": season, "match_id": match_id,
+                "retrieved_at_utc": now, "payload": response,
+            })
+            lineups.extend(lineup_rows(response, match, competition_id, season, now))
         league_report[competition_id] = {
-            "status": "ok", "provider_league_id": league_id, "matches_seen": matched_count,
+            "status": "ok", "provider_league_id": league_id,
+            "matches_seen": len(all_matches), "completed_matches_candidates": len(completed),
+            "player_matches_selected": len(candidates_for_stats),
+            "player_matches_requested": len(uncached), "cached_player_matches": len(candidates_for_stats) - len(uncached),
+            "lineup_matches_in_four_day_window": len(upcoming),
         }
 
-    write_csv(PLAYER_ROWS, PLAYER_FIELDS, players)
+    merged_players = {}
+    for row in cached_players + players:
+        key_row = (str(row.get("competition_id")), str(row.get("match_id")), str(row.get("player_id")))
+        if key_row[1] and key_row[2]:
+            merged_players[key_row] = row
+    write_csv(PLAYER_ROWS, PLAYER_FIELDS, list(merged_players.values()))
     write_csv(LINEUP_ROWS, LINEUP_FIELDS, lineups)
     append_jsonl(RAW / "player_stats.jsonl", raw_players)
     append_jsonl(RAW / "lineups.jsonl", raw_lineups)
@@ -325,20 +411,22 @@ def run(api_key: str | None = None) -> dict:
         "catalogue_leagues_seen": len(catalogue),
         "competitions_matched": sum(item.get("status") == "ok" for item in league_report.values()),
         "competitions_unmatched": sum(item.get("status") != "ok" for item in league_report.values()),
-        "player_stat_rows": len(players), "lineup_player_rows": len(lineups),
+        "player_stat_rows_new": len(players), "player_stat_rows_total": len(merged_players),
+        "lineup_player_rows": len(lineups),
         "lineups_confirmed": sum(row["confirmed"] == "true" for row in lineups),
         "lineups_unconfirmed": sum(row["confirmed"] == "false" for row in lineups),
         "competitions": league_report,
         "limits": [
+            "At most 12 recent completed matches per competition are considered; already cached match data is not requested again.",
+            "Lineups are refreshed only for scheduled fixtures in the next four days.",
             "Historical player stats are post-match measurements and are eligible only for later kickoff dates.",
-            "Only lineups marked confirmed=true may be treated as confirmed; the retrieval time is recorded.",
+            "Only lineups marked confirmed=true may be treated as confirmed; retrieval time is recorded.",
             "This importer does not add odds; a separate odds source is still needed.",
         ],
     }
-    REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    REPORT.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     return report
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
