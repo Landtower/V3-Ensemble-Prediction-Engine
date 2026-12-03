@@ -71,7 +71,8 @@ def test_normalize_merges_fixtures_and_results_without_timezone_or_leakage(
     assert by_date["2026-08-01"]["kickoff_utc"] == ""
     assert by_date["2026-08-01"]["kickoff_time_local"] == "15:00"
     assert by_date["2026-08-15"]["source_url"].endswith("results_2627.csv")
-    assert results[0]["match_id"] == by_date["2026-08-01"]["match_id"]
-    assert results[0]["home_goals"] == "2"
-    assert results[0]["half_time_home_goals"] == "1"
-    assert results[0]["result_status"] == "final"
+    result_by_id = {row["match_id"]: row for row in results}
+    completed_result = result_by_id[by_date["2026-08-01"]["match_id"]]
+    assert completed_result["home_goals"] == "2"
+    assert completed_result["half_time_home_goals"] == "1"
+    assert completed_result["result_status"] == "final"
