@@ -1,1 +1,1 @@
-match_id,team_id,team_name,is_home,goals,xg,shots,shots_on_target,corners, fouls,yellow_cards,red_cards,source,source_url,retrieved_at_utc
+match_id,team_id,team_name,is_home,goals,xg,shots,shots_on_target,corners,fouls,yellow_cards,red_cards,source,source_url,retrieved_at_utc
