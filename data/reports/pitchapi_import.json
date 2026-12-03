@@ -1,6 +1,65 @@
 {
   "provider": "PitchAPI",
-  "status": "skipped_no_api_key",
-  "note": "Set the PITCHAPI_API_KEY GitHub Actions secret to enable this optional free-source sync.",
-  "retrieved_at_utc": "2026-12-03T19:51:10.709735+00:00"
+  "status": "success",
+  "retrieved_at_utc": "2026-12-03T20:27:18.830981+00:00",
+  "free_plan_request_limit_per_day": 15000,
+  "player_stat_rows": 0,
+  "lineup_player_rows": 0,
+  "lineups_confirmed": 0,
+  "lineups_unconfirmed": 0,
+  "competitions": {
+    "ENG-PREMIER-LEAGUE": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    },
+    "ENG-CHAMPIONSHIP": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    },
+    "GER-BUNDESLIGA": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    },
+    "GER-2-BUNDESLIGA": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    },
+    "ESP-LA-LIGA": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    },
+    "ITA-SERIE-A": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    },
+    "FRA-LIGUE-1": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    },
+    "NED-EREDIVISIE": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    },
+    "POR-PRIMEIRA-LIGA": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    },
+    "TUR-SUPER-LIG": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    },
+    "TUR-1-LIG": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    },
+    "JPN-J1-LEAGUE": {
+      "status": "ambiguous_or_missing_provider_league",
+      "candidate_count": 0
+    }
+  },
+  "limits": [
+    "Historical player stats are post-match measurements and are eligible only for later kickoff dates.",
+    "Only lineups marked confirmed=true may be treated as confirmed; the retrieval time is recorded.",
+    "This importer does not add odds; a separate odds source is still needed."
+  ]
 }

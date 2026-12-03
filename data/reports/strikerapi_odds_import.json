@@ -1,6 +1,16 @@
 {
   "provider": "StrikerAPI",
-  "status": "skipped_no_api_key",
+  "status": "success",
   "date_utc": "2026-12-03",
-  "note": "Set the STRIKERAPI_API_KEY Actions secret to enable this free-tier source."
+  "retrieved_at_utc": "2026-12-03T20:27:18.907842+00:00",
+  "games_returned": 0,
+  "pre_kickoff_book_rows": 0,
+  "games_with_pre_kickoff_odds": 0,
+  "credits_per_daily_request": 10,
+  "free_monthly_credit_allowance": 500,
+  "storage_policy": "Raw book prices are not committed; only derived per-match forecasts and aggregate coverage reports are stored.",
+  "limitations": [
+    "Coverage depends on the provider's supported leagues and same-day odds availability.",
+    "Historical source captures are not backfilled by this daily sync."
+  ]
 }
