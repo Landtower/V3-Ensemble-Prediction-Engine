@@ -36,6 +36,12 @@ jobs:
         run: python src/v3_engine/ingest_pitchapi.py
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+      - name: Import optional free daily timestamped odds
+        run: python src/v3_engine/ingest_strikerapi_odds.py
+        env:
+          STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+      - name: Generate odds-weighted Monte Carlo forecasts
+        run: python src/v3_engine/market_odds.py
       - name: Audit historical scorer event coverage
         run: python src/v3_engine/player_goal_diagnostics.py
       - name: Import pinned OpenPlay historical xG data
@@ -64,8 +70,8 @@ jobs:
           if [ -f data/processed/pitchapi_player_match_stats.csv ]; then git add -f data/processed/pitchapi_player_match_stats.csv data/processed/pitchapi_lineups.csv; fi
           if [ -d data/raw/pitchapi/current ]; then git add -f data/raw/pitchapi/current; fi
           git add -f data/processed/fixtures_2627.csv data/processed/results_2627.csv data/processed/team_match_stats_2627.csv data/processed/openplay_xg_history.csv
-          git add -f data/predictions/statistical_model_suite_2627.csv data/predictions/ml_model_suite_2627.csv data/predictions/model_a_walk_forward_2627.csv data/predictions/first_half_walk_forward_2627.csv data/predictions/xg_skellam_2627.csv data/predictions/ensemble_v3_1_2627.csv data/predictions/player_effect_2627.csv
-          git add -f data/reports/statistical_model_suite_2627.json data/reports/ml_model_suite_2627.json data/reports/model_a_backtest_2627.json data/reports/first_half_backtest_2627.json data/reports/openplay_xg_import.json data/reports/xg_skellam_backtest_2627.json data/reports/ensemble_validation_2627.json data/reports/ensemble_scenarios_2627.csv data/reports/player_effect_2627.json
+          git add -f data/predictions/statistical_model_suite_2627.csv data/predictions/ml_model_suite_2627.csv data/predictions/model_a_walk_forward_2627.csv data/predictions/first_half_walk_forward_2627.csv data/predictions/xg_skellam_2627.csv data/predictions/ensemble_v3_1_2627.csv data/predictions/player_effect_2627.csv data/predictions/market_odds_2627.csv
+          git add -f data/reports/statistical_model_suite_2627.json data/reports/ml_model_suite_2627.json data/reports/model_a_backtest_2627.json data/reports/first_half_backtest_2627.json data/reports/openplay_xg_import.json data/reports/xg_skellam_backtest_2627.json data/reports/ensemble_validation_2627.json data/reports/ensemble_scenarios_2627.csv data/reports/player_effect_2627.json data/reports/strikerapi_odds_import.json data/reports/market_odds_2627.json
           if git diff --cached --quiet; then
             echo "No source-data changes to commit."
           else
