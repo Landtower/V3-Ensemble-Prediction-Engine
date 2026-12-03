@@ -1,0 +1,199 @@
+gw,date,time,home,away
+13,2026-12-04,20:45,Toulouse FC,Paris Saint-Germain
+13,2026-12-05,17:15,LOSC Lille,AJ Auxerre
+13,2026-12-05,20:45,AS Monaco,Angers SCO
+13,2026-12-05,20:45,Paris FC,Le Mans FC
+13,2026-12-05,20:45,RC Lens,Havre Athletic Club
+13,2026-12-05,20:45,RC Strasbourg Alsace,FC Lorient
+13,2026-12-06,15:00,Estac Troyes,Olympique Lyonnais
+13,2026-12-06,17:15,Stade Rennais FC,Stade Brestois 29
+13,2026-12-06,20:45,Olympique de Marseille,OGC Nice
+14,2026-12-11,20:45,AJ Auxerre,Toulouse FC
+14,2026-12-12,17:15,Paris Saint-Germain,Paris FC
+14,2026-12-12,20:45,Angers SCO,RC Strasbourg Alsace
+14,2026-12-12,20:45,Havre Athletic Club,Le Mans FC
+14,2026-12-12,20:45,OGC Nice,RC Lens
+14,2026-12-12,20:45,Stade Brestois 29,Estac Troyes
+14,2026-12-13,15:00,FC Lorient,LOSC Lille
+14,2026-12-13,17:15,Stade Rennais FC,AS Monaco
+14,2026-12-13,20:45,Olympique Lyonnais,Olympique de Marseille
+15,2027-01-02,17:00,Stade Brestois 29,Olympique de Marseille
+15,2027-01-02,21:00,AS Monaco,OGC Nice
+15,2027-01-02,21:00,Estac Troyes,Stade Rennais FC
+15,2027-01-02,21:00,FC Lorient,AJ Auxerre
+15,2027-01-02,21:00,Toulouse FC,Angers SCO
+15,2027-01-03,15:00,Le Mans FC,Olympique Lyonnais
+15,2027-01-03,17:15,LOSC Lille,RC Strasbourg Alsace
+15,2027-01-03,17:15,Paris FC,Havre Athletic Club
+15,2027-01-03,20:45,RC Lens,Paris Saint-Germain
+16,2027-01-15,20:45,Olympique de Marseille,LOSC Lille
+16,2027-01-16,17:15,Angers SCO,Paris Saint-Germain
+16,2027-01-16,20:45,AJ Auxerre,Estac Troyes
+16,2027-01-16,20:45,OGC Nice,Havre Athletic Club
+16,2027-01-16,20:45,RC Strasbourg Alsace,Le Mans FC
+16,2027-01-16,20:45,Stade Rennais FC,RC Lens
+16,2027-01-17,15:00,Paris FC,Toulouse FC
+16,2027-01-17,17:15,AS Monaco,Stade Brestois 29
+16,2027-01-17,20:45,Olympique Lyonnais,FC Lorient
+17,2027-01-22,20:45,Estac Troyes,AS Monaco
+17,2027-01-23,17:15,LOSC Lille,Paris FC
+17,2027-01-23,20:45,Le Mans FC,Angers SCO
+17,2027-01-23,20:45,Paris Saint-Germain,AJ Auxerre
+17,2027-01-23,20:45,RC Lens,Stade Brestois 29
+17,2027-01-23,20:45,Toulouse FC,OGC Nice
+17,2027-01-24,15:00,Havre Athletic Club,Stade Rennais FC
+17,2027-01-24,17:15,FC Lorient,Olympique de Marseille
+17,2027-01-24,20:45,RC Strasbourg Alsace,Olympique Lyonnais
+18,2027-01-29,20:45,Stade Brestois 29,RC Strasbourg Alsace
+18,2027-01-30,17:15,AS Monaco,Paris Saint-Germain
+18,2027-01-30,20:45,Angers SCO,Havre Athletic Club
+18,2027-01-30,20:45,Le Mans FC,OGC Nice
+18,2027-01-30,20:45,Paris FC,AJ Auxerre
+18,2027-01-30,20:45,Toulouse FC,RC Lens
+18,2027-01-31,15:00,Stade Rennais FC,FC Lorient
+18,2027-01-31,17:15,Olympique de Marseille,Estac Troyes
+18,2027-01-31,20:45,Olympique Lyonnais,LOSC Lille
+19,2027-02-05,00:00,AJ Auxerre,AS Monaco
+19,2027-02-05,00:00,Estac Troyes,LOSC Lille
+19,2027-02-05,00:00,FC Lorient,Le Mans FC
+19,2027-02-05,00:00,Havre Athletic Club,Toulouse FC
+19,2027-02-05,00:00,OGC Nice,Stade Brestois 29
+19,2027-02-05,00:00,Paris Saint-Germain,Olympique de Marseille
+19,2027-02-05,00:00,RC Lens,Angers SCO
+19,2027-02-05,00:00,RC Strasbourg Alsace,Paris FC
+19,2027-02-05,00:00,Stade Rennais FC,Olympique Lyonnais
+20,2027-02-12,00:00,AJ Auxerre,RC Strasbourg Alsace
+20,2027-02-12,00:00,FC Lorient,Havre Athletic Club
+20,2027-02-12,00:00,LOSC Lille,OGC Nice
+20,2027-02-12,00:00,Le Mans FC,Paris Saint-Germain
+20,2027-02-12,00:00,Olympique Lyonnais,RC Lens
+20,2027-02-12,00:00,Olympique de Marseille,Angers SCO
+20,2027-02-12,00:00,Paris FC,Estac Troyes
+20,2027-02-12,00:00,Stade Brestois 29,Stade Rennais FC
+20,2027-02-12,00:00,Toulouse FC,AS Monaco
+21,2027-02-19,00:00,AS Monaco,Le Mans FC
+21,2027-02-19,00:00,Angers SCO,Paris FC
+21,2027-02-19,00:00,Havre Athletic Club,Olympique Lyonnais
+21,2027-02-19,00:00,LOSC Lille,FC Lorient
+21,2027-02-19,00:00,OGC Nice,AJ Auxerre
+21,2027-02-19,00:00,Paris Saint-Germain,Stade Brestois 29
+21,2027-02-19,00:00,RC Lens,Estac Troyes
+21,2027-02-19,00:00,RC Strasbourg Alsace,Olympique de Marseille
+21,2027-02-19,00:00,Stade Rennais FC,Toulouse FC
+22,2027-02-26,00:00,AJ Auxerre,LOSC Lille
+22,2027-02-26,00:00,Estac Troyes,OGC Nice
+22,2027-02-26,00:00,FC Lorient,Angers SCO
+22,2027-02-26,00:00,Le Mans FC,Paris FC
+22,2027-02-26,00:00,Olympique Lyonnais,Toulouse FC
+22,2027-02-26,00:00,Olympique de Marseille,Stade Rennais FC
+22,2027-02-26,00:00,Paris Saint-Germain,RC Lens
+22,2027-02-26,00:00,RC Strasbourg Alsace,Havre Athletic Club
+22,2027-02-26,00:00,Stade Brestois 29,AS Monaco
+23,2027-03-05,00:00,AS Monaco,Olympique Lyonnais
+23,2027-03-05,00:00,Angers SCO,AJ Auxerre
+23,2027-03-05,00:00,Estac Troyes,FC Lorient
+23,2027-03-05,00:00,Havre Athletic Club,OGC Nice
+23,2027-03-05,00:00,LOSC Lille,Olympique de Marseille
+23,2027-03-05,00:00,Paris FC,Stade Brestois 29
+23,2027-03-05,00:00,RC Lens,RC Strasbourg Alsace
+23,2027-03-05,00:00,Toulouse FC,Le Mans FC
+23,2027-03-06,21:00,Paris Saint-Germain,Stade Rennais
+24,2027-03-12,00:00,AJ Auxerre,Paris Saint-Germain
+24,2027-03-12,00:00,Havre Athletic Club,RC Lens
+24,2027-03-12,00:00,Le Mans FC,Stade Rennais FC
+24,2027-03-12,00:00,OGC Nice,Toulouse FC
+24,2027-03-12,00:00,Olympique Lyonnais,Estac Troyes
+24,2027-03-12,00:00,Olympique de Marseille,AS Monaco
+24,2027-03-12,00:00,Paris FC,FC Lorient
+24,2027-03-12,00:00,RC Strasbourg Alsace,Angers SCO
+24,2027-03-12,00:00,Stade Brestois 29,LOSC Lille
+25,2027-03-19,00:00,AS Monaco,Havre Athletic Club
+25,2027-03-19,00:00,Angers SCO,Le Mans FC
+25,2027-03-19,00:00,Estac Troyes,AJ Auxerre
+25,2027-03-19,00:00,FC Lorient,OGC Nice
+25,2027-03-19,00:00,Olympique de Marseille,Olympique Lyonnais
+25,2027-03-19,00:00,Paris Saint-Germain,RC Strasbourg Alsace
+25,2027-03-19,00:00,RC Lens,LOSC Lille
+25,2027-03-19,00:00,Stade Rennais FC,Paris FC
+25,2027-03-19,00:00,Toulouse FC,Stade Brestois 29
+26,2027-04-02,23:00,AJ Auxerre,RC Lens
+26,2027-04-02,23:00,Angers SCO,AS Monaco
+26,2027-04-02,23:00,Havre Athletic Club,Estac Troyes
+26,2027-04-02,23:00,LOSC Lille,Stade Rennais FC
+26,2027-04-02,23:00,Le Mans FC,Olympique de Marseille
+26,2027-04-02,23:00,OGC Nice,Olympique Lyonnais
+26,2027-04-02,23:00,Paris FC,Paris Saint-Germain
+26,2027-04-02,23:00,RC Strasbourg Alsace,Toulouse FC
+26,2027-04-02,23:00,Stade Brestois 29,FC Lorient
+27,2027-04-09,23:00,AS Monaco,Stade Rennais FC
+27,2027-04-09,23:00,Estac Troyes,Angers SCO
+27,2027-04-09,23:00,FC Lorient,RC Lens
+27,2027-04-09,23:00,LOSC Lille,Toulouse FC
+27,2027-04-09,23:00,Le Mans FC,AJ Auxerre
+27,2027-04-09,23:00,OGC Nice,Paris FC
+27,2027-04-09,23:00,Olympique Lyonnais,RC Strasbourg Alsace
+27,2027-04-09,23:00,Olympique de Marseille,Stade Brestois 29
+27,2027-04-09,23:00,Paris Saint-Germain,Havre Athletic Club
+28,2027-04-16,23:00,AJ Auxerre,FC Lorient
+28,2027-04-16,23:00,AS Monaco,RC Strasbourg Alsace
+28,2027-04-16,23:00,Angers SCO,Olympique Lyonnais
+28,2027-04-16,23:00,Havre Athletic Club,Olympique de Marseille
+28,2027-04-16,23:00,Paris Saint-Germain,LOSC Lille
+28,2027-04-16,23:00,RC Lens,OGC Nice
+28,2027-04-16,23:00,Stade Brestois 29,Le Mans FC
+28,2027-04-16,23:00,Stade Rennais FC,Estac Troyes
+28,2027-04-16,23:00,Toulouse FC,Paris FC
+29,2027-04-23,23:00,Estac Troyes,Toulouse FC
+29,2027-04-23,23:00,FC Lorient,Paris Saint-Germain
+29,2027-04-23,23:00,LOSC Lille,AS Monaco
+29,2027-04-23,23:00,Le Mans FC,Havre Athletic Club
+29,2027-04-23,23:00,OGC Nice,Angers SCO
+29,2027-04-23,23:00,Olympique Lyonnais,Stade Brestois 29
+29,2027-04-23,23:00,Olympique de Marseille,AJ Auxerre
+29,2027-04-23,23:00,Paris FC,RC Lens
+29,2027-04-23,23:00,RC Strasbourg Alsace,Stade Rennais FC
+30,2027-04-30,23:00,AJ Auxerre,Olympique Lyonnais
+30,2027-04-30,23:00,AS Monaco,FC Lorient
+30,2027-04-30,23:00,Estac Troyes,Stade Brestois 29
+30,2027-04-30,23:00,Havre Athletic Club,Paris FC
+30,2027-04-30,23:00,Paris Saint-Germain,Angers SCO
+30,2027-04-30,23:00,RC Lens,Le Mans FC
+30,2027-04-30,23:00,RC Strasbourg Alsace,LOSC Lille
+30,2027-04-30,23:00,Stade Rennais FC,OGC Nice
+30,2027-04-30,23:00,Toulouse FC,Olympique de Marseille
+31,2027-05-07,23:00,Angers SCO,Toulouse FC
+31,2027-05-07,23:00,FC Lorient,RC Strasbourg Alsace
+31,2027-05-07,23:00,Le Mans FC,Estac Troyes
+31,2027-05-07,23:00,OGC Nice,Olympique de Marseille
+31,2027-05-07,23:00,Olympique Lyonnais,Paris Saint-Germain
+31,2027-05-07,23:00,Paris FC,LOSC Lille
+31,2027-05-07,23:00,RC Lens,AS Monaco
+31,2027-05-07,23:00,Stade Brestois 29,AJ Auxerre
+31,2027-05-07,23:00,Stade Rennais FC,Havre Athletic Club
+32,2027-05-15,23:00,AJ Auxerre,Stade Rennais FC
+32,2027-05-15,23:00,AS Monaco,Paris FC
+32,2027-05-15,23:00,LOSC Lille,Angers SCO
+32,2027-05-15,23:00,Olympique Lyonnais,Le Mans FC
+32,2027-05-15,23:00,Olympique de Marseille,RC Lens
+32,2027-05-15,23:00,Paris Saint-Germain,OGC Nice
+32,2027-05-15,23:00,RC Strasbourg Alsace,Estac Troyes
+32,2027-05-15,23:00,Stade Brestois 29,Havre Athletic Club
+32,2027-05-15,23:00,Toulouse FC,FC Lorient
+33,2027-05-21,23:00,Angers SCO,Stade Brestois 29
+33,2027-05-21,23:00,Estac Troyes,Paris Saint-Germain
+33,2027-05-21,23:00,FC Lorient,Olympique Lyonnais
+33,2027-05-21,23:00,Havre Athletic Club,LOSC Lille
+33,2027-05-21,23:00,Le Mans FC,RC Strasbourg Alsace
+33,2027-05-21,23:00,OGC Nice,AS Monaco
+33,2027-05-21,23:00,Paris FC,Olympique de Marseille
+33,2027-05-21,23:00,RC Lens,Stade Rennais FC
+33,2027-05-21,23:00,Toulouse FC,AJ Auxerre
+34,2027-05-28,23:00,AJ Auxerre,Havre Athletic Club
+34,2027-05-28,23:00,AS Monaco,Estac Troyes
+34,2027-05-28,23:00,LOSC Lille,Le Mans FC
+34,2027-05-28,23:00,Olympique Lyonnais,Paris FC
+34,2027-05-28,23:00,Olympique de Marseille,FC Lorient
+34,2027-05-28,23:00,Paris Saint-Germain,Toulouse FC
+34,2027-05-28,23:00,RC Strasbourg Alsace,OGC Nice
+34,2027-05-28,23:00,Stade Brestois 29,RC Lens
+34,2027-05-28,23:00,Stade Rennais FC,Angers SCO
