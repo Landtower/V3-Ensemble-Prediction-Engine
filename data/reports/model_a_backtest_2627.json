@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-03T16:19:52.658135+00:00",
+  "generated_at_utc": "2026-12-03T16:24:54.726433+00:00",
   "model": "Model A score-only independent-Poisson baseline",
   "method": "Expanding same-competition history; only matches on earlier source-local calendar dates are used. All matches on the target date are excluded because source kickoff UTC offsets are unavailable.",
   "feature_inputs": [
@@ -11,20 +11,25 @@
     "iterations_per_match_per_model": 100000,
     "streams": [
       "team-rate Poisson Model A",
-      "league-average benchmark"
+      "league-average benchmark",
+      "separate leakage-safe first-half Poisson baseline"
     ],
     "simulated_markets": [
-      "1X2",
-      "totals 1.5-5.5",
+      "full-time 1X2",
+      "full-time totals 0.5-5.5",
       "BTTS",
       "team goals 0.5-2.5",
-      "most likely exact score"
+      "most likely exact score",
+      "first-half 1X2",
+      "first-half totals 0.5-5.5",
+      "first-half BTTS",
+      "first-half team goals",
+      "most likely half-time score"
     ],
     "not_yet_available": [
-      "first-half markets",
-      "lineup/player scenarios",
-      "xG-based markets",
-      "odds-based markets"
+      "confirmed pre-match lineup inputs",
+      "point-in-time xG inputs",
+      "timestamped odds"
     ]
   },
   "fixture_predictions": 4151,
