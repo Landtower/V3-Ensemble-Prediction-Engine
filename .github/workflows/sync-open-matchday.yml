@@ -32,7 +32,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/open_matchday/current data/reports/quality_summary.json data/reports/import_inventory.csv data/reports/import_errors.csv
+          git add data/raw/open_matchday/current
+          git add -f data/reports/quality_summary.json data/reports/import_inventory.csv data/reports/import_errors.csv
           if git diff --cached --quiet; then
             echo "No source-data changes to commit."
           else
