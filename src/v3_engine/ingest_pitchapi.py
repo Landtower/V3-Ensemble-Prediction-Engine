@@ -66,7 +66,7 @@ COUNTRY_ALIASES = {
     "germany": {"de", "deu", "ger", "germany"}, "spain": {"es", "esp", "spain"},
     "italy": {"it", "ita", "italy"}, "france": {"fr", "fra", "france"},
     "netherlands": {"nl", "nld", "netherlands", "holland"}, "portugal": {"pt", "prt", "portugal"},
-    "türkiye": {"tr", "tur", "turkey", "türkiye"}, "japan": {"jp", "jpn", "japan"},
+    "turkiye": {"tr", "tur", "turkey", "türkiye"}, "japan": {"jp", "jpn", "japan"},
 }
 
 
@@ -79,7 +79,7 @@ def league_country_matches(league: dict, country: str) -> bool:
     return normalize(raw) in {normalize(value) for value in accepted}
 
 
-def read_csv(path: Path) -> list[dict[str, str]]
+def read_csv(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         return []
     with path.open(encoding="utf-8-sig", newline="") as handle:
