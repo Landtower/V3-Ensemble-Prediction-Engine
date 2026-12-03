@@ -25,13 +25,15 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install Monte Carlo dependency
-        run: python -m pip install "numpy>=1.26,<3"
+        run: python -m pip install "numpy>=1.26,<3" "pandas>=2.2,<4" "pyarrow>=16"
       - name: Run source sync
         run: python src/v3_engine/sync_open_matchday.py
       - name: Validate imported source data
         run: python src/v3_engine/validate_open_matchday.py
       - name: Normalize source matches
         run: python src/v3_engine/normalize_open_matchday.py
+      - name: Import pinned OpenPlay historical xG data
+        run: python src/v3_engine/ingest_openplay_xg.py
       - name: Generate Model A walk-forward baseline
         run: python src/v3_engine/model_a_baseline.py
       - name: Generate first-half walk-forward forecasts
@@ -42,9 +44,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f data/raw/open_matchday/current
           git add -f data/reports/quality_summary.json data/reports/import_inventory.csv data/reports/import_errors.csv
-          git add -f data/processed/fixtures_2627.csv data/processed/results_2627.csv data/processed/team_match_stats_2627.csv
+          git add -f data/processed/fixtures_2627.csv data/processed/results_2627.csv data/processed/team_match_stats_2627.csv data/processed/openplay_xg_history.csv
           git add -f data/predictions/model_a_walk_forward_2627.csv data/predictions/first_half_walk_forward_2627.csv
-          git add -f data/reports/model_a_backtest_2627.json data/reports/first_half_backtest_2627.json
+          git add -f data/reports/model_a_backtest_2627.json data/reports/first_half_backtest_2627.json data/reports/openplay_xg_import.json
           if git diff --cached --quiet; then
             echo "No source-data changes to commit."
           else
@@ -64,8 +66,10 @@ jobs:
             data/processed/fixtures_2627.csv
             data/processed/results_2627.csv
             data/processed/team_match_stats_2627.csv
+            data/processed/openplay_xg_history.csv
             data/predictions/model_a_walk_forward_2627.csv
             data/predictions/first_half_walk_forward_2627.csv
             data/reports/model_a_backtest_2627.json
             data/reports/first_half_backtest_2627.json
+            data/reports/openplay_xg_import.json
           if-no-files-found: ignore
