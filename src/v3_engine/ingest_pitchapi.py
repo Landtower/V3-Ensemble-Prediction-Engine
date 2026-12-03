@@ -231,13 +231,6 @@ def lineup_rows(payload: dict, match: dict, competition_id: str, season: str,
     return rows
 
 
-def append_jsonl(path: Path, rows: list[dict]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as handle:
-        for row in rows:
-            handle.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
-
-
 def match_datetime(match: dict) -> datetime | None:
     for key in ("starts_at", "time_utc", "date"):
         value = match.get(key)
@@ -300,7 +293,7 @@ def append_jsonl(path: Path, rows: list[dict]) -> None:
             key = (str(row.get("match_id")), str(row.get("retrieved_at_utc")))
             if key in seen:
                 continue
-            handle.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\\n")
+            handle.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
             seen.add(key)
 
 
@@ -313,7 +306,7 @@ def run(api_key: str | None = None) -> dict:
             "note": "Set the PITCHAPI_API_KEY GitHub Actions secret to enable this optional free-source sync.",
             "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
         }
-        REPORT.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+        REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report))
         return report
 
@@ -424,7 +417,7 @@ def run(api_key: str | None = None) -> dict:
             "This importer does not add odds; a separate odds source is still needed.",
         ],
     }
-    REPORT.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     return report
 
