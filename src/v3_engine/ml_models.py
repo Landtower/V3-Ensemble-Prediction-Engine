@@ -114,12 +114,12 @@ def run(fixtures_path: Path = DEFAULT_FIXTURES, results_path: Path = DEFAULT_RES
             )
             if trained:
                 xgb_rates = (
-                    max(0.15, min(5.0, float(xgb_home.predict([features])[0]))),
-                    max(0.15, min(5.0, float(xgb_away.predict([features])[0]))),
+                    max(0.15, min(5.0, float(xgb_home.predict(np.asarray(features, dtype=float).reshape(1, -1))[0]))),
+                    max(0.15, min(5.0, float(xgb_away.predict(np.asarray(features, dtype=float).reshape(1, -1))[0]))),
                 )
                 lgb_rates = (
-                    max(0.15, min(5.0, float(lgb_home.predict([features])[0]))),
-                    max(0.15, min(5.0, float(lgb_away.predict([features])[0]))),
+                    max(0.15, min(5.0, float(lgb_home.predict(np.asarray(features, dtype=float).reshape(1, -1))[0]))),
+                    max(0.15, min(5.0, float(lgb_away.predict(np.asarray(features, dtype=float).reshape(1, -1))[0]))),
                 )
             else:
                 xgb_rates = (fallback_home, fallback_away)
