@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from v3_engine.ingest_pitchapi import (
-    completed_match, latest_seasons, lineup_in_window, lineup_rows, player_rows, scalar_stats,
+    completed_match, latest_seasons, league_country_matches, lineup_in_window, lineup_rows, player_rows, scalar_stats,
 )
 
 
@@ -98,3 +98,8 @@ def test_latest_seasons_ignores_unsorted_archive_entries():
     assert latest_seasons(["2022/2023", "2025/2026", "2023/2024", "2026/2027"]) == (
         "2025/2026", "2026/2027",
     )
+
+
+def test_league_country_matching_accepts_netherlands_and_portugal_iso3_codes():
+    assert league_country_matches({"country_code": "NED"}, "Netherlands")
+    assert league_country_matches({"country_code": "POR"}, "Portugal")
