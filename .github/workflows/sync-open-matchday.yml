@@ -1,0 +1,40 @@
+name: Sync Open-Matchday data
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 0 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: open-matchday-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run source sync
+        run: |
+          python src/v3_engine/sync_open_matchday.py
+      - name: Commit updated source snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/open_matchday/current
+          if git diff --cached --quiet; then
+            echo "No source-data changes to commit."
+          else
+            git commit -m "data: refresh Open-Matchday 2026/27 snapshot"
+            git push origin main
+          fi
