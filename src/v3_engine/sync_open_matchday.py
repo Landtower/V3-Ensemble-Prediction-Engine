@@ -34,8 +34,8 @@ def sync(output_root: Path = DEFAULT_OUTPUT) -> dict:
     config = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     retrieved_at = datetime.now(timezone.utc)
     stamp = retrieved_at.strftime("%Y%m%dT%H%M%SZ")
-    snapshot_dir = output_root / f"sync_{stamp}"
-    snapshot_dir.mkdir(parents=True, exist_ok=False)
+    snapshot_dir = output_root / "current"
+    snapshot_dir.mkdir(parents=True, exist_ok=True)
 
     commit_sha = get_upstream_commit(config["repository"])
     raw_base = f"https://raw.githubusercontent.com/oladeeayo/open-matchday/{commit_sha}"
@@ -83,7 +83,7 @@ def sync(output_root: Path = DEFAULT_OUTPUT) -> dict:
         "retrieved_at_utc": retrieved_at.isoformat(),
         "upstream_commit": commit_sha,
         "summary_generated_utc": summary.get("generated_utc"),
-        "snapshot_directory": str(snapshot_dir.resolve()),
+        "snapshot_directory": str(snapshot_dir.relative_to(ROOT)),
         "downloaded_count": len(downloaded),
         "missing_count": len(missing),
         "failure_count": len(failures),
