@@ -126,12 +126,12 @@ def poisson_score_summary(home_rate: float, away_rate: float, max_goals: int = 1
     }
     for line in (0.5, 1.5, 2.5, 3.5, 4.5, 5.5):
         index = int(line + 0.5)
-        result[f"prob_over_{str(line).replace('.', '_')}"] = float(total[index + 1:].sum())
+        result[f"prob_over_{str(line).replace('.', '_')}"] = float(total[index:].sum())
         result[f"prob_under_{str(line).replace('.', '_')}"] = float(total[:index].sum())
     for side, probabilities in (("home", home_p), ("away", away_p)):
         for line in (0.5, 1.5, 2.5):
             index = int(line + 0.5)
-            result[f"prob_{side}_over_{str(line).replace('.', '_')}"] = float(probabilities[index + 1:].sum())
+            result[f"prob_{side}_over_{str(line).replace('.', '_')}"] = float(probabilities[index:].sum())
     flat = int(np.argmax(grid))
     home_score, away_score = np.unravel_index(flat, grid.shape)
     result["most_likely_score"] = f"{home_score}-{away_score}"
