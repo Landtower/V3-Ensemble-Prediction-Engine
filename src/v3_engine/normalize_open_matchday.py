@@ -247,7 +247,6 @@ def normalize(
     return {
         "fixture_count": len(fixture_rows),
         "result_count": len(result_rows),
-        "matches_with_stats_rows": len(stats_by_key),
         "result_only_matches": sum(
             row["source_url"].endswith("results_2627.csv")
             for row in fixture_rows
