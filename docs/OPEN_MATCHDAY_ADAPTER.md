@@ -44,6 +44,7 @@ The sync workflow now validates the raw snapshot, then runs
 
 - `data/processed/fixtures_2627.csv`: one row per unique source match, with source-local kickoff date/time, teams, match status and provenance.
 - `data/processed/results_2627.csv`: settled full-time outcomes and half-time scores where present, linked by the deterministic `match_id`.
+- `data/processed/team_match_stats_2627.csv`: one row per completed result, linked by `match_id`, preserving shots, shots on target, fouls, corners and cards. Every row is marked `post_match_only`; these cannot be features for that same match.
 
 The adapter matches fixture and result rows by competition, date and normalized home/away names. If a result has no matching fixture row, it adds a completed fixture row so the historical result is not lost. It keeps source team names and leaves team IDs blank until an explicit crosswalk exists. Full-time outcomes live in a separate table to reduce the chance that a prediction feature pipeline reads the target score as an input.
 
