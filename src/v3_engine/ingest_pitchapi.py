@@ -10,6 +10,7 @@ import argparse
 import csv
 import json
 import os
+import re
 import time
 import unicodedata
 from datetime import datetime, timezone
@@ -38,7 +39,7 @@ LEAGUES = {
     "POR-PRIMEIRA-LIGA": ("Portugal", ("Liga Portugal", "Primeira Liga")),
     "TUR-SUPER-LIG": ("Türkiye", ("Super Lig", "Süper Lig")),
     "TUR-1-LIG": ("Türkiye", ("1. Lig",)),
-    "JPN-J1-LEAGUE": ("Japan", ("J. League", "J League")),
+    "JPN-J1-LEAGUE": ("Japan", ("J. League", "J League", "J1 League")),
 }
 PLAYER_FIELDS = [
     "competition_id", "season", "match_id", "match_date_utc", "kickoff_utc",
@@ -60,7 +61,25 @@ def normalize(value: object) -> str:
     return " ".join("".join(ch if ch.isalnum() else " " for ch in text).split())
 
 
-def read_csv(path: Path) -> list[dict[str, str]]:
+COUNTRY_ALIASES = {
+    "england": {"gb", "gbr", "uk", "eng", "england", "united kingdom", "great britain"},
+    "germany": {"de", "deu", "ger", "germany"}, "spain": {"es", "esp", "spain"},
+    "italy": {"it", "ita", "italy"}, "france": {"fr", "fra", "france"},
+    "netherlands": {"nl", "nld", "netherlands", "holland"}, "portugal": {"pt", "prt", "portugal"},
+    "türkiye": {"tr", "tur", "turkey", "türkiye"}, "japan": {"jp", "jpn", "japan"},
+}
+
+
+def league_country_matches(league: dict, country: str) -> bool:
+    """PitchAPI's catalogue uses country_code (ISO codes), not the country names."""
+    raw = league.get("country_code") or league.get("country") or ""
+    if isinstance(raw, dict):
+        raw = raw.get("code") or raw.get("name") or raw.get("label") or ""
+    accepted = COUNTRY_ALIASES.get(normalize(country), {normalize(country)})
+    return normalize(raw) in {normalize(value) for value in accepted}
+
+
+def read_csv(path: Path) -> list[dict[str, str]]
     if not path.exists():
         return []
     with path.open(encoding="utf-8-sig", newline="") as handle:
@@ -106,36 +125,38 @@ def get_json(path: str, api_key: str, params: dict | None = None) -> dict:
 
 
 def scalar_stats(player_row: dict) -> dict[str, float | int | None]:
-    """Read stats by stable keys, accepting the documented group/items envelope."""
+    """Normalize PitchAPI's raw stat object, while accepting older grouped responses."""
     wanted = {
-        "minutes": ("minutes", "minutes played"),
-        "rating": ("rating",),
-        "xg": ("xg", "expected goals"),
-        "xa": ("xa", "expected assists"),
-        "goals": ("goals",),
-        "assists": ("assists",),
+        "minutes": {"minutes", "minutes played", "minutes_played"}, "rating": {"rating"},
+        "xg": {"xg", "expected goals", "expected_goals"},
+        "xa": {"xa", "expected assists", "expected_assists"},
+        "goals": {"goals"}, "assists": {"assists"},
     }
     values: dict[str, float | int | None] = {name: None for name in wanted}
-    for group in player_row.get("stats", []) or []:
-        if not isinstance(group, dict):
-            continue
-        for item in group.get("items", group.get("stats", [])) or []:
-            if not isinstance(item, dict):
-                continue
-            key = normalize(item.get("key", ""))
-            for output, aliases in wanted.items():
-                if key not in aliases:
-                    continue
-                value = item.get("value")
-                if value is None:
-                    continue
-                try:
-                    number = float(value)
-                    values[output] = int(number) if output in ("minutes", "goals", "assists") else number
-                except (TypeError, ValueError):
-                    pass
-    return values
 
+    def assign(key: object, value: object) -> None:
+        key_normalized = normalize(key)
+        output = next((name for name, aliases in wanted.items()
+                       if key_normalized in {normalize(alias) for alias in aliases}), None)
+        if output is None or value is None or isinstance(value, (dict, list)):
+            return
+        try:
+            number = float(value)
+            values[output] = int(number) if output in ("minutes", "goals", "assists") else number
+        except (TypeError, ValueError):
+            return
+
+    stats = player_row.get("stats", {})
+    if isinstance(stats, dict):
+        for key, value in stats.items():
+            assign(key, value)
+    elif isinstance(stats, list):
+        for group in stats:
+            if isinstance(group, dict):
+                for item in group.get("items", group.get("stats", [])) or []:
+                    if isinstance(item, dict):
+                        assign(item.get("key", ""), item.get("value"))
+    return values
 
 def player_rows(payload: dict, match: dict, competition_id: str, season: str,
                 retrieved_at: str) -> list[dict]:
@@ -185,10 +206,10 @@ def lineup_rows(payload: dict, match: dict, competition_id: str, season: str,
         lineup = data.get(side) or {}
         confirmed = bool(lineup.get("confirmed", False))
         starters = lineup.get("starters", lineup.get("starting_xi", [])) or []
-        bench = lineup.get("bench", lineup.get("substitutes", [])) or []
+        bench = lineup.get("subs", lineup.get("bench", lineup.get("substitutes", []))) or []
         for is_starting, squad in ((True, starters), (False, bench)):
             for player in squad:
-                p_id = str(player.get("id") or player.get("player_id") or "")
+                p_id = str(player.get("player_id") or player.get("id") or "")
                 if not p_id:
                     continue
                 rows.append({
@@ -241,10 +262,12 @@ def run(api_key: str | None = None) -> dict:
     for competition_id, (country, names) in LEAGUES.items():
         if competition_id not in registry:
             continue
+        normalized_names = {normalize(name) for name in names}
         candidates = [
             league for league in catalogue
-            if normalize(league.get("country")) == normalize(country)
-            and normalize(league.get("name")) in {normalize(name) for name in names}
+            if isinstance(league, dict)
+            and normalize(league.get("name")) in normalized_names
+            and league_country_matches(league, country)
         ]
         if len(candidates) != 1:
             league_report[competition_id] = {
@@ -253,7 +276,14 @@ def run(api_key: str | None = None) -> dict:
             }
             continue
         league_id = str(candidates[0].get("id") or "")
-        seasons = ("2025", "2026") if competition_id == "JPN-J1-LEAGUE" else ("2025/2026", "2026/2027")
+        available_seasons = candidates[0].get("seasons") or []
+        if isinstance(available_seasons, list) and available_seasons:
+            seasons = tuple(sorted(
+                {str(value) for value in available_seasons},
+                key=lambda value: max((int(year) for year in re.findall(r"\d{4}", value)), default=0),
+            )[-2:])
+        else:
+            seasons = ("2025", "2026") if competition_id == "JPN-J1-LEAGUE" else ("2025/2026", "2026/2027")
         matched_count = 0
         for season in seasons:
             payload = get_json(f"/leagues/{league_id}/matches", key, {"season": season, "status": "all"})
@@ -292,6 +322,9 @@ def run(api_key: str | None = None) -> dict:
     report = {
         "provider": "PitchAPI", "status": "success", "retrieved_at_utc": now,
         "free_plan_request_limit_per_day": 15000,
+        "catalogue_leagues_seen": len(catalogue),
+        "competitions_matched": sum(item.get("status") == "ok" for item in league_report.values()),
+        "competitions_unmatched": sum(item.get("status") != "ok" for item in league_report.values()),
         "player_stat_rows": len(players), "lineup_player_rows": len(lineups),
         "lineups_confirmed": sum(row["confirmed"] == "true" for row in lineups),
         "lineups_unconfirmed": sum(row["confirmed"] == "false" for row in lineups),
