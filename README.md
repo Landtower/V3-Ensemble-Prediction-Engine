@@ -4,7 +4,15 @@ A reproducible football data, prediction and walk-forward backtesting project fo
 
 ## Project status
 
-This repository is the single source of truth for the project. The initial commit contains the project scaffold and data contracts; it does **not** yet contain imported match data or a validated prediction model.
+The repository now contains a verified data and forecasting pipeline. The latest successful Open-Matchday workflow (#25) committed 4,151 fixtures, 1,752 settled results, per-model forecasts, a stacked V3.1 ensemble and validation outputs.
+
+## Implemented forecast stack
+
+- Full-time streams: Model A Poisson, time-decayed Poisson, Elo-adjusted Poisson, Dixon–Coles, bivariate Poisson, Bayesian Gamma–Poisson, historical xG–Skellam, XGBoost and LightGBM.
+- First-half forecasts are generated separately from prior half-time scores.
+- Each active full-time and first-half stream runs 100,000 deterministic simulations per fixture. The chronological ensemble also runs 100,000 simulations per fixture.
+- V3.1 stacks all available streams for each fixture, tunes simplex weights on earlier settled forecasts, and temperature-calibrates 1X2 probabilities on earlier out-of-sample ensemble forecasts. It records 1,000-resample bootstrap intervals and goal-rate stress scenarios.
+- Latest committed outputs: 4,151 full-time and ensemble rows, 4,151 first-half rows and 1,752 xG–Skellam rows. The ensemble validation report records 1,752 settled fixtures.
 
 ## Scope
 
