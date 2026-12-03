@@ -15,6 +15,16 @@ For each fixture in chronological kickoff order:
 - **Model A:** features demonstrably available before kickoff.
 - **Model B:** Model A plus confirmed starting lineups, provided the lineup publication timestamp is before kickoff. If publication time cannot be verified, the lineup feature is excluded.
 
+## Model A baseline
+
+The initial Model A is an independent-Poisson score baseline using only full-time scores from earlier matches in the same competition.
+
+- Home and away scoring/conceding rates are estimated separately, with league averages and fixed pseudo-count priors to shrink small team samples.
+- The model uses an expanding history. It excludes every match from the target's source-local calendar date because reliable kickoff UTC offsets are unavailable; this avoids using a same-day result that may have started earlier in another timezone.
+- The forecast is generated before actual goals and result labels are attached. The backtest reports 1X2 accuracy, log loss, multiclass Brier score, and home/away goal MAE.
+- The current snapshot only includes 2026/27 season-to-date results, so early fixtures have a cold start and there is no previous-season warm start.
+- This baseline does not use odds, lineups, or post-match statistics. It is a starting point for comparison, not a performance claim or betting recommendation.
+
 ## Market coverage
 
 Only evaluate markets with a verifiable pre-match price and a verifiable settled outcome. Store bookmaker, market, selection, odds and odds timestamp separately. Do not synthesize missing odds or outcomes.
