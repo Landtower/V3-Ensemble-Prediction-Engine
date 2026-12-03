@@ -26,6 +26,7 @@ v3-ingest-openplay-xg = "v3_engine.ingest_openplay_xg:main"
 v3-xg-skellam = "v3_engine.xg_skellam:main"
 v3-statistical-models = "v3_engine.statistical_models:main"
 v3-ml-models = "v3_engine.ml_models:main"
+v3-ensemble = "v3_engine.ensemble:main"
 
 [project.optional-dependencies]
 dev = [
