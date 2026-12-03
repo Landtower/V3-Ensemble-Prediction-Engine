@@ -2,9 +2,9 @@
   "primary_source": "open-matchday",
   "season_code": "2627",
   "repository": "https://github.com/oladeeayo/open-matchday",
-  "raw_base_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master",
+  "raw_base_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday",
   "summary_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/build_summary.json",
-  "license_note": "Upstream README describes the data as free for non-commercial use. Verify the upstream license and attribution requirements before any commercial use or redistribution.",
+  "license_note": "Upstream explicitly limits the dataset to informational, non-commercial use, prohibits selling/licensing/sub-licensing/charging for access, and requires attribution for public use. Underlying provider terms also apply. Do not use in paid products or redistribute commercially without rights-holder permission.",
   "competitions": [
     {
       "id": "ENG-PREMIER-LEAGUE",
@@ -70,10 +70,7 @@
   "file_patterns": [
     "fixtures_2627.csv",
     "results_2627.csv",
-    "odds_1x2_2627.csv",
-    "odds_fixtures_2627.csv",
-    "odds_markets_2627.csv",
-    "over25_2627.csv"
+    "goals_2627.csv"
   ],
   "caveats": [
     "Fixtures and results use the same season code for calendar-year competitions; Japan includes early-2026 matches.",
