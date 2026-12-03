@@ -340,7 +340,7 @@ def run_backtest(
             "source kickoff UTC offsets are unavailable."
         ),
         "feature_inputs": ["prior full-time home and away goals"],
-        "market_odds_used": False,
+        "market_odds_used": False,\n        "simulation": {\n            "method": "Independent Poisson Monte Carlo with deterministic match/model seeds",\n            "iterations_per_match_per_model": DEFAULT_ITERATIONS,\n            "streams": ["team-rate Poisson Model A", "league-average benchmark"],\n            "simulated_markets": ["1X2", "totals 1.5-5.5", "BTTS", "team goals 0.5-2.5", "most likely exact score"],\n            "not_yet_available": ["first-half markets", "lineup/player scenarios", "xG-based markets", "odds-based markets"],\n        },
         "fixture_predictions": len(predictions),
         "completed_matches_evaluated": len(completed),
         "cold_start_predictions": sum(int(row["prior_matches"]) == 0 for row in predictions),
