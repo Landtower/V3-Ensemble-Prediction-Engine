@@ -32,9 +32,10 @@ def simulate_match(
     home_win = home > away
     draw = home == away
     away_win = home < away
-    score_counts = np.bincount(home * 16 + away, minlength=16 * 16)
+    score_base = int(max(home.max(initial=0), away.max(initial=0))) + 1
+    score_counts = np.bincount(home * score_base + away, minlength=score_base * score_base)
     most_likely_score = int(np.argmax(score_counts))
-    home_score, away_score = divmod(most_likely_score, 16)
+    home_score, away_score = divmod(most_likely_score, score_base)
 
     result: dict[str, float | int | str] = {
         "iterations": iterations,
