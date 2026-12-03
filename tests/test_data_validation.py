@@ -19,10 +19,10 @@ def test_validator_writes_quality_reports(tmp_path):
         encoding="utf-8",
     )
     (folder / "goals_2627.csv").write_text(
-        "gw,date,home,away,minute,score_home,score_away,scorer\\n"
-        "1,2026-08-01,Home FC,Away FC,12,1,0,Home Scorer\\n"
-        "1,2026-08-01,Home FC,Away FC,44,2,0,Home Scorer\\n"
-        "1,2026-08-01,Home FC,Away FC,77,2,1,Away Scorer\\n",
+        "gw,date,home,away,minute,score_home,score_away,scorer\n"
+        "1,2026-08-01,Home FC,Away FC,12,1,0,Home Scorer\n"
+        "1,2026-08-01,Home FC,Away FC,44,2,0,Home Scorer\n"
+        "1,2026-08-01,Home FC,Away FC,77,2,1,Away Scorer\n",
         encoding="utf-8",
     )
 
