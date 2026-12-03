@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -24,9 +25,17 @@ def fetch_bytes(url: str, timeout: int = 45) -> bytes:
         return response.read()
 
 
-def get_upstream_commit(repository: str) -> str:
+def get_upstream_commit(repository: str, token: str | None = None) -> str:
     owner_repo = repository.rstrip("/").split("github.com/")[-1]
-    payload = json.loads(fetch_bytes(f"https://api.github.com/repos/{owner_repo}/commits/master"))
+    headers = {"Accept": "application/vnd.github+json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{owner_repo}/commits/master",
+        headers=headers,
+    )
+    with urllib.request.urlopen(request, timeout=45) as response:
+        payload = json.loads(response.read())
     return payload["sha"]
 
 
@@ -37,7 +46,7 @@ def sync(output_root: Path = DEFAULT_OUTPUT) -> dict:
     snapshot_dir = output_root / "current"
     snapshot_dir.mkdir(parents=True, exist_ok=True)
 
-    commit_sha = get_upstream_commit(config["repository"])
+    commit_sha = get_upstream_commit(config["repository"], os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"))
     raw_base = f"https://raw.githubusercontent.com/oladeeayo/open-matchday/{commit_sha}"
     summary_url = f"{raw_base}/build_summary.json"
     summary_bytes = fetch_bytes(summary_url)
