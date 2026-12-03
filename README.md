@@ -50,7 +50,7 @@ pytest
 
 ## Current implementation status
 
-The repository includes the 12-league registry, pinned-commit Open-Matchday sync, data-quality validation, and automated normalization into canonical fixture and result tables. The latest verified snapshot contains 4,151 matches (1,752 completed and 2,399 scheduled). Feature engineering, prediction models and walk-forward backtesting remain pending. The source does not provide reliable kickoff UTC offsets, and odds plus timestamped lineups are not yet available; market-performance claims and Model B evaluation therefore remain out of scope until those inputs are sourced.
+The repository includes the 12-league registry, pinned-commit Open-Matchday sync, data-quality validation, canonical fixtures/results, and a score-only Model A Poisson baseline with date-safe walk-forward evaluation. The latest verified snapshot contains 4,151 matches (1,752 completed and 2,399 scheduled). This is an initial baseline, not a tuned production model. Open-Matchday does not provide reliable kickoff UTC offsets; no odds or timestamped lineup inputs are used, so market-performance claims and Model B evaluation remain pending.
 
 ## Data synchronization
 
