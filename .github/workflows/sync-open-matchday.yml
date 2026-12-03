@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install Monte Carlo dependency
-        run: python -m pip install "numpy>=1.26,<3" "pandas>=2.2,<4" "pyarrow>=16" "xgboost>=2.1,<4" "lightgbm>=4.5,<5"
+        run: python -m pip install "numpy>=1.26,<3" "pandas>=2.2,<4" "pyarrow>=16" "xgboost>=2.1,<4" "lightgbm>=4.5,<5" "scikit-learn>=1.5,<2"
       - name: Run source sync
         run: python src/v3_engine/sync_open_matchday.py
       - name: Validate imported source data
