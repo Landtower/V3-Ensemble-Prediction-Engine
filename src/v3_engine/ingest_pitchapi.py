@@ -240,6 +240,15 @@ def lineup_rows(payload: dict, match: dict, competition_id: str, season: str,
     return rows
 
 
+def latest_seasons(values: list[object], limit: int = 2) -> tuple[str, ...]:
+    """Return the newest catalogue seasons; catalogue order is not guaranteed."""
+    seasons = {str(value) for value in values if value}
+    return tuple(sorted(
+        seasons,
+        key=lambda value: max((int(year) for year in re.findall(r"\d{4}", value)), default=0),
+    )[-limit:])
+
+
 def match_datetime(match: dict) -> datetime | None:
     for key in ("starts_at", "time_utc", "date"):
         value = match.get(key)
@@ -351,10 +360,7 @@ def run(api_key: str | None = None) -> dict:
         league_id = str(candidates[0].get("id") or "")
         available_seasons = candidates[0].get("seasons") or []
         if isinstance(available_seasons, list) and available_seasons:
-            seasons = tuple(sorted(
-                {str(value) for value in available_seasons},
-                key=lambda value: max((int(year) for year in re.findall(r"\\d{4}", value)), default=0),
-            )[-2:])
+            seasons = latest_seasons(available_seasons)
         else:
             seasons = ("2025", "2026") if competition_id == "JPN-J1-LEAGUE" else ("2025/2026", "2026/2027")
         matches_by_id = {}
