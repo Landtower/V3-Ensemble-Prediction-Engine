@@ -1,40 +1,86 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-03T20:27:18.830981+00:00",
+  "retrieved_at_utc": "2026-12-03T21:28:55.552485+00:00",
   "free_plan_request_limit_per_day": 15000,
-  "player_stat_rows": 0,
-  "lineup_player_rows": 0,
+  "catalogue_leagues_seen": 77,
+  "competitions_matched": 9,
+  "competitions_unmatched": 3,
+  "player_stat_rows_new": 4490,
+  "player_stat_rows_total": 4490,
+  "lineup_player_rows": 2253,
   "lineups_confirmed": 0,
-  "lineups_unconfirmed": 0,
+  "lineups_unconfirmed": 2253,
   "competitions": {
     "ENG-PREMIER-LEAGUE": {
-      "status": "ambiguous_or_missing_provider_league",
-      "candidate_count": 0
+      "status": "ok",
+      "provider_league_id": "l_4WFCIZ",
+      "matches_seen": 760,
+      "completed_matches_candidates": 509,
+      "player_matches_selected": 12,
+      "player_matches_requested": 12,
+      "cached_player_matches": 0,
+      "lineup_matches_in_four_day_window": 10
     },
     "ENG-CHAMPIONSHIP": {
-      "status": "ambiguous_or_missing_provider_league",
-      "candidate_count": 0
+      "status": "ok",
+      "provider_league_id": "l_4DWyTT",
+      "matches_seen": 1112,
+      "completed_matches_candidates": 771,
+      "player_matches_selected": 12,
+      "player_matches_requested": 12,
+      "cached_player_matches": 0,
+      "lineup_matches_in_four_day_window": 12
     },
     "GER-BUNDESLIGA": {
-      "status": "ambiguous_or_missing_provider_league",
-      "candidate_count": 0
+      "status": "ok",
+      "provider_league_id": "l_1Isor4",
+      "matches_seen": 612,
+      "completed_matches_candidates": 405,
+      "player_matches_selected": 12,
+      "player_matches_requested": 12,
+      "cached_player_matches": 0,
+      "lineup_matches_in_four_day_window": 9
     },
     "GER-2-BUNDESLIGA": {
-      "status": "ambiguous_or_missing_provider_league",
-      "candidate_count": 0
+      "status": "ok",
+      "provider_league_id": "l_3hvsne",
+      "matches_seen": 603,
+      "completed_matches_candidates": 414,
+      "player_matches_selected": 12,
+      "player_matches_requested": 12,
+      "cached_player_matches": 0,
+      "lineup_matches_in_four_day_window": 9
     },
     "ESP-LA-LIGA": {
-      "status": "ambiguous_or_missing_provider_league",
-      "candidate_count": 0
+      "status": "ok",
+      "provider_league_id": "l_0ErfuF",
+      "matches_seen": 760,
+      "completed_matches_candidates": 521,
+      "player_matches_selected": 12,
+      "player_matches_requested": 12,
+      "cached_player_matches": 0,
+      "lineup_matches_in_four_day_window": 10
     },
     "ITA-SERIE-A": {
-      "status": "ambiguous_or_missing_provider_league",
-      "candidate_count": 0
+      "status": "ok",
+      "provider_league_id": "l_0ALvwF",
+      "matches_seen": 760,
+      "completed_matches_candidates": 510,
+      "player_matches_selected": 12,
+      "player_matches_requested": 12,
+      "cached_player_matches": 0,
+      "lineup_matches_in_four_day_window": 10
     },
     "FRA-LIGUE-1": {
-      "status": "ambiguous_or_missing_provider_league",
-      "candidate_count": 0
+      "status": "ok",
+      "provider_league_id": "l_3FJFUl",
+      "matches_seen": 612,
+      "completed_matches_candidates": 414,
+      "player_matches_selected": 12,
+      "player_matches_requested": 12,
+      "cached_player_matches": 0,
+      "lineup_matches_in_four_day_window": 9
     },
     "NED-EREDIVISIE": {
       "status": "ambiguous_or_missing_provider_league",
@@ -45,21 +91,35 @@
       "candidate_count": 0
     },
     "TUR-SUPER-LIG": {
-      "status": "ambiguous_or_missing_provider_league",
-      "candidate_count": 0
+      "status": "ok",
+      "provider_league_id": "l_0S1uaf",
+      "matches_seen": 774,
+      "completed_matches_candidates": 423,
+      "player_matches_selected": 12,
+      "player_matches_requested": 12,
+      "cached_player_matches": 0,
+      "lineup_matches_in_four_day_window": 9
     },
     "TUR-1-LIG": {
       "status": "ambiguous_or_missing_provider_league",
       "candidate_count": 0
     },
     "JPN-J1-LEAGUE": {
-      "status": "ambiguous_or_missing_provider_league",
-      "candidate_count": 0
+      "status": "ok",
+      "provider_league_id": "l_2ApGa4",
+      "matches_seen": 778,
+      "completed_matches_candidates": 746,
+      "player_matches_selected": 12,
+      "player_matches_requested": 12,
+      "cached_player_matches": 0,
+      "lineup_matches_in_four_day_window": 10
     }
   },
   "limits": [
+    "At most 12 recent completed matches per competition are considered; already cached match data is not requested again.",
+    "Lineups are refreshed only for scheduled fixtures in the next four days.",
     "Historical player stats are post-match measurements and are eligible only for later kickoff dates.",
-    "Only lineups marked confirmed=true may be treated as confirmed; the retrieval time is recorded.",
+    "Only lineups marked confirmed=true may be treated as confirmed; retrieval time is recorded.",
     "This importer does not add odds; a separate odds source is still needed."
   ]
 }
