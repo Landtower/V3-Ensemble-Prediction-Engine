@@ -23,7 +23,7 @@ This repository is the single source of truth for the project. The initial commi
 - `data/predictions/`: timestamped out-of-sample predictions.
 - `data/reports/`: quality and backtest reports.
 - `docs/`: data contracts, methodology and source notes.
-- `src/v3_engine/`: ingestion, validation, feature engineering, models and backtesting.
+- `src/v3_engine/`: source synchronization, data validation, feature engineering, models and backtesting.
 - `tests/`: automated tests.
 
 ## Data integrity rules
@@ -50,4 +50,17 @@ pytest
 
 ## Current implementation status
 
-The scaffold defines the initial folder structure, league registry and CSV contracts. Provider adapters, ingestion jobs, model implementations and backtest execution are pending. No performance claims should be made until those components have been implemented and tested against verified historical data.
+The repository now includes the 12-league registry, an Open-Matchday source manifest, a pinned-commit raw-data sync script, a data-quality validator, and scheduled/manual GitHub Actions workflows. Feature engineering, normalized canonical tables, prediction models and backtest execution are still pending. No performance claims should be made until those components have been implemented and tested against verified historical data.
+
+## Data synchronization
+
+The Open-Matchday workflow runs daily at 00:30 UTC and can also be started manually from **Actions → Sync Open-Matchday data → Run workflow**. It downloads the documented fixtures, results and goal-event CSVs into `data/raw/open_matchday/current/`, runs quality checks, and commits the source snapshot plus reports. Large, undocumented odds-market exports are deliberately excluded pending timestamp and rights review.
+
+For a local run:
+
+```bash
+v3-sync-open-matchday
+v3-validate-open-matchday
+```
+
+Open-Matchday is restricted to informational, non-commercial use and requires attribution for public use. Underlying provider terms also apply. Do not use these data in paid products or commercial redistribution without permission; see [docs/OPEN_MATCHDAY_ADAPTER.md](docs/OPEN_MATCHDAY_ADAPTER.md).
