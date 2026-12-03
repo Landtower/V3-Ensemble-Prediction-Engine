@@ -33,6 +33,15 @@ FIXTURE_FIELDS = [
     "source_url",
     "retrieved_at_utc",
 ]
+STAT_FIELDS = [
+    "match_id", "competition_id", "match_date_local", "home_team", "away_team",
+    "home_shots", "away_shots", "home_shots_on_target", "away_shots_on_target",
+    "home_fouls", "away_fouls", "home_corners", "away_corners",
+    "home_corners_first_half", "away_corners_first_half",
+    "home_corners_second_half", "away_corners_second_half",
+    "home_yellow_cards", "away_yellow_cards", "home_red_cards", "away_red_cards",
+    "feature_timing", "source", "source_url", "retrieved_at_utc",
+]
 RESULT_FIELDS = [
     "match_id",
     "home_goals",
@@ -76,6 +85,16 @@ def score_or_blank(value: str | None) -> str:
     return str(score)
 
 
+def stat_or_blank(value: str | None) -> str:
+    """Validate an optional non-negative integer match statistic."""
+    if value is None or not value.strip():
+        return ""
+    number = int(value)
+    if number < 0:
+        raise ValueError(f"Negative match statistic is invalid: {value}")
+    return str(number)
+
+
 def normalize(
     input_dir: Path = DEFAULT_INPUT,
     output_dir: Path = DEFAULT_OUTPUT,
@@ -96,6 +115,7 @@ def normalize(
 
     fixtures_by_key: dict[tuple[str, str, str, str], dict[str, str]] = {}
     results_by_key: dict[tuple[str, str, str, str], dict[str, str]] = {}
+    stats_by_key: dict[tuple[str, str, str, str], dict[str, str]] = {}
 
     def key_for(competition_id: str, row: dict[str, str]) -> tuple[str, str, str, str]:
         return (
@@ -172,6 +192,33 @@ def normalize(
                 "source_url": result_url,
                 "retrieved_at_utc": retrieved_at,
             }
+            stats_by_key[key] = {
+                "match_id": fixtures_by_key[key]["match_id"],
+                "competition_id": competition["id"],
+                "match_date_local": row["date"].strip(),
+                "home_team": row["home"].strip(),
+                "away_team": row["away"].strip(),
+                "home_shots": stat_or_blank(row.get("home_shots")),
+                "away_shots": stat_or_blank(row.get("away_shots")),
+                "home_shots_on_target": stat_or_blank(row.get("home_target")),
+                "away_shots_on_target": stat_or_blank(row.get("away_target")),
+                "home_fouls": stat_or_blank(row.get("home_fouls")),
+                "away_fouls": stat_or_blank(row.get("away_fouls")),
+                "home_corners": stat_or_blank(row.get("home_corners")),
+                "away_corners": stat_or_blank(row.get("away_corners")),
+                "home_corners_first_half": stat_or_blank(row.get("home_corners_1h")),
+                "away_corners_first_half": stat_or_blank(row.get("away_corners_1h")),
+                "home_corners_second_half": stat_or_blank(row.get("home_corners_2h")),
+                "away_corners_second_half": stat_or_blank(row.get("away_corners_2h")),
+                "home_yellow_cards": stat_or_blank(row.get("home_yellow")),
+                "away_yellow_cards": stat_or_blank(row.get("away_yellow")),
+                "home_red_cards": stat_or_blank(row.get("home_red")),
+                "away_red_cards": stat_or_blank(row.get("away_red")),
+                "feature_timing": "post_match_only",
+                "source": "open-matchday",
+                "source_url": result_url,
+                "retrieved_at_utc": retrieved_at,
+            }
 
     output_dir.mkdir(parents=True, exist_ok=True)
     fixture_rows = sorted(
@@ -190,6 +237,7 @@ def normalize(
     for filename, fields, rows in (
         ("fixtures_2627.csv", FIXTURE_FIELDS, fixture_rows),
         ("results_2627.csv", RESULT_FIELDS, result_rows),
+        ("team_match_stats_2627.csv", STAT_FIELDS, sorted(stats_by_key.values(), key=lambda row: row["match_id"])),
     ):
         with (output_dir / filename).open("w", encoding="utf-8", newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=fields)
@@ -199,6 +247,7 @@ def normalize(
     return {
         "fixture_count": len(fixture_rows),
         "result_count": len(result_rows),
+        "matches_with_stats_rows": len(stats_by_key),
         "result_only_matches": sum(
             row["source_url"].endswith("results_2627.csv")
             for row in fixture_rows
