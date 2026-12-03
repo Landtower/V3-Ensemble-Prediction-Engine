@@ -106,7 +106,7 @@ def choose_temperature(rows: list[tuple[np.ndarray, int]]) -> float:
     return candidates[int(np.argmin(scores))]
 
 
-def poisson_score_summary(home_rate: float, away_rate: float, max_goals: int = 12) -> dict:
+def poisson_score_summary(home_rate: float, away_rate: float, max_goals: int = 30) -> dict:
     """Deterministic score-grid markets for rate sensitivity (separate from MC forecasts)."""
     def pmf(rate: float) -> np.ndarray:
         values = [math.exp(-max(0.0, rate))]
