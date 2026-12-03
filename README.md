@@ -4,9 +4,9 @@ A reproducible football data, forecasting and leakage-safe walk-forward backtest
 
 ## Verified status
 
-The latest Open-Matchday synchronization, [run #26](https://github.com/Landtower/V3-Ensemble-Prediction-Engine/actions/runs/47174269073), completed successfully. The source snapshot and generated outputs were committed in [8312ca4](https://github.com/Landtower/V3-Ensemble-Prediction-Engine/commit/8312ca4eb48b05c3f439a821537cd514e8e24000).
+The latest Open-Matchday synchronization, [run #27](https://github.com/Landtower/V3-Ensemble-Prediction-Engine/actions/runs/47180870860), completed successfully. It processed 4,151 fixtures and 1,752 settled results; the refreshed source snapshot and generated reports were verified in [commit cfe1315](https://github.com/Landtower/V3-Ensemble-Prediction-Engine/commit/cfe1315f039f299282b5e017f6c060781dddd28b). The current Python test workflow [#122](https://github.com/Landtower/V3-Ensemble-Prediction-Engine/actions/runs/47180699553) also passed.
 
-The run processed 4,151 fixtures and 1,752 settled results. It generated the full-time forecast table, a V3.1 ensemble, first-half forecasts, model validation and scenario reports, and a scorer-event coverage audit. The ensemble report records nine full-time model streams, 100,000 simulation draws per available model/fixture, 1,000 bootstrap resamples, and 1X2, totals, BTTS, correct-score, first-half and team-goal markets.
+The run processed 4,151 fixtures and 1,752 settled results. It generated the full-time forecast table, a V3.1 ensemble, first-half forecasts, model validation and scenario reports, and a scorer-event coverage audit. The ensemble report records ten configured full-time streams, 100,000 simulation draws per available model/fixture, 1,000 bootstrap resamples, and 1X2, totals, BTTS, correct-score, first-half and team-goal markets. The player-effect model is implemented and emits 100,000-draw outputs, but its current verified source coverage is zero.
 
 Implemented full-time streams:
 - Poisson / Model A
@@ -23,9 +23,9 @@ V3.1 combines available model probabilities and goal rates using chronological s
 
 ## Remaining data limits
 
-The current Open-Matchday feed does not provide timestamped odds, confirmed lineups or player availability. Its goal-event rows are post-match events, not evidence that a player appeared or was available before kickoff. The [scorer coverage audit](https://github.com/Landtower/V3-Ensemble-Prediction-Engine/blob/main/data/reports/player_goal_scorer_coverage_2627.csv) records these events without treating them as pre-match features.
+The current Open-Matchday feed does not provide timestamped odds, confirmed lineups or player availability. The optional PitchAPI ingestion and player-effect model are wired into the workflow, but the latest report records `skipped_no_api_key`, zero player-stat rows, zero lineup rows and zero confirmed-lineup coverage. To enable the free PitchAPI source, create an API key and add it to the repository Actions secrets as `PITCHAPI_API_KEY`; the key must never be committed or pasted into chat. Its goal-event rows are post-match events, not evidence that a player appeared or was available before kickoff. The [scorer coverage audit](https://github.com/Landtower/V3-Ensemble-Prediction-Engine/blob/main/data/reports/player_goal_scorer_coverage_2627.csv) records these events without treating them as pre-match features.
 
-Historical xG is available only for five competitions through 2025/26; the current season has no xG feed yet. Therefore xG–Skellam is fixture-specific and is not available in every competition. The player-effect and odds-input components remain dependent on a source with usable pre-match timing and terms.
+Historical xG is available only for five competitions through 2025/26; the current season has no xG feed yet. Therefore xG–Skellam is fixture-specific and is not available in every competition. The player-effect model will join the ensemble only for fixtures with complete confirmed lineups and earlier player history. Timestamped odds are not yet integrated. StrikerAPI advertises a free tier of 500 monthly credits and odds by date/match, but its documented league list does not cover every registered competition; any free-tier integration must also stay within that quota and only use captures strictly before kickoff.
 
 Open-Matchday is free for informational, non-commercial use, requires attribution for public use, and is not licensed for paid products or commercial redistribution without rights-holder permission. See [docs/OPENPLAY_ADAPTER.md](docs/OPENPLAY_ADAPTER.md).
 
