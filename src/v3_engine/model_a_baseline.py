@@ -188,9 +188,6 @@ def run_backtest(
             )
             p_home, p_draw, p_away = outcome_probabilities(lambda_home, lambda_away)
             probs = {"H": p_home, "D": p_draw, "A": p_away}
-            actual = results_by_id.get(fixture["match_id"])
-            actual_home = int(actual["home_goals"]) if actual else None
-            actual_away = int(actual["away_goals"]) if actual else None
             predictions.append({
                 "match_id": fixture["match_id"],
                 "competition_id": competition_id,
@@ -206,12 +203,9 @@ def run_backtest(
                 "prob_draw": f"{p_draw:.8f}",
                 "prob_away_win": f"{p_away:.8f}",
                 "predicted_outcome": max(probs, key=probs.get),
-                "actual_home_goals": str(actual_home) if actual_home is not None else "",
-                "actual_away_goals": str(actual_away) if actual_away is not None else "",
-                "actual_outcome": (
-                    actual_outcome(actual_home, actual_away)
-                    if actual_home is not None and actual_away is not None else ""
-                ),
+                "actual_home_goals": "",
+                "actual_away_goals": "",
+                "actual_outcome": "",
                 "source_url": fixture["source_url"],
                 "retrieved_at_utc": fixture["retrieved_at_utc"],
             })
@@ -228,6 +222,15 @@ def run_backtest(
 
     predictions.sort(key=lambda row: (row["competition_id"], row["kickoff_date_local"],
                                       row["kickoff_time_local"], row["match_id"]))
+    # Attach labels only after every forecast has been constructed from pre-date history.
+    for row in predictions:
+        actual = results_by_id.get(row["match_id"])
+        if actual:
+            row["actual_home_goals"] = actual["home_goals"]
+            row["actual_away_goals"] = actual["away_goals"]
+            row["actual_outcome"] = actual_outcome(
+                int(actual["home_goals"]), int(actual["away_goals"])
+            )
     predictions_path.parent.mkdir(parents=True, exist_ok=True)
     with predictions_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=PREDICTION_FIELDS)
