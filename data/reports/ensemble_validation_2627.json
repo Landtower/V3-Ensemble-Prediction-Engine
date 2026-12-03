@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-03T18:42:05.841529+00:00",
+  "generated_at_utc": "2026-12-03T19:16:39.172038+00:00",
   "prediction_rows": 4151,
   "settled_rows": 1752,
   "models": [
@@ -11,7 +11,8 @@
     "bivariate_poisson",
     "bayesian_gamma_poisson",
     "xgboost",
-    "lightgbm"
+    "lightgbm",
+    "player_effect"
   ],
   "simulations_per_match": 100000,
   "model_coverage": "Model availability is fixture-specific; xG is limited to the five competitions with licensed historical xG coverage.",
@@ -37,7 +38,7 @@
     ]
   },
   "limitations": [
-    "Scenario rows are goal-rate stresses; lineup/player effects and timestamped odds are unavailable.",
+    "Scenario rows are goal-rate stresses; confirmed lineup/player effects are included only for fixtures with complete prior player history.",
     "Base-model probabilities and score rates are averaged; independent model dependence is not explicitly modeled."
   ]
 }

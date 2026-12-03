@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-03T18:37:38.820918+00:00",
+  "generated_at_utc": "2026-12-03T19:12:43.341535+00:00",
   "model": "Model A score-only independent-Poisson baseline",
   "method": "Expanding same-competition history; only matches on earlier source-local calendar dates are used. All matches on the target date are excluded because source kickoff UTC offsets are unavailable.",
   "feature_inputs": [
