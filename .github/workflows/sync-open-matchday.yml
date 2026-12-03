@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install Monte Carlo dependency
-        run: python -m pip install "numpy>=1.26,<3" "pandas>=2.2,<4" "pyarrow>=16"
+        run: python -m pip install "numpy>=1.26,<3" "pandas>=2.2,<4" "pyarrow>=16" "xgboost>=2.1,<4" "lightgbm>=4.5,<5"
       - name: Run source sync
         run: python src/v3_engine/sync_open_matchday.py
       - name: Validate imported source data
@@ -38,7 +38,7 @@ jobs:
         run: python src/v3_engine/xg_skellam.py
       - name: Generate expanding-window statistical models
         run: python src/v3_engine/statistical_models.py
-      - name: Generate Model A walk-forward baseline
+      - name: Generate leakage-safe XGBoost and LightGBM goal models\n        run: python src/v3_engine/ml_models.py\n      - name: Generate Model A walk-forward baseline
         run: python src/v3_engine/model_a_baseline.py
       - name: Generate first-half walk-forward forecasts
         run: python src/v3_engine/first_half_baseline.py
@@ -49,8 +49,8 @@ jobs:
           git add -f data/raw/open_matchday/current
           git add -f data/reports/quality_summary.json data/reports/import_inventory.csv data/reports/import_errors.csv
           git add -f data/processed/fixtures_2627.csv data/processed/results_2627.csv data/processed/team_match_stats_2627.csv data/processed/openplay_xg_history.csv
-          git add -f data/predictions/statistical_model_suite_2627.csv data/predictions/model_a_walk_forward_2627.csv data/predictions/first_half_walk_forward_2627.csv data/predictions/xg_skellam_2627.csv
-          git add -f data/reports/statistical_model_suite_2627.json data/reports/model_a_backtest_2627.json data/reports/first_half_backtest_2627.json data/reports/openplay_xg_import.json data/reports/xg_skellam_backtest_2627.json
+          git add -f data/predictions/statistical_model_suite_2627.csv data/predictions/ml_model_suite_2627.csv data/predictions/model_a_walk_forward_2627.csv data/predictions/first_half_walk_forward_2627.csv data/predictions/xg_skellam_2627.csv
+          git add -f data/reports/statistical_model_suite_2627.json data/reports/ml_model_suite_2627.json data/reports/model_a_backtest_2627.json data/reports/first_half_backtest_2627.json data/reports/openplay_xg_import.json data/reports/xg_skellam_backtest_2627.json
           if git diff --cached --quiet; then
             echo "No source-data changes to commit."
           else
@@ -71,7 +71,7 @@ jobs:
             data/processed/results_2627.csv
             data/processed/team_match_stats_2627.csv
             data/processed/openplay_xg_history.csv
-            data/predictions/statistical_model_suite_2627.csv
+            data/predictions/statistical_model_suite_2627.csv\n            data/predictions/ml_model_suite_2627.csv\n            data/reports/ml_model_suite_2627.json
             data/reports/statistical_model_suite_2627.json
             data/predictions/model_a_walk_forward_2627.csv
             data/predictions/first_half_walk_forward_2627.csv
