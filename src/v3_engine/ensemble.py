@@ -54,6 +54,17 @@ def simplex(values: np.ndarray) -> np.ndarray:
     return np.maximum(values - theta, 0.0)
 
 
+def compatible_training_rows(history: list[tuple[tuple[str, ...], np.ndarray, int]],
+                            model_names: list[str]) -> list[tuple[np.ndarray, int]]:
+    """Select past rows that contain the same eligible model set as the target."""
+    selected = []
+    for prior_names, probabilities, label in history:
+        if all(name in prior_names for name in model_names):
+            indices = [prior_names.index(name) for name in model_names]
+            selected.append((probabilities[indices], label))
+    return selected
+
+
 def optimize_weights(rows: list[tuple[np.ndarray, int]], count: int) -> np.ndarray:
     """Fit stacking weights using only already-settled chronological forecasts."""
     w = np.full(count, 1.0 / count)
@@ -137,29 +148,31 @@ def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
     calibrated_history: list[tuple[np.ndarray, int]] = []
     output, scenario_rows = [], []
     for day in sorted(days):
-        weights = optimize_weights(history, len(MODEL_NAMES))
         temp = choose_temperature(calibrated_history)
         todays = []
         for match_id in sorted(days[day]):
             rows = by_model[match_id]
-            if any(m not in rows for m in MODEL_NAMES):
+            available = [m for m in MODEL_NAMES if m in rows]
+            if not available:
                 continue
+            training_rows = compatible_training_rows(history, available)
+            weights = optimize_weights(training_rows, len(available))
             model_probs = np.array([
                 [probability(rows[m], "prob_home_win"), probability(rows[m], "prob_draw"),
-                 probability(rows[m], "prob_away_win")] for m in MODEL_NAMES
+                 probability(rows[m], "prob_away_win")] for m in available
             ], dtype=float)
             model_probs = np.maximum(model_probs, 1e-8)
             model_probs /= model_probs.sum(axis=1, keepdims=True)
             raw = weights @ model_probs
             calibrated = temperature_scale(raw[None, :], temp)[0]
-            rates_h = np.array([float(rows[m]["expected_home_goals"]) for m in MODEL_NAMES])
-            rates_a = np.array([float(rows[m]["expected_away_goals"]) for m in MODEL_NAMES])
+            rates_h = np.array([float(rows[m]["expected_home_goals"]) for m in available])
+            rates_a = np.array([float(rows[m]["expected_away_goals"]) for m in available])
             lam_h, lam_a = float(weights @ rates_h), float(weights @ rates_a)
             sim = simulate_match(lam_h, lam_a, match_id=match_id, model_id="ensemble_v3_1", iterations=ITERATIONS)
             out = dict(metadata[match_id])
             out.update({
-                "model": "ensemble_v3_1", "stacking_models": "|".join(MODEL_NAMES),
-                "weight_training_matches": len(history), "model_weights": "|".join(f"{x:.6f}" for x in weights),
+                "model": "ensemble_v3_1", "stacking_models": "|".join(available),
+                "weight_training_matches": len(training_rows), "model_weights": "|".join(f"{x:.6f}" for x in weights),
                 "calibration_temperature": f"{temp:.4f}", "expected_home_goals": f"{lam_h:.6f}",
                 "expected_away_goals": f"{lam_a:.6f}", "simulation_iterations": ITERATIONS,
                 "raw_prob_home_win": f"{raw[0]:.8f}", "raw_prob_draw": f"{raw[1]:.8f}",
@@ -168,13 +181,21 @@ def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
                 "predicted_outcome": ("H", "D", "A")[int(np.argmax(calibrated))],
                 "actual_outcome": metadata[match_id].get("actual_outcome", ""),
             })
+            for key in list(out):
+                if key.startswith("mc_"):
+                    del out[key]
             out.update({k: v for k, v in sim.items() if k not in {"prob_home_win", "prob_draw", "prob_away_win"}})
+            out.update({
+                "mc_prob_home_win": sim["prob_home_win"],
+                "mc_prob_draw": sim["prob_draw"],
+                "mc_prob_away_win": sim["prob_away_win"],
+            })
             ht = first_half.get(match_id, {})
             for key in ("expected_ht_home_goals", "expected_ht_away_goals", "ht_mc_prob_home_win",
                         "ht_mc_prob_draw", "ht_mc_prob_away_win", "ht_mc_most_likely_score"):
                 out[key] = ht.get(key, "")
             output.append(out)
-            todays.append((model_probs, match_id))
+            todays.append((tuple(available), model_probs, match_id))
 
             # Rate stress scenarios are explicit and do not use future data.
             for label, fh, fa in (("low_scoring", .8, .8), ("high_scoring", 1.2, 1.2),
@@ -186,11 +207,11 @@ def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
                     "source": "counterfactual rate stress; no player or odds inputs",
                 })
         # Add settled outcomes only after every forecast on this local date was frozen.
-        for model_probs, match_id in todays:
+        for available, model_probs, match_id in todays:
             row = next(r for r in reversed(output) if r["match_id"] == match_id)
             label = row.get("actual_outcome", "")
             if label in OUTCOME:
-                history.append((model_probs, OUTCOME[label]))
+                history.append((available, model_probs, OUTCOME[label]))
                 calibrated_history.append((np.array([float(row["raw_prob_home_win"]), float(row["raw_prob_draw"]),
                                                       float(row["raw_prob_away_win"])]), OUTCOME[label]))
 
@@ -215,7 +236,8 @@ def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "prediction_rows": len(output), "settled_rows": len(settled),
         "models": list(MODEL_NAMES), "simulations_per_match": ITERATIONS,
-        "stacking": "chronological simplex-weighted probability and expected-goal blend; minimum 30 prior settled matches else equal weights",
+        "model_coverage": "Model availability is fixture-specific; xG is limited to the five competitions with licensed historical xG coverage.",
+        "stacking": "chronological simplex-weighted probability and expected-goal blend; each fixture uses every available base model; minimum 30 compatible earlier settled matches else equal weights",
         "calibration": "temperature scaling fit only to earlier dates' out-of-sample ensemble predictions; minimum 30 else identity",
         "markets": ["1X2", "over/under goals", "BTTS", "correct score", "first half", "team goals"],
         "bootstrap": bootstrap_metrics(settled),
