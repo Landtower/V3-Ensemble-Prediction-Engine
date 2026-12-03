@@ -47,8 +47,8 @@ jobs:
           git add -f data/raw/open_matchday/current
           git add -f data/reports/quality_summary.json data/reports/import_inventory.csv data/reports/import_errors.csv
           git add -f data/processed/fixtures_2627.csv data/processed/results_2627.csv data/processed/team_match_stats_2627.csv data/processed/openplay_xg_history.csv
-          git add -f data/predictions/model_a_walk_forward_2627.csv data/predictions/first_half_walk_forward_2627.csv data/predictions/xg_skellam_2627.csv
-          git add -f data/reports/model_a_backtest_2627.json data/reports/first_half_backtest_2627.json data/reports/openplay_xg_import.json data/reports/xg_skellam_backtest_2627.json
+          git add -f data/predictions/statistical_model_suite_2627.csv data/predictions/model_a_walk_forward_2627.csv data/predictions/first_half_walk_forward_2627.csv data/predictions/xg_skellam_2627.csv
+          git add -f data/reports/statistical_model_suite_2627.json data/reports/model_a_backtest_2627.json data/reports/first_half_backtest_2627.json data/reports/openplay_xg_import.json data/reports/xg_skellam_backtest_2627.json
           if git diff --cached --quiet; then
             echo "No source-data changes to commit."
           else
@@ -69,7 +69,7 @@ jobs:
             data/processed/results_2627.csv
             data/processed/team_match_stats_2627.csv
             data/processed/openplay_xg_history.csv
-            data/predictions/model_a_walk_forward_2627.csv
+            data/predictions/statistical_model_suite_2627.csv\n            data/reports/statistical_model_suite_2627.json\n            data/predictions/model_a_walk_forward_2627.csv
             data/predictions/first_half_walk_forward_2627.csv
             data/predictions/xg_skellam_2627.csv
             data/reports/model_a_backtest_2627.json
