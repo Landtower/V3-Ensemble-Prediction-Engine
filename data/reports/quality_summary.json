@@ -1,34 +1,34 @@
 {
-  "generated_at_utc": "2026-12-03T21:44:50.870864+00:00",
+  "generated_at_utc": "2026-12-04T03:38:10.639866+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
   "competition_count": 12,
   "totals": {
-    "fixtures_2627.csv_rows": 2399,
-    "results_2627.csv_rows": 1752,
-    "goals_2627.csv_rows": 1902
+    "fixtures_2627.csv_rows": 2389,
+    "results_2627.csv_rows": 1762,
+    "goals_2627.csv_rows": 1923
   },
   "inventory": [
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 259,
+      "rows": 250,
       "columns": 5
     },
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 121,
+      "rows": 130,
       "columns": 29
     },
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 282,
+      "rows": 300,
       "columns": 8
     },
     {
@@ -97,21 +97,21 @@
       "competition_id": "ESP-LA-LIGA",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 240,
+      "rows": 239,
       "columns": 5
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 140,
+      "rows": 141,
       "columns": 29
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 349,
+      "rows": 352,
       "columns": 8
     },
     {

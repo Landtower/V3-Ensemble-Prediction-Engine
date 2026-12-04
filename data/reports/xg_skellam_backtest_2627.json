@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-03T21:46:21.183441+00:00",
+  "generated_at_utc": "2026-12-04T03:39:11.452848+00:00",
   "model": "OpenPlay xG time-decayed independent-Poisson / Skellam score-difference model",
   "information_cutoff": "Historical xG availability date must be strictly earlier than fixture local date.",
   "historical_xg_rows": 21555,
@@ -14,12 +14,12 @@
   "iterations_per_match_per_model": 100000,
   "half_life_days": 730.0,
   "prior_strength": 8.0,
-  "evaluated_completed_matches": 598,
+  "evaluated_completed_matches": 608,
   "overall": {
-    "matches": 598,
-    "accuracy": 0.4899665551839465,
-    "log_loss": 1.0359590518754362,
-    "brier_score": 0.6226787589762539
+    "matches": 608,
+    "accuracy": 0.4917763157894737,
+    "log_loss": 1.0340089312653802,
+    "brier_score": 0.6211109745055918
   },
   "source": "OpenPlay data-v0.1.0 (Noah Bair), CC BY 4.0",
   "limitations": [

@@ -1,13 +1,13 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-03T21:44:51.553900+00:00",
+  "retrieved_at_utc": "2026-12-04T03:38:11.158944+00:00",
   "free_plan_request_limit_per_day": 15000,
   "catalogue_leagues_seen": 77,
   "competitions_matched": 11,
   "competitions_unmatched": 1,
-  "player_stat_rows_new": 1078,
-  "player_stat_rows_total": 5568,
+  "player_stat_rows_new": 40,
+  "player_stat_rows_total": 5608,
   "lineup_player_rows": 2653,
   "lineups_confirmed": 0,
   "lineups_unconfirmed": 2653,
@@ -16,10 +16,10 @@
       "status": "ok",
       "provider_league_id": "l_4WFCIZ",
       "matches_seen": 760,
-      "completed_matches_candidates": 509,
+      "completed_matches_candidates": 510,
       "player_matches_selected": 12,
-      "player_matches_requested": 0,
-      "cached_player_matches": 12,
+      "player_matches_requested": 1,
+      "cached_player_matches": 11,
       "lineup_matches_in_four_day_window": 10
     },
     "ENG-CHAMPIONSHIP": {
@@ -88,8 +88,8 @@
       "matches_seen": 615,
       "completed_matches_candidates": 435,
       "player_matches_selected": 12,
-      "player_matches_requested": 12,
-      "cached_player_matches": 0,
+      "player_matches_requested": 0,
+      "cached_player_matches": 12,
       "lineup_matches_in_four_day_window": 9
     },
     "POR-PRIMEIRA-LIGA": {
@@ -98,8 +98,8 @@
       "matches_seen": 604,
       "completed_matches_candidates": 405,
       "player_matches_selected": 12,
-      "player_matches_requested": 12,
-      "cached_player_matches": 0,
+      "player_matches_requested": 0,
+      "cached_player_matches": 12,
       "lineup_matches_in_four_day_window": 9
     },
     "TUR-SUPER-LIG": {

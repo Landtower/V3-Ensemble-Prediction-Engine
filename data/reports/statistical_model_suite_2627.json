@@ -1,42 +1,42 @@
 {
-  "generated_at_utc": "2026-12-03T21:50:13.832707+00:00",
+  "generated_at_utc": "2026-12-04T03:42:51.310695+00:00",
   "information_cutoff": "Earlier source-local calendar dates only; target-day results excluded.",
   "iterations_per_match_per_model": 100000,
   "models": {
     "bayesian_gamma_poisson": {
       "predictions": 4151,
-      "matches": 1752,
-      "accuracy": 0.4560502283105023,
-      "log_loss": 1.06549301750872,
-      "brier_score": 0.6380019655415532
+      "matches": 1762,
+      "accuracy": 0.4568671963677639,
+      "log_loss": 1.0648686683576798,
+      "brier_score": 0.6376110413181617
     },
     "bivariate_poisson": {
       "predictions": 4151,
-      "matches": 1752,
-      "accuracy": 0.4577625570776256,
-      "log_loss": 1.070411464842304,
-      "brier_score": 0.6398092672842471
+      "matches": 1762,
+      "accuracy": 0.4585698070374574,
+      "log_loss": 1.0695817130321725,
+      "brier_score": 0.639313277335755
     },
     "dixon_coles": {
       "predictions": 4151,
-      "matches": 1752,
-      "accuracy": 0.4549086757990868,
-      "log_loss": 1.0687480496720325,
-      "brier_score": 0.638946537089955
+      "matches": 1762,
+      "accuracy": 0.4557321225879682,
+      "log_loss": 1.067971295806041,
+      "brier_score": 0.6384811641244048
     },
     "elo_adjusted_poisson": {
       "predictions": 4151,
-      "matches": 1752,
-      "accuracy": 0.4611872146118721,
-      "log_loss": 1.0660298541096263,
-      "brier_score": 0.6375995934260276
+      "matches": 1762,
+      "accuracy": 0.4619750283768445,
+      "log_loss": 1.06533183536004,
+      "brier_score": 0.6371665468300798
     },
     "time_decayed_poisson": {
       "predictions": 4151,
-      "matches": 1752,
-      "accuracy": 0.4549086757990868,
-      "log_loss": 1.0672714986572378,
-      "brier_score": 0.6385258072335619
+      "matches": 1762,
+      "accuracy": 0.4557321225879682,
+      "log_loss": 1.066609647504908,
+      "brier_score": 0.6381177734632238
     }
   },
   "prediction_rows": 20755,
