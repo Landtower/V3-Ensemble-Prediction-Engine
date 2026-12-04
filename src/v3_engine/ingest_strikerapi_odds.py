@@ -101,6 +101,57 @@ def parse_response(payload: dict, now: datetime) -> list[dict]:
     return rows
 
 
+def request_schedule(api_key: str, days: int = UPCOMING_WINDOW_DAYS) -> dict:
+    body = json.dumps({"days": days, "league": "soccer"}).encode("utf-8")
+    request = Request("https://mcp.strikerapi.com/v1/get_schedule", data=body, method="POST", headers={
+        "x-api-key": api_key, "Content-Type": "application/json", "Accept": "application/json",
+    })
+    try:
+        with urlopen(request, timeout=45) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except HTTPError as error:
+        raise RuntimeError(f"StrikerAPI schedule fallback failed with HTTP {error.code}") from error
+    except (URLError, TimeoutError) as error:
+        raise RuntimeError(f"StrikerAPI schedule fallback failed: {error}") from error
+    if not isinstance(payload, dict):
+        raise RuntimeError("StrikerAPI schedule response is not a JSON object.")
+    return payload
+
+
+def parse_schedule(payload: dict, now: datetime) -> list[dict]:
+    """Normalize pre-kickoff median lines from get_schedule as request-time snapshots."""
+    rows = []
+    games = payload.get("games", [])
+    for game in games if isinstance(games, list) else []:
+        if not isinstance(game, dict):
+            continue
+        try:
+            kickoff = datetime.fromisoformat(str(game.get("starts_at")).replace("Z", "+00:00"))
+            if kickoff.tzinfo is None:
+                kickoff = kickoff.replace(tzinfo=timezone.utc)
+        except (TypeError, ValueError):
+            continue
+        kickoff = kickoff.astimezone(timezone.utc)
+        if kickoff <= now:
+            continue
+        line = game.get("line") or {}
+        if any(line.get(key) is None for key in ("home_ml", "draw_ml", "away_ml")):
+            continue
+        home, away = game.get("home") or {}, game.get("away") or {}
+        rows.append({
+            "game_id": str(game.get("game_id") or ""),
+            "date_utc": str(game.get("date") or kickoff.date().isoformat()),
+            "starts_at_utc": kickoff.isoformat(),
+            "home_team": str(home.get("name") or ""), "away_team": str(away.get("name") or ""),
+            "bookmaker": f"StrikerAPI median ({line.get('books', 0)} books)",
+            "source": "get_schedule_median", "captured_at_utc": now.isoformat(),
+            "home_ml": line.get("home_ml"), "draw_ml": line.get("draw_ml"),
+            "away_ml": line.get("away_ml"), "total_line": line.get("total"),
+            "over_odds": None, "under_odds": None,
+        })
+    return rows
+
+
 def read_rows(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         return []
@@ -214,9 +265,26 @@ def run(api_key: str | None = None, now: datetime | None = None, force: bool = F
         except (OSError, json.JSONDecodeError):
             previous = {}
     if not force and previous.get("request_date_utc") == request_date_utc and previous.get("request_made"):
+        if not previous.get("pre_kickoff_book_rows") and not previous.get("schedule_fallback_requested"):
+            schedule_payload = request_schedule(key)
+            schedule_rows = parse_schedule(schedule_payload, now)
+            write_csv(OUT, schedule_rows)
+            schedule_games = schedule_payload.get("games", [])
+            report = {
+                **previous,
+                "market_coverage_status": "available_from_schedule_fallback" if schedule_rows else "no_pre_kickoff_odds",
+                "schedule_fallback_requested": True,
+                "schedule_fallback_games_returned": len(schedule_games) if isinstance(schedule_games, list) else 0,
+                "schedule_fallback_pre_kickoff_rows": len(schedule_rows),
+                "credits_spent_by_fallback": 2,
+                "current_pre_kickoff_rows": len(schedule_rows),
+                "note": "The daily odds request was already used; one free-tier schedule fallback was used to check for pre-kickoff median prices.",
+            }
+            REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+            return report
         report = {
             **previous, "status": "skipped_already_fetched_today",
-            "note": "The daily request was already made in this UTC day; no credits were spent on a retry.",
+            "note": "The daily request and any eligible schedule fallback were already used in this UTC day; no credits were spent on a retry.",
         }
         REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         write_csv(OUT, [])
@@ -224,16 +292,32 @@ def run(api_key: str | None = None, now: datetime | None = None, force: bool = F
 
     payload = request_odds(key, date_utc)
     rows = parse_response(payload, now)
-    write_csv(OUT, rows)
     games = payload.get("games", [])
+    schedule_rows, schedule_games_count, schedule_requested = [], 0, False
+    if not rows:
+        schedule_payload = request_schedule(key)
+        schedule_games = schedule_payload.get("games", [])
+        schedule_games_count = len(schedule_games) if isinstance(schedule_games, list) else 0
+        schedule_rows = parse_schedule(schedule_payload, now)
+        schedule_requested = True
+        if schedule_rows:
+            rows = schedule_rows
+    write_csv(OUT, rows)
     report = {
         "provider": "StrikerAPI", "status": "success", "request_date_utc": request_date_utc,
         "date_utc": date_utc, "retrieved_at_utc": now.isoformat(),
         "eligible_fixture_count_for_query_date": eligible_fixture_count,
         "upcoming_window_days": UPCOMING_WINDOW_DAYS,
         "games_returned": len(games) if isinstance(games, list) else 0,
-        "pre_kickoff_book_rows": len(rows), "games_with_pre_kickoff_odds": len({r["game_id"] for r in rows}),
-        "request_made": True, "credits_per_daily_request": 10, "free_monthly_credit_allowance": 500,
+        "pre_kickoff_book_rows": len(parse_response(payload, now)),
+        "games_with_pre_kickoff_odds": len({r["game_id"] for r in rows}),
+        "market_coverage_status": "available_from_daily_feed" if not schedule_requested and rows else ("available_from_schedule_fallback" if schedule_rows else "no_pre_kickoff_odds"),
+        "schedule_fallback_requested": schedule_requested,
+        "schedule_fallback_games_returned": schedule_games_count,
+        "schedule_fallback_pre_kickoff_rows": len(schedule_rows),
+        "request_made": True, "credits_per_daily_request": 10,
+        "credits_spent_by_fallback": 2 if schedule_requested else 0,
+        "free_monthly_credit_allowance": 500,
         "storage_policy": "Raw book prices are not committed; only derived per-match forecasts and aggregate coverage reports are stored.",
         "limitations": ["Coverage depends on the provider's supported leagues and same-day odds availability.",
                         "Historical source captures are not backfilled by this daily sync."],
