@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 from v3_engine.ingest_pitchapi import (
     LEAGUES, completed_match, latest_seasons, league_country_matches, league_name_matches,
-    lineup_in_window, lineup_rows, player_rows, scalar_stats,
+    lineup_in_window, lineup_rows, matching_leagues, player_rows, scalar_stats,
 )
 
 
@@ -111,3 +111,16 @@ def test_pitchapi_turkish_first_division_catalogue_name_matches():
     league = {"name": "1. Lig Türkiye", "country_code": "TUR"}
     assert league_name_matches(league, names)
     assert league_country_matches(league, country)
+
+
+def test_unique_pitchapi_league_name_falls_back_when_country_metadata_differs():
+    country, names = LEAGUES["TUR-1-LIG"]
+    league = {"id": "turkish-second-tier", "name": "1. Lig"}
+    assert matching_leagues([league], country, names) == [league]
+
+
+def test_pitchapi_league_country_match_still_wins_over_same_name_other_country():
+    target = {"id": "german-bundesliga", "name": "Bundesliga", "country_code": "GER"}
+    other = {"id": "austrian-bundesliga", "name": "Bundesliga", "country_code": "AUT"}
+    country, names = LEAGUES["GER-BUNDESLIGA"]
+    assert matching_leagues([other, target], country, names) == [target]
