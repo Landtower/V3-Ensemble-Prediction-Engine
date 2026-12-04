@@ -424,15 +424,20 @@ def run(api_key: str | None = None, lineup_window_hours: int | None = None) -> d
         if key_row[1] and key_row[2]:
             merged_players[key_row] = row
     write_csv(PLAYER_ROWS, PLAYER_FIELDS, list(merged_players.values()))
-    if lineup_window_hours is None:
-        merged_lineups = lineups
-    else:
-        refreshed_match_ids = {str(row.get("match_id")) for row in raw_lineups}
-        cached_lineups = read_csv(LINEUP_ROWS)
-        merged_lineups = [
-            row for row in cached_lineups
-            if str(row.get("match_id")) not in refreshed_match_ids
-        ] + lineups
+    refreshed_match_ids = {str(row.get("match_id")) for row in raw_lineups}
+    cached_lineups = read_csv(LINEUP_ROWS)
+    protected_match_ids = {
+        str(row.get("match_id")) for row in cached_lineups
+        if str(row.get("match_id")) and row.get("confirmed", "").casefold() == "true"
+    }
+    merged_lineups = [
+        row for row in cached_lineups
+        if str(row.get("match_id")) not in refreshed_match_ids
+        or str(row.get("match_id")) in protected_match_ids
+    ] + [
+        row for row in lineups
+        if str(row.get("match_id")) not in protected_match_ids
+    ]
     write_csv(LINEUP_ROWS, LINEUP_FIELDS, merged_lineups)
     append_jsonl(RAW / "player_stats.jsonl", raw_players)
     append_jsonl(RAW / "lineups.jsonl", raw_lineups)
@@ -450,7 +455,7 @@ def run(api_key: str | None = None, lineup_window_hours: int | None = None) -> d
         "competitions": league_report,
         "limits": [
             "At most 12 recent completed matches per competition are considered; already cached match data is not requested again.",
-            "Daily mode refreshes scheduled fixtures in the next four days; near-kickoff mode refreshes only its requested hours and preserves other cached fixtures.",
+            "Daily mode refreshes scheduled fixtures in the next four days; near-kickoff mode refreshes only its requested hours. Confirmed cached lineups are preserved.",
             "Historical player stats are post-match measurements and are eligible only for later kickoff dates.",
             "Only lineups marked confirmed=true may be treated as confirmed; retrieval time is recorded.",
             "This importer does not add odds; a separate odds source is still needed.",
