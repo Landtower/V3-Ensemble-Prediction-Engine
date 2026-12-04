@@ -181,7 +181,7 @@ def run(fixtures_path: Path = DEFAULT_FIXTURES, results_path: Path = DEFAULT_RES
         "current_source_rows": len(odds_rows), "iterations_per_match_per_model": DEFAULT_ITERATIONS,
         "point_in_time_rule": "Only provider snapshots captured strictly before scheduled UTC kickoff are eligible.",
         "historical_odds_backfill": False,
-        "free_plan": "One daily odds request costs 10 credits against a 500 monthly credit allowance; coverage is provider- and league-specific.",
+        "free_plan": "Daily odds cost 10 credits; when empty, one pre-match schedule fallback adds 2 credits, up to 12 of the 500 monthly free credits; coverage is provider- and league-specific.",
         "storage": "Raw bookmaker prices are not committed; only derived match forecasts are retained.",
         "limitations": ["The market model exists only for fixtures with pre-kickoff captured prices.",
                         "The current free-tier sync captures today's UTC date only; it does not backfill historical odds."],
