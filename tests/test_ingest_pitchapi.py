@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
 
 from v3_engine.ingest_pitchapi import (
-    completed_match, latest_seasons, league_country_matches, lineup_in_window, lineup_rows, player_rows, scalar_stats,
+    LEAGUES, completed_match, latest_seasons, league_country_matches, league_name_matches,
+    lineup_in_window, lineup_rows, player_rows, scalar_stats,
 )
 
 
@@ -103,3 +104,10 @@ def test_latest_seasons_ignores_unsorted_archive_entries():
 def test_league_country_matching_accepts_netherlands_and_portugal_iso3_codes():
     assert league_country_matches({"country_code": "NED"}, "Netherlands")
     assert league_country_matches({"country_code": "POR"}, "Portugal")
+
+
+def test_pitchapi_turkish_first_division_catalogue_name_matches():
+    country, names = LEAGUES["TUR-1-LIG"]
+    league = {"name": "1. Lig Türkiye", "country_code": "TUR"}
+    assert league_name_matches(league, names)
+    assert league_country_matches(league, country)
