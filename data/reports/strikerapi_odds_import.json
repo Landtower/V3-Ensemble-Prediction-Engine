@@ -16,5 +16,12 @@
   "limitations": [
     "Coverage depends on the provider's supported leagues and same-day odds availability.",
     "Historical source captures are not backfilled by this daily sync."
-  ]
+  ],
+  "market_coverage_status": "no_pre_kickoff_odds",
+  "schedule_fallback_requested": true,
+  "schedule_fallback_games_returned": 0,
+  "schedule_fallback_pre_kickoff_rows": 0,
+  "credits_spent_by_fallback": 2,
+  "current_pre_kickoff_rows": 0,
+  "note": "The daily odds request was already used; one free-tier schedule fallback was used to check for pre-kickoff median prices."
 }
