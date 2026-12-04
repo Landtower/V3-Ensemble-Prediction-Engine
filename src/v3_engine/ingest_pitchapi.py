@@ -74,6 +74,15 @@ def league_name_matches(league: dict, names: tuple[str, ...]) -> bool:
     return normalize(league.get("name")) in {normalize(name) for name in names}
 
 
+def matching_leagues(catalogue: list[dict], country: str, names: tuple[str, ...]) -> list[dict]:
+    """Prefer country-qualified matches; use a unique exact name if metadata is absent/inconsistent."""
+    named = [league for league in catalogue if isinstance(league, dict) and league_name_matches(league, names)]
+    qualified = [league for league in named if league_country_matches(league, country)]
+    if qualified:
+        return qualified
+    return named if len(named) == 1 else []
+
+
 def league_country_matches(league: dict, country: str) -> bool:
     """PitchAPI's catalogue uses country_code (ISO codes), not the country names."""
     raw = league.get("country_code") or league.get("country") or ""
@@ -348,13 +357,7 @@ def run(api_key: str | None = None) -> dict:
     for competition_id, (country, names) in LEAGUES.items():
         if competition_id not in registry:
             continue
-        normalized_names = {normalize(name) for name in names}
-        candidates = [
-            league for league in catalogue
-            if isinstance(league, dict)
-            and league_name_matches(league, names)
-            and league_country_matches(league, country)
-        ]
+        candidates = matching_leagues(catalogue, country, names)
         if len(candidates) != 1:
             league_report[competition_id] = {
                 "status": "ambiguous_or_missing_provider_league",
