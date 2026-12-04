@@ -38,7 +38,7 @@ LEAGUES = {
     "NED-EREDIVISIE": ("Netherlands", ("Eredivisie", "Dutch Eredivisie")),
     "POR-PRIMEIRA-LIGA": ("Portugal", ("Liga Portugal", "Liga Portugal Betclic", "Primeira Liga")),
     "TUR-SUPER-LIG": ("Türkiye", ("Super Lig", "Süper Lig")),
-    "TUR-1-LIG": ("Türkiye", ("1. Lig", "TFF 1. Lig", "Trendyol 1. Lig")),
+    "TUR-1-LIG": ("Türkiye", ("1. Lig Türkiye", "1. Lig", "TFF 1. Lig", "Trendyol 1. Lig")),
     "JPN-J1-LEAGUE": ("Japan", ("J. League", "J League", "J1 League")),
 }
 PLAYER_FIELDS = [
@@ -68,6 +68,10 @@ COUNTRY_ALIASES = {
     "netherlands": {"nl", "nld", "ned", "netherlands", "holland"}, "portugal": {"pt", "prt", "por", "portugal"},
     "turkiye": {"tr", "tur", "turkey", "türkiye"}, "japan": {"jp", "jpn", "japan"},
 }
+
+
+def league_name_matches(league: dict, names: tuple[str, ...]) -> bool:
+    return normalize(league.get("name")) in {normalize(name) for name in names}
 
 
 def league_country_matches(league: dict, country: str) -> bool:
@@ -348,7 +352,7 @@ def run(api_key: str | None = None) -> dict:
         candidates = [
             league for league in catalogue
             if isinstance(league, dict)
-            and normalize(league.get("name")) in normalized_names
+            and league_name_matches(league, names)
             and league_country_matches(league, country)
         ]
         if len(candidates) != 1:
