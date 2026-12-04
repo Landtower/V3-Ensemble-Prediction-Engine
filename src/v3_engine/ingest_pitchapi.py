@@ -292,12 +292,15 @@ def completed_match(match: dict, now: datetime) -> bool:
     return kickoff is not None and kickoff < now and status not in {"live", "in_play", "half_time"}
 
 
-def lineup_in_window(match: dict, now: datetime, days: int = 4) -> bool:
+def lineup_in_window(
+    match: dict, now: datetime, days: int = 4, hours: int | None = None
+) -> bool:
     status = str(match.get("status") or "").casefold().replace("-", "_").replace(" ", "_")
     if status not in {"not_started", "scheduled", "upcoming"}:
         return False
     kickoff = match_datetime(match)
-    return kickoff is not None and now <= kickoff <= now + timedelta(days=days)
+    horizon = timedelta(hours=hours) if hours is not None else timedelta(days=days)
+    return kickoff is not None and now <= kickoff <= now + horizon
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -328,7 +331,7 @@ def append_jsonl(path: Path, rows: list[dict]) -> None:
             seen.add(key)
 
 
-def run(api_key: str | None = None) -> dict:
+def run(api_key: str | None = None, lineup_window_hours: int | None = None) -> dict:
     key = api_key or os.getenv("PITCHAPI_API_KEY", "")
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     if not key:
@@ -386,7 +389,10 @@ def run(api_key: str | None = None) -> dict:
         candidates_for_stats = completed[:12]
         uncached = [(match, season) for match, season in candidates_for_stats
                     if str(match.get("id") or match.get("match_id")) not in cached_player_match_ids]
-        upcoming = [(match, season) for match, season in all_matches if lineup_in_window(match, now_dt)]
+        upcoming = [
+            (match, season) for match, season in all_matches
+            if lineup_in_window(match, now_dt, hours=lineup_window_hours)
+        ]
         for match, season in uncached:
             match_id = str(match.get("id") or match.get("match_id"))
             response = get_json(f"/matches/{match_id}/players", key)
@@ -408,7 +414,8 @@ def run(api_key: str | None = None) -> dict:
             "matches_seen": len(all_matches), "completed_matches_candidates": len(completed),
             "player_matches_selected": len(candidates_for_stats),
             "player_matches_requested": len(uncached), "cached_player_matches": len(candidates_for_stats) - len(uncached),
-            "lineup_matches_in_four_day_window": len(upcoming),
+            "lineup_matches_in_window": len(upcoming),
+            "lineup_window_hours": lineup_window_hours,
         }
 
     merged_players = {}
@@ -417,7 +424,16 @@ def run(api_key: str | None = None) -> dict:
         if key_row[1] and key_row[2]:
             merged_players[key_row] = row
     write_csv(PLAYER_ROWS, PLAYER_FIELDS, list(merged_players.values()))
-    write_csv(LINEUP_ROWS, LINEUP_FIELDS, lineups)
+    if lineup_window_hours is None:
+        merged_lineups = lineups
+    else:
+        refreshed_match_ids = {str(row.get("match_id")) for row in raw_lineups}
+        cached_lineups = read_csv(LINEUP_ROWS)
+        merged_lineups = [
+            row for row in cached_lineups
+            if str(row.get("match_id")) not in refreshed_match_ids
+        ] + lineups
+    write_csv(LINEUP_ROWS, LINEUP_FIELDS, merged_lineups)
     append_jsonl(RAW / "player_stats.jsonl", raw_players)
     append_jsonl(RAW / "lineups.jsonl", raw_lineups)
     report = {
@@ -427,13 +443,14 @@ def run(api_key: str | None = None) -> dict:
         "competitions_matched": sum(item.get("status") == "ok" for item in league_report.values()),
         "competitions_unmatched": sum(item.get("status") != "ok" for item in league_report.values()),
         "player_stat_rows_new": len(players), "player_stat_rows_total": len(merged_players),
-        "lineup_player_rows": len(lineups),
-        "lineups_confirmed": sum(row["confirmed"] == "true" for row in lineups),
-        "lineups_unconfirmed": sum(row["confirmed"] == "false" for row in lineups),
+        "lineup_window_hours": lineup_window_hours,
+        "lineup_player_rows": len(merged_lineups),
+        "lineups_confirmed": sum(row["confirmed"] == "true" for row in merged_lineups),
+        "lineups_unconfirmed": sum(row["confirmed"] == "false" for row in merged_lineups),
         "competitions": league_report,
         "limits": [
             "At most 12 recent completed matches per competition are considered; already cached match data is not requested again.",
-            "Lineups are refreshed only for scheduled fixtures in the next four days.",
+            "Daily mode refreshes scheduled fixtures in the next four days; near-kickoff mode refreshes only its requested hours and preserves other cached fixtures.",
             "Historical player stats are post-match measurements and are eligible only for later kickoff dates.",
             "Only lineups marked confirmed=true may be treated as confirmed; retrieval time is recorded.",
             "This importer does not add odds; a separate odds source is still needed.",
@@ -446,8 +463,9 @@ def run(api_key: str | None = None) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api-key", default=None, help="Prefer PITCHAPI_API_KEY environment variable.")
+    parser.add_argument("--lineup-window-hours", type=int, default=None)
     args = parser.parse_args()
-    run(args.api_key)
+    run(args.api_key, args.lineup_window_hours)
 
 
 if __name__ == "__main__":
