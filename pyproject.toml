@@ -27,7 +27,8 @@ v3-ingest-openplay-xg = "v3_engine.ingest_openplay_xg:main"
 v3-xg-skellam = "v3_engine.xg_skellam:main"
 v3-statistical-models = "v3_engine.statistical_models:main"
 v3-ml-models = "v3_engine.ml_models:main"
-v3-ensemble = "v3_engine.ensemble:main"
+v3-ensemble = "v3_engine.ensemble:main"\nv3-publish-dashboard-data = "v3_engine.publish_dashboard_data:main"
+v3-publish-dashboard-data = "v3_engine.publish_dashboard_data:main"
 
 [project.optional-dependencies]
 dev = [
@@ -45,3 +46,4 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
