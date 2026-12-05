@@ -44,3 +44,59 @@ def test_openplay_xg_normalization_is_competition_scoped_and_date_safe():
     assert rows[0]["license_attribution"] == "openplay (Noah Bair), data-v0.1.0, CC BY 4.0"
     assert report["current_season_available"] is False
     assert report["matches"] == 1
+
+
+
+def test_openplay_reuses_committed_snapshot_when_release_is_unavailable(tmp_path, monkeypatch):
+    import json
+    import urllib.error
+
+    from v3_engine import ingest_openplay_xg as importer
+
+    output = tmp_path / "openplay_xg_history.csv"
+    output.write_text("match_id,home_xg,away_xg\n1,1.2,0.8\n", encoding="utf-8")
+    report_path = tmp_path / "openplay_xg_import.json"
+    report_path.write_text(json.dumps({
+        "release": "data-v0.1.0",
+        "matches": 1,
+        "generated_at_utc": "2026-12-04T00:00:00+00:00",
+        "limitations": [],
+    }), encoding="utf-8")
+
+    def unavailable(*args, **kwargs):
+        raise urllib.error.HTTPError(
+            "https://github.com/nlbair/openplay/releases/download/data-v0.1.0/matches.parquet",
+            404, "Not Found", hdrs=None, fp=None,
+        )
+
+    monkeypatch.setattr(importer, "fetch_verified", unavailable)
+    report = importer.ingest(
+        raw_dir=tmp_path / "raw",
+        output_csv=output,
+        report_json=report_path,
+    )
+
+    assert report["status"] == "success_cached_snapshot"
+    assert report["fresh_snapshot_downloaded"] is False
+    assert report["generated_at_utc"] == "2026-12-04T00:00:00+00:00"
+    assert "HTTPError" in report["source_download_error"]
+    assert output.read_text(encoding="utf-8") == "match_id,home_xg,away_xg\n1,1.2,0.8\n"
+    assert json.loads(report_path.read_text(encoding="utf-8"))["status"] == "success_cached_snapshot"
+
+
+def test_openplay_does_not_hide_release_failure_without_cached_snapshot(tmp_path, monkeypatch):
+    import urllib.error
+    import pytest
+
+    from v3_engine import ingest_openplay_xg as importer
+
+    def unavailable(*args, **kwargs):
+        raise urllib.error.HTTPError("https://example.test/matches.parquet", 404, "Not Found", None, None)
+
+    monkeypatch.setattr(importer, "fetch_verified", unavailable)
+    with pytest.raises(urllib.error.HTTPError):
+        importer.ingest(
+            raw_dir=tmp_path / "raw",
+            output_csv=tmp_path / "missing.csv",
+            report_json=tmp_path / "missing.json",
+        )
