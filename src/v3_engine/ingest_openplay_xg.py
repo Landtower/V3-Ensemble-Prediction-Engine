@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -158,8 +159,26 @@ def normalize_tables(matches: pd.DataFrame, shots: pd.DataFrame) -> tuple[list[d
 
 
 def ingest(raw_dir: Path = RAW_DIR, output_csv: Path = OUTPUT_CSV, report_json: Path = REPORT_JSON) -> dict:
-    matches_path = fetch_verified("matches.parquet", ASSETS["matches.parquet"], raw_dir)
-    shots_path = fetch_verified("shots.parquet", ASSETS["shots.parquet"], raw_dir)
+    try:
+        matches_path = fetch_verified("matches.parquet", ASSETS["matches.parquet"], raw_dir)
+        shots_path = fetch_verified("shots.parquet", ASSETS["shots.parquet"], raw_dir)
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        # The pinned historical snapshot is already committed as a processed CSV.
+        # Keep the workflow usable during upstream release outages, while clearly
+        # marking that this invocation reused cached data rather than downloading.
+        if not output_csv.is_file() or not report_json.is_file():
+            raise
+        report = json.loads(report_json.read_text(encoding="utf-8"))
+        report["status"] = "success_cached_snapshot"
+        report["fresh_snapshot_downloaded"] = False
+        report["cached_output"] = str(output_csv.name)
+        report["source_download_attempted_at_utc"] = datetime.now(timezone.utc).isoformat()
+        report["source_download_error"] = f"{type(error).__name__}: {error}"
+        report.setdefault("limitations", []).append(
+            "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused."
+        )
+        report_json.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+        return report
     matches = pd.read_parquet(matches_path, columns=[
         "match_id", "comp", "season", "date", "home_team", "away_team",
         "home_score_90", "away_score_90", "home_ht_score", "away_ht_score",
