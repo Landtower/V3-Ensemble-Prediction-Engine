@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - src/v3_engine/ingest_openplay_xg.py\n      - src/v3_engine/publish_dashboard_data.py
+      - src/v3_engine/ingest_openplay_xg.py
       - src/v3_engine/publish_dashboard_data.py
   schedule:
     - cron: "30 0 * * *"
