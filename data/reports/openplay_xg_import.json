@@ -109,6 +109,7 @@
     "Exact match kickoff timezone offsets are not available; features are conservatively available from the next local calendar day.",
     "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused.",
     "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused.",
+    "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused.",
     "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused."
   ],
   "asset_sha256": {
@@ -119,6 +120,6 @@
   "status": "success_cached_snapshot",
   "fresh_snapshot_downloaded": false,
   "cached_output": "openplay_xg_history.csv",
-  "source_download_attempted_at_utc": "2026-12-05T08:24:51.472458+00:00",
+  "source_download_attempted_at_utc": "2026-12-05T09:02:13.693676+00:00",
   "source_download_error": "HTTPError: HTTP Error 404: Not Found"
 }
