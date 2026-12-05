@@ -177,7 +177,7 @@ def ingest(raw_dir: Path = RAW_DIR, output_csv: Path = OUTPUT_CSV, report_json: 
         report.setdefault("limitations", []).append(
             "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused."
         )
-        report_json.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+        report_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         return report
     matches = pd.read_parquet(matches_path, columns=[
         "match_id", "comp", "season", "date", "home_team", "away_team",
