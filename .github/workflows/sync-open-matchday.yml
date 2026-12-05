@@ -2,6 +2,10 @@ name: Sync Open-Matchday data
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/v3_engine/ingest_openplay_xg.py
   schedule:
     - cron: "30 0 * * *"
 
