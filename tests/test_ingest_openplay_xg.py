@@ -54,7 +54,7 @@ def test_openplay_reuses_committed_snapshot_when_release_is_unavailable(tmp_path
     from v3_engine import ingest_openplay_xg as importer
 
     output = tmp_path / "openplay_xg_history.csv"
-    output.write_text("match_id,home_xg,away_xg\n1,1.2,0.8\n", encoding="utf-8")
+    output.write_text("source_match_id,home_xg,away_xg\n1,1.2,0.8\n", encoding="utf-8")
     report_path = tmp_path / "openplay_xg_import.json"
     report_path.write_text(json.dumps({
         "release": "data-v0.1.0",
@@ -80,7 +80,7 @@ def test_openplay_reuses_committed_snapshot_when_release_is_unavailable(tmp_path
     assert report["fresh_snapshot_downloaded"] is False
     assert report["generated_at_utc"] == "2026-12-04T00:00:00+00:00"
     assert "HTTPError" in report["source_download_error"]
-    assert output.read_text(encoding="utf-8") == "match_id,home_xg,away_xg\n1,1.2,0.8\n"
+    assert output.read_text(encoding="utf-8") == "source_match_id,home_xg,away_xg\n1,1.2,0.8\n"
     assert json.loads(report_path.read_text(encoding="utf-8"))["status"] == "success_cached_snapshot"
 
 
