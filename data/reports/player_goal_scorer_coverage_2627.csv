@@ -1,11 +1,11 @@
 competition_id,events,scorer_names,unmatched_events,scorer_name_coverage,status,interpretation
 ENG-PREMIER-LEAGUE,300,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 ENG-CHAMPIONSHIP,0,0,0,,no_goal_event_file,No player model input is available for this competition.
-GER-BUNDESLIGA,343,343,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-GER-2-BUNDESLIGA,343,343,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-ESP-LA-LIGA,352,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-ITA-SERIE-A,325,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-FRA-LIGUE-1,260,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+GER-BUNDESLIGA,344,344,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+GER-2-BUNDESLIGA,346,346,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+ESP-LA-LIGA,355,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+ITA-SERIE-A,326,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+FRA-LIGUE-1,261,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 NED-EREDIVISIE,0,0,0,,no_goal_event_file,No player model input is available for this competition.
 POR-PRIMEIRA-LIGA,0,0,0,,no_goal_event_file,No player model input is available for this competition.
 TUR-SUPER-LIG,0,0,0,,no_goal_event_file,No player model input is available for this competition.

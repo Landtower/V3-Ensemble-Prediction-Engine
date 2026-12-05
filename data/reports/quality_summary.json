@@ -1,13 +1,13 @@
 {
-  "generated_at_utc": "2026-12-04T13:29:06.191079+00:00",
+  "generated_at_utc": "2026-12-05T07:29:16.590432+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
   "competition_count": 12,
   "totals": {
-    "fixtures_2627.csv_rows": 2389,
-    "results_2627.csv_rows": 1762,
-    "goals_2627.csv_rows": 1923
+    "fixtures_2627.csv_rows": 2377,
+    "results_2627.csv_rows": 1774,
+    "goals_2627.csv_rows": 1932
   },
   "inventory": [
     {
@@ -35,14 +35,14 @@
       "competition_id": "ENG-CHAMPIONSHIP",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 336,
+      "rows": 335,
       "columns": 5
     },
     {
       "competition_id": "ENG-CHAMPIONSHIP",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 216,
+      "rows": 217,
       "columns": 29
     },
     {
@@ -55,142 +55,142 @@
       "competition_id": "GER-BUNDESLIGA",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 207,
+      "rows": 206,
       "columns": 5
     },
     {
       "competition_id": "GER-BUNDESLIGA",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 99,
+      "rows": 100,
       "columns": 29
     },
     {
       "competition_id": "GER-BUNDESLIGA",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 343,
+      "rows": 344,
       "columns": 8
     },
     {
       "competition_id": "GER-2-BUNDESLIGA",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 189,
+      "rows": 187,
       "columns": 5
     },
     {
       "competition_id": "GER-2-BUNDESLIGA",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 117,
+      "rows": 119,
       "columns": 29
     },
     {
       "competition_id": "GER-2-BUNDESLIGA",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 343,
+      "rows": 346,
       "columns": 8
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 239,
+      "rows": 238,
       "columns": 5
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 141,
+      "rows": 142,
       "columns": 29
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 352,
+      "rows": 355,
       "columns": 8
     },
     {
       "competition_id": "ITA-SERIE-A",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 250,
+      "rows": 249,
       "columns": 5
     },
     {
       "competition_id": "ITA-SERIE-A",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 130,
+      "rows": 131,
       "columns": 29
     },
     {
       "competition_id": "ITA-SERIE-A",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 325,
+      "rows": 326,
       "columns": 8
     },
     {
       "competition_id": "FRA-LIGUE-1",
+      "file": "fixtures_2627.csv",
+      "status": "ok",
+      "rows": 197,
+      "columns": 5
+    },
+    {
+      "competition_id": "FRA-LIGUE-1",
+      "file": "results_2627.csv",
+      "status": "ok",
+      "rows": 109,
+      "columns": 29
+    },
+    {
+      "competition_id": "FRA-LIGUE-1",
+      "file": "goals_2627.csv",
+      "status": "ok",
+      "rows": 261,
+      "columns": 8
+    },
+    {
+      "competition_id": "NED-EREDIVISIE",
+      "file": "fixtures_2627.csv",
+      "status": "ok",
+      "rows": 179,
+      "columns": 5
+    },
+    {
+      "competition_id": "NED-EREDIVISIE",
+      "file": "results_2627.csv",
+      "status": "ok",
+      "rows": 127,
+      "columns": 29
+    },
+    {
+      "competition_id": "NED-EREDIVISIE",
+      "file": "goals_2627.csv",
+      "status": "not_provided",
+      "rows": 0
+    },
+    {
+      "competition_id": "POR-PRIMEIRA-LIGA",
       "file": "fixtures_2627.csv",
       "status": "ok",
       "rows": 198,
       "columns": 5
     },
     {
-      "competition_id": "FRA-LIGUE-1",
+      "competition_id": "POR-PRIMEIRA-LIGA",
       "file": "results_2627.csv",
       "status": "ok",
       "rows": 108,
       "columns": 29
     },
     {
-      "competition_id": "FRA-LIGUE-1",
-      "file": "goals_2627.csv",
-      "status": "ok",
-      "rows": 260,
-      "columns": 8
-    },
-    {
-      "competition_id": "NED-EREDIVISIE",
-      "file": "fixtures_2627.csv",
-      "status": "ok",
-      "rows": 180,
-      "columns": 5
-    },
-    {
-      "competition_id": "NED-EREDIVISIE",
-      "file": "results_2627.csv",
-      "status": "ok",
-      "rows": 126,
-      "columns": 29
-    },
-    {
-      "competition_id": "NED-EREDIVISIE",
-      "file": "goals_2627.csv",
-      "status": "not_provided",
-      "rows": 0
-    },
-    {
-      "competition_id": "POR-PRIMEIRA-LIGA",
-      "file": "fixtures_2627.csv",
-      "status": "ok",
-      "rows": 199,
-      "columns": 5
-    },
-    {
-      "competition_id": "POR-PRIMEIRA-LIGA",
-      "file": "results_2627.csv",
-      "status": "ok",
-      "rows": 107,
-      "columns": 29
-    },
-    {
       "competition_id": "POR-PRIMEIRA-LIGA",
       "file": "goals_2627.csv",
       "status": "not_provided",
@@ -200,14 +200,14 @@
       "competition_id": "TUR-SUPER-LIG",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 189,
+      "rows": 188,
       "columns": 5
     },
     {
       "competition_id": "TUR-SUPER-LIG",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 117,
+      "rows": 118,
       "columns": 29
     },
     {
@@ -240,14 +240,14 @@
       "competition_id": "JPN-J1-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 32,
+      "rows": 30,
       "columns": 5
     },
     {
       "competition_id": "JPN-J1-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 365,
+      "rows": 367,
       "columns": 29
     },
     {

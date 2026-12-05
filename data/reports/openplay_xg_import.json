@@ -106,11 +106,17 @@
     "Historical snapshot only, ending with 2025/26; no 2026/27 live xG.",
     "Coverage is limited to five top-flight leagues.",
     "No historical lineup publication timestamps are provided.",
-    "Exact match kickoff timezone offsets are not available; features are conservatively available from the next local calendar day."
+    "Exact match kickoff timezone offsets are not available; features are conservatively available from the next local calendar day.",
+    "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused."
   ],
   "asset_sha256": {
     "matches.parquet": "99017d55a38c1c03eda15ffc500e23be7c6e5a380839809732f48e531f8526ac",
     "shots.parquet": "1b8f5750af5fcce93a1c4dc6b14026b5df6c038463fb792f2764e9b27478e4c5"
   },
-  "generated_at_utc": "2026-12-04T13:29:48.058950+00:00"
+  "generated_at_utc": "2026-12-04T13:29:48.058950+00:00",
+  "status": "success_cached_snapshot",
+  "fresh_snapshot_downloaded": false,
+  "cached_output": "openplay_xg_history.csv",
+  "source_download_attempted_at_utc": "2026-12-05T07:29:40.094733+00:00",
+  "source_download_error": "HTTPError: HTTP Error 404: Not Found"
 }
