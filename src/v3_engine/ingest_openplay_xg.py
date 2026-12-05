@@ -169,6 +169,12 @@ def ingest(raw_dir: Path = RAW_DIR, output_csv: Path = OUTPUT_CSV, report_json: 
         if not output_csv.is_file() or not report_json.is_file():
             raise
         report = json.loads(report_json.read_text(encoding="utf-8"))
+        cached_rows = len(pd.read_csv(output_csv, usecols=["source_match_id"]))
+        expected_rows = int(report.get("matches", -1))
+        if cached_rows != expected_rows:
+            raise ValueError(
+                f"Cached OpenPlay snapshot has {cached_rows} rows, but its report records {expected_rows}."
+            ) from error
         report["status"] = "success_cached_snapshot"
         report["fresh_snapshot_downloaded"] = False
         report["cached_output"] = str(output_csv.name)
