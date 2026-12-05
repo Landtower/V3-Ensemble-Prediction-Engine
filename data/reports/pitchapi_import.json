@@ -1,17 +1,17 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-05T08:08:06.161901+00:00",
+  "retrieved_at_utc": "2026-12-05T08:24:15.757298+00:00",
   "free_plan_request_limit_per_day": 15000,
   "catalogue_leagues_seen": 77,
   "competitions_matched": 12,
   "competitions_unmatched": 0,
-  "player_stat_rows_new": 79,
+  "player_stat_rows_new": 0,
   "player_stat_rows_total": 6642,
   "lineup_window_hours": null,
-  "lineup_player_rows": 4199,
+  "lineup_player_rows": 4377,
   "lineups_confirmed": 40,
-  "lineups_unconfirmed": 4159,
+  "lineups_unconfirmed": 4337,
   "competitions": {
     "ENG-PREMIER-LEAGUE": {
       "status": "ok",
@@ -140,8 +140,8 @@
       "matches_seen": 778,
       "completed_matches_candidates": 752,
       "player_matches_selected": 12,
-      "player_matches_requested": 2,
-      "cached_player_matches": 10,
+      "player_matches_requested": 0,
+      "cached_player_matches": 12,
       "lineup_matches_in_window": 4,
       "lineup_window_hours": null
     }
