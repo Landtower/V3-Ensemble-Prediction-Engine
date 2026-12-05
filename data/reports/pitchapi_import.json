@@ -1,39 +1,39 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-05T12:21:45.442348+00:00",
+  "retrieved_at_utc": "2026-12-05T15:04:54.330309+00:00",
   "free_plan_request_limit_per_day": 15000,
   "catalogue_leagues_seen": 77,
   "competitions_matched": 12,
   "competitions_unmatched": 0,
-  "player_stat_rows_new": 0,
-  "player_stat_rows_total": 6642,
-  "lineup_window_hours": 3,
-  "lineup_player_rows": 4370,
+  "player_stat_rows_new": 475,
+  "player_stat_rows_total": 7117,
+  "lineup_window_hours": null,
+  "lineup_player_rows": 4405,
   "lineups_confirmed": 319,
-  "lineups_unconfirmed": 4051,
+  "lineups_unconfirmed": 4086,
   "competitions": {
     "ENG-PREMIER-LEAGUE": {
       "status": "ok",
       "provider_league_id": "l_4WFCIZ",
       "matches_seen": 760,
-      "completed_matches_candidates": 510,
+      "completed_matches_candidates": 511,
       "player_matches_selected": 12,
-      "player_matches_requested": 0,
-      "cached_player_matches": 12,
+      "player_matches_requested": 1,
+      "cached_player_matches": 11,
       "lineup_matches_in_window": 5,
-      "lineup_window_hours": 3
+      "lineup_window_hours": null
     },
     "ENG-CHAMPIONSHIP": {
       "status": "ok",
       "provider_league_id": "l_4DWyTT",
       "matches_seen": 1112,
-      "completed_matches_candidates": 772,
+      "completed_matches_candidates": 776,
       "player_matches_selected": 12,
-      "player_matches_requested": 0,
-      "cached_player_matches": 12,
-      "lineup_matches_in_window": 10,
-      "lineup_window_hours": 3
+      "player_matches_requested": 4,
+      "cached_player_matches": 8,
+      "lineup_matches_in_window": 9,
+      "lineup_window_hours": null
     },
     "GER-BUNDESLIGA": {
       "status": "ok",
@@ -43,30 +43,30 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 5,
-      "lineup_window_hours": 3
+      "lineup_matches_in_window": 3,
+      "lineup_window_hours": null
     },
     "GER-2-BUNDESLIGA": {
       "status": "ok",
       "provider_league_id": "l_3hvsne",
       "matches_seen": 603,
-      "completed_matches_candidates": 416,
+      "completed_matches_candidates": 419,
       "player_matches_selected": 12,
-      "player_matches_requested": 0,
-      "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
-      "lineup_window_hours": 3
+      "player_matches_requested": 3,
+      "cached_player_matches": 9,
+      "lineup_matches_in_window": 4,
+      "lineup_window_hours": null
     },
     "ESP-LA-LIGA": {
       "status": "ok",
       "provider_league_id": "l_0ErfuF",
       "matches_seen": 760,
-      "completed_matches_candidates": 522,
+      "completed_matches_candidates": 523,
       "player_matches_selected": 12,
-      "player_matches_requested": 0,
-      "cached_player_matches": 12,
-      "lineup_matches_in_window": 2,
-      "lineup_window_hours": 3
+      "player_matches_requested": 1,
+      "cached_player_matches": 11,
+      "lineup_matches_in_window": 8,
+      "lineup_window_hours": null
     },
     "ITA-SERIE-A": {
       "status": "ok",
@@ -76,8 +76,8 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 1,
-      "lineup_window_hours": 3
+      "lineup_matches_in_window": 8,
+      "lineup_window_hours": null
     },
     "FRA-LIGUE-1": {
       "status": "ok",
@@ -87,8 +87,8 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
-      "lineup_window_hours": 3
+      "lineup_matches_in_window": 8,
+      "lineup_window_hours": null
     },
     "NED-EREDIVISIE": {
       "status": "ok",
@@ -98,8 +98,8 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
-      "lineup_window_hours": 3
+      "lineup_matches_in_window": 8,
+      "lineup_window_hours": null
     },
     "POR-PRIMEIRA-LIGA": {
       "status": "ok",
@@ -109,30 +109,30 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
-      "lineup_window_hours": 3
+      "lineup_matches_in_window": 8,
+      "lineup_window_hours": null
     },
     "TUR-SUPER-LIG": {
       "status": "ok",
       "provider_league_id": "l_0S1uaf",
       "matches_seen": 774,
-      "completed_matches_candidates": 424,
+      "completed_matches_candidates": 426,
       "player_matches_selected": 12,
-      "player_matches_requested": 0,
-      "cached_player_matches": 12,
-      "lineup_matches_in_window": 1,
-      "lineup_window_hours": 3
+      "player_matches_requested": 2,
+      "cached_player_matches": 10,
+      "lineup_matches_in_window": 6,
+      "lineup_window_hours": null
     },
     "TUR-1-LIG": {
       "status": "ok",
       "provider_league_id": "l_1BFfna",
       "matches_seen": 765,
-      "completed_matches_candidates": 544,
+      "completed_matches_candidates": 545,
       "player_matches_selected": 12,
-      "player_matches_requested": 0,
-      "cached_player_matches": 12,
-      "lineup_matches_in_window": 1,
-      "lineup_window_hours": 3
+      "player_matches_requested": 1,
+      "cached_player_matches": 11,
+      "lineup_matches_in_window": 9,
+      "lineup_window_hours": null
     },
     "JPN-J1-LEAGUE": {
       "status": "ok",
@@ -142,8 +142,8 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
-      "lineup_window_hours": 3
+      "lineup_matches_in_window": 4,
+      "lineup_window_hours": null
     }
   },
   "limits": [
