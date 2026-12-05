@@ -43,6 +43,7 @@ def build(output: Path) -> dict:
         "expected_home_goals", "expected_away_goals", "prob_home_win", "prob_draw",
         "prob_away_win", "predicted_outcome", "stacking_models", "weight_training_matches",
         "simulation_iterations", "retrieved_at_utc", "actual_outcome", "most_likely_score",
+        "actual_home_goals", "actual_away_goals",
         "most_likely_score_probability", "prob_over_2_5", "prob_under_2_5",
         "prob_btts_yes", "prob_btts_no", "prob_home_over_1_5", "prob_away_over_0_5",
     }
