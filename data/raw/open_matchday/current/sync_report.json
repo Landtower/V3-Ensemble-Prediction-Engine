@@ -1,9 +1,9 @@
 {
   "provider": "open-matchday",
   "season": "2627",
-  "retrieved_at_utc": "2026-12-06T07:53:04.896361+00:00",
-  "upstream_commit": "4058ac3f9bb03328836358dc5bfce637e71b0caf",
-  "summary_generated_utc": "2026-12-06T06:42:48Z",
+  "retrieved_at_utc": "2026-12-07T08:40:07.735309+00:00",
+  "upstream_commit": "bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27",
+  "summary_generated_utc": "2026-12-07T07:11:58Z",
   "snapshot_directory": "data/raw/open_matchday/current",
   "downloaded_count": 30,
   "missing_count": 6,
@@ -12,212 +12,212 @@
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "path": "data/ENG_1_premier-league/fixtures_2627.csv",
-      "bytes": 9617,
-      "sha256": "51d017a0627f55f6cb9f7594272fff3a47df54129f9fa1b6e1b2e98b682243aa",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/ENG_1_premier-league/fixtures_2627.csv"
+      "bytes": 9504,
+      "sha256": "87140a3718210333d2cd52890aa23cb2969d253b00a1d1537dbc102498fb6ea1",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ENG_1_premier-league/fixtures_2627.csv"
     },
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "path": "data/ENG_1_premier-league/results_2627.csv",
-      "bytes": 13896,
-      "sha256": "4417a0476b0a84055e4f5cc639fbde150e4af5bac009db9c815a4c40c15eaae9",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/ENG_1_premier-league/results_2627.csv"
+      "bytes": 14131,
+      "sha256": "cc7dc9a43cacc8f0f5406e07a6f276173fa7e6e6e75f064015c57f5da604bd62",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ENG_1_premier-league/results_2627.csv"
     },
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "path": "data/ENG_1_premier-league/goals_2627.csv",
-      "bytes": 12391,
-      "sha256": "34b8447a7a4d013a2fd3585c65ad19f9cb7396c4770c0191e852d1cd3f778707",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/ENG_1_premier-league/goals_2627.csv"
+      "bytes": 12576,
+      "sha256": "18a76a623f48a34e3cb46c7d877ff934a70bec641baa86b3f326a949b6145602",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ENG_1_premier-league/goals_2627.csv"
     },
     {
       "competition_id": "ENG-CHAMPIONSHIP",
       "path": "data/ENG_2_championship/fixtures_2627.csv",
-      "bytes": 16136,
-      "sha256": "cbff560e42f34156c4778a99af4d08555eec3515e09468bc0d7d413f6020dcc6",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/ENG_2_championship/fixtures_2627.csv"
+      "bytes": 16089,
+      "sha256": "d4e4d1088d6bc3837feace4402bb25aab8f82afbea20b8473ca20887a78950d2",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ENG_2_championship/fixtures_2627.csv"
     },
     {
       "competition_id": "ENG-CHAMPIONSHIP",
       "path": "data/ENG_2_championship/results_2627.csv",
-      "bytes": 23515,
-      "sha256": "0475ac6e522de1ac6bbed9df90ded6b017834ba4d5fb82864b725dd39112e283",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/ENG_2_championship/results_2627.csv"
+      "bytes": 23598,
+      "sha256": "be839395bae33fa256e5d3b4fd8a716ee858b98a421686520cf22032e1372082",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ENG_2_championship/results_2627.csv"
     },
     {
       "competition_id": "GER-BUNDESLIGA",
       "path": "data/GER_1_bundesliga/fixtures_2627.csv",
-      "bytes": 10689,
-      "sha256": "4cee85b8a8af1bc6efc189b748db47c63782c2ea74e8d83eee60cf2ea88f81a1",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/GER_1_bundesliga/fixtures_2627.csv"
+      "bytes": 10584,
+      "sha256": "e600693458e5732eed8fdade27c4bdf9507c5ff5ddd5871f8b1b992949d2264c",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/GER_1_bundesliga/fixtures_2627.csv"
     },
     {
       "competition_id": "GER-BUNDESLIGA",
       "path": "data/GER_1_bundesliga/results_2627.csv",
-      "bytes": 12767,
-      "sha256": "c36d24d9b1f80b5fd363f70cbbddf1401ede2b194c16419952cd573d2e399107",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/GER_1_bundesliga/results_2627.csv"
+      "bytes": 12976,
+      "sha256": "55f0cefda20481f76ecb52c4b56743dee6ea5b801a56ff0ea6ff943882fff192",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/GER_1_bundesliga/results_2627.csv"
     },
     {
       "competition_id": "GER-BUNDESLIGA",
       "path": "data/GER_1_bundesliga/goals_2627.csv",
-      "bytes": 23706,
-      "sha256": "d4bbf708547ced65acb6d99f27d7e997bb304fd1fd4716531be3a6a70667f112",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/GER_1_bundesliga/goals_2627.csv"
+      "bytes": 24242,
+      "sha256": "451f10fc55b4fb2f0f0b8d32494b4202e783dbb7641793ae5186f1040228f388",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/GER_1_bundesliga/goals_2627.csv"
     },
     {
       "competition_id": "GER-2-BUNDESLIGA",
       "path": "data/GER_2_2-bundesliga/fixtures_2627.csv",
-      "bytes": 9831,
-      "sha256": "b9a8f3cde63914241517d9b2fcb2996efbe27d8946bccc0c41a77ddd7afde4db",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/GER_2_2-bundesliga/fixtures_2627.csv"
+      "bytes": 9664,
+      "sha256": "f92680a2b68b21b14b6b57bd0a37748c9482d620d0cb15dd19d3dc35ee9f8e17",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/GER_2_2-bundesliga/fixtures_2627.csv"
     },
     {
       "competition_id": "GER-2-BUNDESLIGA",
       "path": "data/GER_2_2-bundesliga/results_2627.csv",
-      "bytes": 14647,
-      "sha256": "746cff58b5ece5a267cd5c7c130a9f85381c7e5f0091401e5dd82fa4470fadd5",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/GER_2_2-bundesliga/results_2627.csv"
+      "bytes": 14955,
+      "sha256": "ee65731a5f8af60067cdbe98c57c7162cd3b5e2f36b64783ef4fefffbdf0f7f4",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/GER_2_2-bundesliga/results_2627.csv"
     },
     {
       "competition_id": "GER-2-BUNDESLIGA",
       "path": "data/GER_2_2-bundesliga/goals_2627.csv",
-      "bytes": 24080,
-      "sha256": "9e553eca1d732290a556fab3bc0664bcc41c82ec6f586f6aef306e390c170d9f",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/GER_2_2-bundesliga/goals_2627.csv"
+      "bytes": 24531,
+      "sha256": "dfe5c93d78441d31ce276b6f778ce99dd7b4866cfafe4c02afa9b130ba8c39b7",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/GER_2_2-bundesliga/goals_2627.csv"
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "path": "data/ESP_1_la-liga/fixtures_2627.csv",
-      "bytes": 11146,
-      "sha256": "b45c15612ce630724709877e9940fe61f4e71cbd4bc59e5738152fbb9c181a6d",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/ESP_1_la-liga/fixtures_2627.csv"
+      "bytes": 10963,
+      "sha256": "145583e174527fe88486d3dd0bb0243f8552589ac60f84a0897ae70f79812b85",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ESP_1_la-liga/fixtures_2627.csv"
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "path": "data/ESP_1_la-liga/results_2627.csv",
-      "bytes": 16146,
-      "sha256": "9f96870f913605f9d9f0e0a9503657ae55370a3843b935f164f4e86f8d9e68a8",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/ESP_1_la-liga/results_2627.csv"
+      "bytes": 16524,
+      "sha256": "2aefb4302a41fba3953c256c6267380e16e825e424335e22880cb670f63fbf1d",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ESP_1_la-liga/results_2627.csv"
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "path": "data/ESP_1_la-liga/goals_2627.csv",
-      "bytes": 17389,
-      "sha256": "eb0a586f41314eed473bb5cf0507819de43638c8721128be390a481a71a1bbf2",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/ESP_1_la-liga/goals_2627.csv"
+      "bytes": 18217,
+      "sha256": "30051d71ef7f5d21e7f2eb11b3eafd80d394fe264e35069322afac6b6023a59e",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ESP_1_la-liga/goals_2627.csv"
     },
     {
       "competition_id": "ITA-SERIE-A",
       "path": "data/ITA_1_serie-a/fixtures_2627.csv",
-      "bytes": 9028,
-      "sha256": "1a1b6a319be1f5fd9a8599187f51f4402fcf872117cea1d71da27a0485b7c4e9",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/ITA_1_serie-a/fixtures_2627.csv"
+      "bytes": 8887,
+      "sha256": "debc7b7f49299c8f59f5f1c80a45f49cd84c08926e5f969248897c2548986a56",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ITA_1_serie-a/fixtures_2627.csv"
     },
     {
       "competition_id": "ITA-SERIE-A",
       "path": "data/ITA_1_serie-a/results_2627.csv",
-      "bytes": 13327,
-      "sha256": "cdcdc0c27c87285ed1a6d183efdbc657c2f9c6184a928081aff2c47254b76f00",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/ITA_1_serie-a/results_2627.csv"
+      "bytes": 13642,
+      "sha256": "1ecbcb32742d446c2013a4690abe22a5e550d77efa5eda43fd24d713e9ba14c3",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ITA_1_serie-a/results_2627.csv"
     },
     {
       "competition_id": "ITA-SERIE-A",
       "path": "data/ITA_1_serie-a/goals_2627.csv",
-      "bytes": 12156,
-      "sha256": "338aa1aee6939ec46131e7622f8be2bf2c90e600b173a87e80424f3ba30c446b",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/ITA_1_serie-a/goals_2627.csv"
+      "bytes": 12484,
+      "sha256": "0f9413ae82f162ea2361f793cb50fb6f4d422027f50382953e967e49f139c9b0",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ITA_1_serie-a/goals_2627.csv"
     },
     {
       "competition_id": "FRA-LIGUE-1",
       "path": "data/FRA_1_ligue-1/fixtures_2627.csv",
-      "bytes": 9486,
-      "sha256": "eb0a513ac1143409ddf25424c01637dd340fec864c80c92a27e03781816f82e0",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/FRA_1_ligue-1/fixtures_2627.csv"
+      "bytes": 9324,
+      "sha256": "9af4aa7046b7f099ad3dcb994b09b01478df5f8d04b34dd7044e1aede4ad7326",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/FRA_1_ligue-1/fixtures_2627.csv"
     },
     {
       "competition_id": "FRA-LIGUE-1",
       "path": "data/FRA_1_ligue-1/results_2627.csv",
-      "bytes": 12719,
-      "sha256": "10bd26ff151c4440769d9db29707d400feb71e31701d9ca364d73f0188808105",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/FRA_1_ligue-1/results_2627.csv"
+      "bytes": 13009,
+      "sha256": "1098ffee850212bcd0c629fefdcf1938453af5cbd02cf9549998f35c9ecac40c",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/FRA_1_ligue-1/results_2627.csv"
     },
     {
       "competition_id": "FRA-LIGUE-1",
       "path": "data/FRA_1_ligue-1/goals_2627.csv",
-      "bytes": 13108,
-      "sha256": "21611579b097cb0b3ffc31af7b854b9f2e2bdbaa71df467706cbaa6aff3663f6",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/FRA_1_ligue-1/goals_2627.csv"
+      "bytes": 13494,
+      "sha256": "2f928b4781a484f74ea3d9b4fa0528e40aee33bff71483ddccbcd3b3a791dec8",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/FRA_1_ligue-1/goals_2627.csv"
     },
     {
       "competition_id": "NED-EREDIVISIE",
       "path": "data/NED_1_eredivisie/fixtures_2627.csv",
-      "bytes": 7751,
-      "sha256": "416fa2efbf41c173658a7c3e0e066bc71155d4dbdfbc41236c90b75d40f6bdc7",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/NED_1_eredivisie/fixtures_2627.csv"
+      "bytes": 7567,
+      "sha256": "3ef9629b8cfb0775c647d0cee84ee0a2c0906b5e264e53c8c0f2d3178ad1be18",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/NED_1_eredivisie/fixtures_2627.csv"
     },
     {
       "competition_id": "NED-EREDIVISIE",
       "path": "data/NED_1_eredivisie/results_2627.csv",
-      "bytes": 12984,
-      "sha256": "d7dd26fd52a9576cbf059c7ec6940b8192cceba2fdb4a427a63189294ee3b0cb",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/NED_1_eredivisie/results_2627.csv"
+      "bytes": 13222,
+      "sha256": "5d91e7fa2a8ef0af2ad2be9ea22d597acff0b92b92a02ffb5d310cc5e59ed2a0",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/NED_1_eredivisie/results_2627.csv"
     },
     {
       "competition_id": "POR-PRIMEIRA-LIGA",
       "path": "data/POR_1_primeira-liga/fixtures_2627.csv",
-      "bytes": 8854,
-      "sha256": "61daa7c5153f33fd65f2a958f7f53d2d4cddfdb37ec25197cff42dc17dfdc2f8",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/POR_1_primeira-liga/fixtures_2627.csv"
+      "bytes": 8665,
+      "sha256": "7c5bc979f5f8fce815f29a8f33583155b9fc56005a42d36e26a35cab13d02415",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/POR_1_primeira-liga/fixtures_2627.csv"
     },
     {
       "competition_id": "POR-PRIMEIRA-LIGA",
       "path": "data/POR_1_primeira-liga/results_2627.csv",
-      "bytes": 11161,
-      "sha256": "8462d3c9a26935e9e38b06f5ed40c2c358e584c466063eb43009c9f7ee640200",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/POR_1_primeira-liga/results_2627.csv"
+      "bytes": 11494,
+      "sha256": "aa4d0435081df94a52706c0ed0735f0ac6490731f172c28f18fc26c1e4fb9664",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/POR_1_primeira-liga/results_2627.csv"
     },
     {
       "competition_id": "TUR-SUPER-LIG",
       "path": "data/TUR_1_super-lig/fixtures_2627.csv",
-      "bytes": 8197,
-      "sha256": "4ae55c935151707a14d1cdc9367ba795d8245a59f6ce36ce0b2ee4e82427daaf",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/TUR_1_super-lig/fixtures_2627.csv"
+      "bytes": 8024,
+      "sha256": "238ce25bce895b2f5e92b3f017ccb8fb2d65848225848ec626d8a49cc15b7977",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/TUR_1_super-lig/fixtures_2627.csv"
     },
     {
       "competition_id": "TUR-SUPER-LIG",
       "path": "data/TUR_1_super-lig/results_2627.csv",
-      "bytes": 12077,
-      "sha256": "3617602ba80c5dc415c0b315fdd44abd1c509e0fd7445213f080b5d5b3a63ba1",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/TUR_1_super-lig/results_2627.csv"
+      "bytes": 12394,
+      "sha256": "9554371ad023880d115edfa09572a08379541109cd11d3c839170dfa545904c4",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/TUR_1_super-lig/results_2627.csv"
     },
     {
       "competition_id": "TUR-1-LIG",
       "path": "data/TUR_2_1-lig/fixtures_2627.csv",
-      "bytes": 5186,
-      "sha256": "f6181d58766534aabb4a33c42c6205fcd3137c05a18579ec5d3530fcf22bcbe5",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/TUR_2_1-lig/fixtures_2627.csv"
+      "bytes": 5007,
+      "sha256": "523e6416a2f2482e03eeabcc39fbe73781689f5e0d533454ddef9c3f054f8c4d",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/TUR_2_1-lig/fixtures_2627.csv"
     },
     {
       "competition_id": "TUR-1-LIG",
       "path": "data/TUR_2_1-lig/results_2627.csv",
-      "bytes": 8646,
-      "sha256": "89fb8646ee02a3845af09f52766d4fedaef4203b8aab4965b270baf4e3bdd480",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/TUR_2_1-lig/results_2627.csv"
+      "bytes": 8969,
+      "sha256": "a696cb9288d84eabc93da30fa3f2b6b17049dcbafbc096ed04779a987512a91f",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/TUR_2_1-lig/results_2627.csv"
     },
     {
       "competition_id": "JPN-J1-LEAGUE",
       "path": "data/JPN_1_j1-league/fixtures_2627.csv",
-      "bytes": 1389,
-      "sha256": "0a5d074ec46e547d69284935a00c46a1694aa6a582c1f5a708419e92724db589",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/JPN_1_j1-league/fixtures_2627.csv"
+      "bytes": 1180,
+      "sha256": "cb45834fe13f395e02fa13d0164056885091a0094ef186c7ad45dc6b79f56dc7",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/JPN_1_j1-league/fixtures_2627.csv"
     },
     {
       "competition_id": "JPN-J1-LEAGUE",
       "path": "data/JPN_1_j1-league/results_2627.csv",
-      "bytes": 31315,
-      "sha256": "56aea0286e480179d73b6a6934db8572ea835205cd77aaca64df6351519732b3",
-      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/4058ac3f9bb03328836358dc5bfce637e71b0caf/data/JPN_1_j1-league/results_2627.csv"
+      "bytes": 31648,
+      "sha256": "b24139f5fd9e7b1aed9ebbd69f3f299d6275e59948968a6487652e3480c0a577",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/JPN_1_j1-league/results_2627.csv"
     }
   ],
   "missing": [

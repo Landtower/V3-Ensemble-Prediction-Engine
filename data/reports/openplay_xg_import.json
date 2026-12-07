@@ -112,6 +112,7 @@
     "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused.",
     "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused.",
     "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused.",
+    "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused.",
     "The upstream release could not be downloaded during this run; the previously committed historical xG snapshot was reused."
   ],
   "asset_sha256": {
@@ -122,6 +123,6 @@
   "status": "success_cached_snapshot",
   "fresh_snapshot_downloaded": false,
   "cached_output": "openplay_xg_history.csv",
-  "source_download_attempted_at_utc": "2026-12-06T07:53:35.484947+00:00",
+  "source_download_attempted_at_utc": "2026-12-07T08:40:31.890794+00:00",
   "source_download_error": "HTTPError: HTTP Error 404: Not Found"
 }
