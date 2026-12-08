@@ -1,0 +1,80 @@
+name: Recover MatchLab Pages from verified snapshot
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/recover-matchlab-pages.yml"]
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve validated output from the completed forecast step
+        uses: actions/download-artifact@v4
+        with:
+          name: open-matchday-sync-reports
+          run-id: "48035082611"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: _checkpoint
+      - name: Validate the backup and package current dashboard files
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime, timezone
+          import json
+          from pathlib import Path
+          from shutil import copyfile
+          from urllib.request import urlopen
+
+          candidates = list(Path("_checkpoint").rglob("dashboard.json"))
+          if len(candidates) != 1:
+              raise SystemExit("Missing or ambiguous dashboard artifact")
+          data = json.loads(candidates[0].read_text(encoding="utf-8"))
+          calibration = json.loads(Path("config/live_calibration.json").read_text(encoding="utf-8"))
+          generated = datetime.fromisoformat(data["generated_at_utc"])
+          age = (datetime.now(timezone.utc) - generated).total_seconds()
+          if not 0 <= age <= 7200:
+              raise SystemExit("Recovery artifact must be less than two hours old")
+          with urlopen("https://landtower.github.io/V3-Ensemble-Prediction-Engine/data/dashboard.json", timeout=15) as res:
+              deployed = json.load(res)
+          if generated < datetime.fromisoformat(deployed["generated_at_utc"]):
+              raise SystemExit("A newer snapshot is already public")
+          needed = {"UEFA-CHAMPIONS-LEAGUE", "UEFA-EUROPA-LEAGUE", "UEFA-CONFERENCE-LEAGUE"}
+          comps = {c["id"] for c in data["competitions"]}
+          coverage = {f["competition_id"] for f in data["fixtures"]
+                      if f.get("is_upcoming") and f.get("has_prediction")
+                      and len(f.get("top_scores", [])) == 3 and f.get("prob_over_4_5") not in (None, "")}
+          if len(comps) != 18 or not needed <= comps & coverage:
+              raise SystemExit("Snapshot does not contain all 18 competitions and verified future UEFA forecasts")
+          if calibration.get("version") != 1 or len(calibration.get("competition_ids", [])) != 10:
+              raise SystemExit("Unexpected halftime calibration")
+          data["live_calibration"] = calibration
+          site = Path("_site")
+          (site / "data").mkdir(parents=True, exist_ok=True)
+          for filename in ("index.html", "live.js"):
+              copyfile(Path("ui") / filename, site / filename)
+          (site / "data/dashboard.json").write_text(
+              json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+          )
+          print("Recovery snapshot verified: 18 competitions, three UEFA forecasts and halftime calibration.")
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deployment
