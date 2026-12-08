@@ -7,6 +7,7 @@ on:
     paths:
       - config/data_sources.json
       - config/leagues.json
+      - config/live_calibration.json
       - src/v3_engine/ingest_openplay_xg.py
       - src/v3_engine/publish_dashboard_data.py
       - src/v3_engine/normalize_open_matchday.py
@@ -93,7 +94,17 @@ jobs:
             echo "No source-data changes to commit."
           else
             git commit -m "data: refresh Open-Matchday 2026/27 snapshot"
-            git push origin main
+            # A code merge can advance main while a long forecast is running.
+            # Publish the tested same-revision artifact even if the data commit
+            # has been superseded; never overwrite or rebase generated CSV files.
+            if ! git push origin main; then
+              published_head="$(git ls-remote origin refs/heads/main | cut -f1)"
+              test -n "$published_head"
+              if [ "$published_head" = "$(git rev-parse HEAD^)" ]; then
+                exit 1
+              fi
+              echo "::warning::Main advanced; only the deployment artifact will be published by this run."
+            fi
           fi
       - name: Preserve dashboard files for Pages deployment
         uses: actions/upload-artifact@v4
