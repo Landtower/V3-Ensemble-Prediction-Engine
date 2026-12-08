@@ -42,3 +42,12 @@ def test_ensemble_uses_available_model_subsets():
     assert len(subset) == 2
     assert len(full) == 1
     assert subset[0][0].shape == (1, 3)
+
+
+def test_csv_fieldnames_allow_later_rows_with_richer_source_schema():
+    from v3_engine.ensemble import prediction_fieldnames
+
+    assert prediction_fieldnames([
+        {"match_id": "cup", "model": "ensemble"},
+        {"match_id": "league", "model": "ensemble", "source_url": "example"},
+    ]) == ["match_id", "model", "source_url"]

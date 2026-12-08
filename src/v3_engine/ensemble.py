@@ -159,6 +159,11 @@ def bootstrap_metrics(rows: list[tuple[np.ndarray, int]], seed: int = 1031, reps
     }
 
 
+def prediction_fieldnames(rows: list[dict]) -> list[str]:
+    """Keep optional stream metadata even when it occurs after the first fixture."""
+    return list(dict.fromkeys(key for row in rows for key in row))
+
+
 def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
         report_path: Path = REPORT) -> dict:
     import sys
@@ -279,7 +284,7 @@ def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
     predictions_path.parent.mkdir(parents=True, exist_ok=True)
     if output:
         with predictions_path.open("w", encoding="utf-8", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=list(output[0]))
+            writer = csv.DictWriter(f, fieldnames=prediction_fieldnames(output))
             writer.writeheader()
             writer.writerows(output)
     scenarios_path.parent.mkdir(parents=True, exist_ok=True)
