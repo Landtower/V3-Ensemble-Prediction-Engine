@@ -16,6 +16,7 @@
 #performancePanel h3{margin-top:1em}.perf-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .perf-controls label{flex:1 1 160px}.perf-controls select{display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px}
 .perf-table th:first-child{width:42%}.perf-table td,.perf-table th{overflow-wrap:anywhere}
+.compare-selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.compare-search{grid-column:1/-1}.compare-selectors select,.compare-selectors input{width:100%;min-width:0;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px}.compare-selectors label{display:block}.compare-table td,.compare-table th{overflow-wrap:anywhere}.compare-table th:first-child{width:38%}#comparePanel h3{margin-top:14px}#comparePanel .muted{margin:6px 0}#compareCurrent{margin-top:10px}@media(max-width:470px){.compare-selectors{grid-template-columns:minmax(0,1fr)}.compare-table td{font-size:13px}}
 </style>
 </head>
 <body>
@@ -28,6 +29,7 @@
 <label for="search">Takım ara</label><input id="search" type="search" placeholder="Örn. Fenerbahçe">
 <div class="filters" aria-label="Fikstür filtresi">
 <button type="button" data-days="performance" aria-controls="performancePanel" aria-pressed="false">Performans</button>
+<button type="button" data-days="compare" aria-controls="comparePanel" aria-pressed="false">Karşılaştır</button>
 <button type="button" data-days="live" aria-controls="livePanel" aria-pressed="false">Canlı</button>
 <button type="button" data-days="0" aria-pressed="true">Bugün</button><button type="button" data-days="1" aria-pressed="false">Yarın</button><button type="button" data-days="results" aria-pressed="false">Sonuçlar</button><button type="button" data-days="all" aria-pressed="false">Tümü</button>
 </div>
@@ -49,6 +51,17 @@
   <div id="performanceBreakdown"><h3>Lig kırılımı</h3><div id="performanceLeagues"></div></div>
   <h3>Canlı tahmin arşivi</h3><div id="performanceArchive" class="muted" role="status">Kayıtlar kontrol ediliyor…</div>
   <p class="muted">Yalnızca maç sırasında gerçekten alınan skor ve dakika arşivlenir; eksik dakikalar sonradan doldurulmaz.</p>
+</section>
+<section id="comparePanel" class="panel" hidden aria-labelledby="compareTitle">
+  <h2 id="compareTitle" tabindex="-1">Maç karşılaştırması</h2>
+  <p class="muted">İki yaklaşan maçın maç önü V3 tahminlerini yan yana gör.</p>
+  <div class="compare-selectors">
+    <div class="compare-search"><label for="compareSearch">Takım ara</label><input type="search" id="compareSearch" placeholder="Örn. Galatasaray"></div>
+    <div><label for="compareA">1. maç</label><select id="compareA"><option value="">Maç seç</option></select></div>
+    <div><label for="compareB">2. maç</label><select id="compareB"><option value="">Maç seç</option></select></div>
+  </div>
+  <p id="compareStatus" class="muted" role="status">Karşılaştırmak için iki farklı maç seç.</p>
+  <div id="compareBody"></div>
 </section>
 <section id="livePanel" class="panel" hidden aria-labelledby="liveTitle">
   <div class="live-actions"><h2 id="liveTitle">Canlı</h2><button class="live-button" type="button" id="liveRefresh">Yenile</button></div>
@@ -73,6 +86,7 @@
 <div id="analysis" hidden>
 <section class="panel hero" aria-labelledby="matchName">
 <p id="matchMeta" class="muted"></p><h2 id="matchName" tabindex="-1"></h2><p id="matchDetails" class="muted"></p>
+<button type="button" id="compareCurrent" class="live-button">Karşılaştırmaya ekle</button>
 <div class="score-head"><h3>En olası 3 skor</h3><div id="scores" class="scores"></div><p id="scoreNote" class="muted"></p></div>
 </section>
 <div id="markets" class="sections"></div>
@@ -113,14 +127,15 @@ function filteredFixtures(){
     .sort((a,b) => (dayFilter==='results'?-1:1)*(`${a.kickoff_date_local} ${a.kickoff_time_local}`).localeCompare(`${b.kickoff_date_local} ${b.kickoff_time_local}`));
 }
 function setFilter(filter){
-  const alternate=filter==='live'||filter==='performance';
-  const wasAlternate=dayFilter==='live'||dayFilter==='performance';
+  const alternate=['live','performance','compare'].includes(filter);
+  const wasAlternate=['live','performance','compare'].includes(dayFilter);
   dayFilter=filter;
   if(filter==='live')liveUI.enter();else liveUI.leave();
   if(filter==='performance')performanceUI.enter();else performanceUI.leave();
   for(const id of ['matchList','download','search'])byId(id).hidden=alternate;
-  byId('league').hidden=filter==='performance';
-  document.querySelector('label[for=league]').hidden=filter==='performance';
+  byId('comparePanel').hidden=filter!=='compare';
+  byId('league').hidden=alternate&&filter!=='live';
+  document.querySelector('label[for=league]').hidden=alternate&&filter!=='live';
   document.querySelector('label[for=search]').hidden=alternate;
   if(alternate){
     byId('empty').hidden=true;
@@ -132,6 +147,7 @@ function setFilter(filter){
   document.querySelectorAll('[data-days]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.days===filter)));
 }
 function renderList(){
+  if(dayFilter==='compare'){renderCompare();return;}
   if(dayFilter==='performance'){performanceUI.render();return;}
   if(dayFilter==='live'){liveUI.onFilter();return;}
   const list = filteredFixtures();
@@ -169,6 +185,7 @@ function showAnalysis(){
   byId('matchMeta').textContent=[clubs.get(f.competition_id) || f.competition_id,f.kickoff_date_local,f.kickoff_time_local].filter(Boolean).join(' · ');
   byId('matchName').textContent=`${f.home_team} – ${f.away_team}`;
   byId('matchDetails').textContent=hasResult(f)?`Maç sonucu: ${f.actual_home_goals}–${f.actual_away_goals}. Aşağıdaki yüzdeler maç önü tahminidir.`: f.has_prediction?'Yüzdeler model olasılığıdır, bahis oranı veya garanti değildir.':'Bu maç için henüz tam maç tahmini yok.';
+  byId('compareCurrent').hidden=!isComparable(f);
   byId('scores').innerHTML=scores.map(s=>`<div class="score"><b>${esc(s.score.replace('-','–'))}</b>${pct(s.probability)}</div>`).join('');
   const top3=number(f.top3_score_probability);
   byId('scoreNote').textContent=top3!=null?`Bu üç skorun toplamı: ${pct(top3)}. Diğer skorlar: ${pct(comp(top3))}.`:
@@ -221,6 +238,86 @@ function downloadCsv(){
   a.download='v3-mac-tahminleri.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   byId('actionStatus').textContent=`${matches.length} tahmin indirildi.`;
 }
+function isComparable(f){
+  if(!f?.has_prediction||!f.is_upcoming||hasResult(f)||!f.kickoff_date_local)return false;
+  const kickoff=Date.parse(f.kickoff_date_local+'T'+f.kickoff_time_local+':00+03:00');
+  return Number.isFinite(kickoff)?kickoff>Date.now():f.kickoff_date_local>=dayKey();
+}
+function renderCompare(){
+  const status=byId('compareStatus'), body=byId('compareBody');
+  if(!data){status.textContent=byId('dataStatus').textContent==='Veri yüklenemedi'?'Maç verisi yüklenemedi. Biraz sonra sayfayı yenile.':'Maç verisi yükleniyor…';return;}
+  const fixtures=data.fixtures.filter(isComparable).sort((a,b)=>
+    (a.kickoff_date_local+' '+(a.kickoff_time_local||'')).localeCompare(b.kickoff_date_local+' '+(b.kickoff_time_local||'')));
+  const named=f=>f.home_team+' – '+f.away_team;
+  const time=f=>[f.kickoff_date_local,f.kickoff_time_local].filter(Boolean).join(' · ');
+  const controls=['compareA','compareB'].map(byId);
+  const kept=new Set(controls.map(c=>c.value));
+  const word=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/\p{Diacritic}/gu,'');
+  const terms=word(byId('compareSearch').value).trim().split(/\s+/).filter(Boolean);
+  const candidates=fixtures.filter(f=>terms.length?terms.every(t=>word(named(f)).includes(t)):f.kickoff_date_local<=dayKey(6));
+  const visible=candidates.slice(0,200);
+  const option='<option value="">Maç seç</option>'+fixtures.filter(f=>visible.includes(f)||kept.has(String(f.match_id))).map(f=>
+    '<option value="'+esc(f.match_id)+'">'+esc(time(f)+' · '+named(f))+'</option>').join('');
+  const help=!candidates.length?' Bu aramada maç yok.':candidates.length>200?' İlk 200 maç gösteriliyor; takım adıyla daraltabilirsin.':!terms.length?' Önümüzdeki 7 gün listelenir; daha ileri tarihler için takım ara.':'';
+  for(const control of controls){
+    const keep=control.value;control.innerHTML=option;
+    control.value=fixtures.some(f=>String(f.match_id)===keep)?keep:'';
+  }
+  for(let i=0;i<2;i++){
+    const other=controls[1-i].value;
+    for(const option of controls[i].options)option.disabled=Boolean(other && option.value===other);
+  }
+  const pair=controls.map(c=>fixtures.find(f=>String(f.match_id)===c.value));
+  if(pair.some(f=>!f)||pair[0]===pair[1]){
+    body.replaceChildren();status.textContent=fixtures.length<2?'Karşılaştırmak için yeterli yaklaşan tahmin yok.':'Karşılaştırmak için iki farklı maç seç.'+help;return;
+  }
+  status.textContent=help.trim();
+  const marketRows=[
+    ['Ev sahibi kazanır',f=>pct(f.prob_home_win)],['Beraberlik',f=>pct(f.prob_draw)],['Deplasman kazanır',f=>pct(f.prob_away_win)],
+    ['2,5 Üst',f=>pct(f.prob_over_2_5)],['3,5 Üst',f=>pct(f.prob_over_3_5)],['4,5 Üst',f=>pct(f.prob_over_4_5)],
+    ['2–3 gol',f=>pct(diff(f.prob_over_1_5,f.prob_over_3_5))],
+    ['4–5 gol',f=>pct(diff(f.prob_over_3_5,f.prob_over_5_5))],['KG Var',f=>pct(f.prob_btts_yes)]
+  ];
+  const scoreRows=[0,1,2].map(i=>[(i+1)+'. olası skor',f=>{
+    const score=f.top_scores?.[i] || (i===0&&f.most_likely_score?{score:f.most_likely_score,probability:f.most_likely_score_probability}:null);
+    return score?.score&&pct(score.probability)!=='—'?score.score.replace('-','–')+' · '+pct(score.probability):'—';
+  }]);
+  const mkTable=(rows,header=f=>named(f))=>'<table class="table compare-table"><thead><tr><th scope="col">Ölçüt</th>'+
+    pair.map(f=>'<th scope="col">'+esc(header(f))+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(([label,value])=>'<tr><th scope="row">'+esc(label)+'</th>'+pair.map(f=>'<td>'+esc(value(f))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  const league=f=>clubs.get(f.competition_id)||f.competition_id;
+  const sampleByLeague=new Map();
+  for(const f of pair){
+    if(sampleByLeague.has(f.competition_id))continue;
+    const history=data.fixtures.filter(old=>old.competition_id===f.competition_id);
+    sampleByLeague.set(f.competition_id,Object.fromEntries(['result','over35','btts','scores'].map(
+      key=>[key,MatchLabPerformance.summarize(history,key)])));
+  }
+  const hit=(f,key)=>{
+    const r=sampleByLeague.get(f.competition_id)[key];
+    return r.n?pct(r.hits/r.n)+' ('+r.hits+'/'+r.n+')'+(r.n<30?'*':''):'—';
+  };
+  body.innerHTML='<h3>Maç önü tahminleri</h3>'+mkTable([['Lig',league],['Başlama · TSİ',time],...marketRows,...scoreRows])+
+    '<h3>V3’ün geçmiş lig isabeti</h3>'+mkTable([
+      ['Maç sonucu · 1X2',f=>hit(f,'result')],['3,5 Alt/Üst',f=>hit(f,'over35')],
+      ['KG Var/Yok',f=>hit(f,'btts')],['Gerçek skor ilk üçte',f=>hit(f,'scores')]
+    ],league)+'<p class="muted">Parantez: isabet / değerlendirilen maç. * 30’dan az maç. Geçmiş lig isabeti bu maçın güven puanı değildir.</p>'+
+    '<p class="muted">1X2 ile gol ve skor yüzdeleri ayrı V3 hesaplarından gelir. Yüzdeler model tahminidir; bahis oranı değildir.</p>';
+}
+byId('compareSearch').oninput=renderCompare;
+for(const id of ['compareA','compareB'])byId(id).onchange=renderCompare;
+byId('compareCurrent').onclick=()=>{
+  if(!isComparable(selected))return;
+  setFilter('compare');
+  byId('compareSearch').value=selected.home_team;
+  renderCompare();
+  const a=byId('compareA'),b=byId('compareB'), id=String(selected.match_id);
+  if(a.value!==id&&b.value!==id)(a.value?b:a).value=id;
+  byId('compareSearch').value='';
+  renderCompare();
+  byId('compareTitle').focus({preventScroll:true});
+  if(matchMedia('(max-width:760px)').matches)byId('comparePanel').scrollIntoView({block:'start'});
+};
 async function load(){
   try{
     const r=await fetch('./data/dashboard.json',{cache:'no-store'});
@@ -230,11 +327,12 @@ async function load(){
     byId('league').innerHTML='<option value="">Tüm ligler</option>'+data.competitions.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
     const timestamp = new Date(data.source_generated_at_utc || data.generated_at_utc);
     byId('dataStatus').textContent=Number.isNaN(timestamp.getTime())?'Veri tarihi yok':`Veri: ${timestamp.toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'})} TSİ`;
-    if(!['live','performance'].includes(dayFilter)&&!filteredFixtures().length)setFilter('all');
+    if(!['live','performance','compare'].includes(dayFilter)&&!filteredFixtures().length)setFilter('all');
     renderList();
   }catch{
     byId('dataStatus').textContent='Veri yüklenemedi';
     byId('empty').textContent='Tahmin verisi yüklenemedi. Biraz sonra sayfayı yenile.';
+    byId('compareStatus').textContent=byId('empty').textContent;
   }
 }
 const performanceUI=MatchLabPerformance.mount({el:byId,esc,pct,data:()=>data});
