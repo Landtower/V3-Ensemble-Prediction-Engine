@@ -49,8 +49,13 @@
   <h3>Tahmin ile gerçekleşen oran</h3><p id="performanceNote" class="muted"></p><p id="performanceBaseline" class="muted"></p><div id="performanceBins"></div>
   <p class="muted">* 30’dan az maç: örnek küçük. Boş olasılıklar hesaba katılmaz.</p>
   <div id="performanceBreakdown"><h3>Lig kırılımı</h3><div id="performanceLeagues"></div></div>
-  <h3>Canlı tahmin arşivi</h3><div id="performanceArchive" class="muted" role="status">Kayıtlar kontrol ediliyor…</div>
-  <p class="muted">Yalnızca maç sırasında gerçekten alınan skor ve dakika arşivlenir; eksik dakikalar sonradan doldurulmaz.</p>
+  <h3>Canlı performans</h3><div id="performanceArchive" class="muted" role="status">Kayıtlar kontrol ediliyor…</div>
+  <div class="perf-controls">
+    <label>Canlı pazar<select id="livePerfMarket"><option value="result">Maç sonucu · 1X2</option><option value="over35">3,5 Üst</option><option value="btts">KG Var</option><option value="goal">Maçta gol olur · 0,5 Üst</option></select></label>
+    <label>Kontrol anındaki skor<select id="livePerfScore"><option value="any">Tüm skorlar</option><option value="zero">Yalnızca 0–0</option></select></label>
+  </div>
+  <div id="livePerfMetrics"></div>
+  <p class="muted">Brier: Düşük daha iyi. Skor/dakika kıyası takımları eşit kabul eder (90 dakika için takım başına 1,35 gol varsayımı). Yarım kalan, elle girilen veya sonradan doldurulan maçlar kullanılmaz.</p>
 </section>
 <section id="comparePanel" class="panel" hidden aria-labelledby="compareTitle">
   <h2 id="compareTitle" tabindex="-1">Maç karşılaştırması</h2>

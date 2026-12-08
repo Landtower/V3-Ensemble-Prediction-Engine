@@ -60,3 +60,41 @@ test('goal range baseline uses prior dates only, not order or outcomes on the sa
   assert.ok(Math.abs(r.modelBrier-(.4**2+.6**2+.4**2)/3)<1e-10);
   assert.equal(historicalBaseline([a,b,c],'range23',2).n,0);
 });
+
+test('archive freezes pre-kickoff V3 probabilities, never promotes a post-kickoff snapshot',()=>{
+  const now='2026-12-08T20:18:00Z', kickoff='2026-12-08T19:45:00Z';
+  const r={id:'m',competition_id:f.competition_id,home_team:f.home_team,away_team:f.away_team,kickoff_utc:kickoff,
+    observed_at:now,minute:33,period:'1H',home_goals:0,away_goals:0};
+  const d={fixtures:[{...f,prob_over_0_5:'.9'}],generated_at_utc:'2026-12-08T19:30:00Z'};
+  const history=capture({version:1,generated_at:now,matches:[r]},d,{version:1,rows:[]},Date.parse(now));
+  assert.equal(history.rows[0].pregame.probabilities.prob_over_0_5,.9);
+  assert.equal(history.rows[0].kickoff_utc,kickoff);
+  const late='2026-12-08T20:53:00Z',lateFeed={version:1,generated_at:late,matches:[{...r,observed_at:late,minute:60,period:'2H'}]};
+  const changed={...d,generated_at_utc:now,fixtures:[{...d.fixtures[0],prob_over_0_5:'.72'}]};
+  assert.equal(capture(lateFeed,changed,history,Date.parse(late)).rows[1].pregame.probabilities.prob_over_0_5,.9);
+  assert.equal(capture(lateFeed,changed,{version:1,rows:[]},Date.parse(late)).rows[0].pregame,undefined);
+});
+test('live report pairs forecasts on identical matches and handles 0–0, stale legacy and missing outcomes',()=>{
+  const {liveReport}=globalThis.MatchLabPerformance;
+  const final={...f,is_upcoming:false,actual_home_goals:1,actual_away_goals:0};
+  const saved={source:'PitchAPI',match_id:'one',checkpoint:30,competition_id:f.competition_id,
+    observed_at:'2026-12-08T20:18:00Z',kickoff_utc:'2026-12-08T19:45:00Z',
+    captured_minute:33,period:'1H',home_goals:0,away_goals:0,
+    pregame:{as_of:'2026-12-08T19:30:00Z',probabilities:{prob_over_0_5:.9,prob_over_3_5:.6}},
+    forecast:{over:[.8,.5,.3,.1]}};
+  const legacy={...saved,match_id:'two',pregame:undefined};
+  const notDone={...saved,match_id:'three'};
+  const nonzero={...saved,match_id:'four',home_goals:1};
+  const manual={...saved,match_id:'fake',source:'manual'};
+  const records=[saved,saved,legacy,notDone,nonzero,manual];
+  const fixtures=[final,{...final,match_id:'two'},{...final,match_id:'four'}];
+  const r=liveReport(records,fixtures,'goal',f.competition_id,true)[0];
+  assert.deepEqual([r.count,r.done,r.n],[3,2,1]);
+  assert.ok(Math.abs(r.errors[0]-.01)<1e-10);
+  assert.ok(Math.abs(r.errors[1]-Math.exp(-2*2.7*57/90))<1e-10);
+  assert.ok(Math.abs(r.errors[2]-.04)<1e-10);
+  assert.equal(liveReport(records,fixtures,'goal')[0].n,2);
+  assert.equal(liveReport(records,fixtures,'goal','not-existing')[0].count,0);
+  assert.equal(liveReport(records,fixtures,'btts')[0].n,0);
+  assert.equal(liveReport([{...saved,checkpoint:45}],fixtures,'goal')[1].count,0);
+});

@@ -75,9 +75,63 @@
     }
     return {n,baselineBrier:n?baselineError/n:null,modelBrier:n?modelError/n:null};
   }
+  const checkpoints=[30,45,60,75];
+  const checkpointLabel=m=>m===45?'Devre arası':m+'′';
+  const simpleTeamRate=1.35;
+  const pregameKeys={result:['prob_home_win','prob_draw','prob_away_win'],over35:['prob_over_3_5'],btts:['prob_btts_yes'],goal:['prob_over_0_5']};
+  function liveVector(prediction,market){
+    if(!prediction)return null;
+    if(market==='result')return [prediction.home,prediction.draw,prediction.away];
+    if(market==='btts')return [prediction.btts];
+    return [prediction.over?.[market==='over35'?3:0]];
+  }
+  function forecastError(values,actual){
+    if(!Array.isArray(values))return null;
+    const p=values.map(probability);
+    if(p.length!==actual.length||p.includes(null)||(p.length>1&&Math.abs(p.reduce((a,b)=>a+b,0)-1)>.001))return null;
+    return p.reduce((sum,v,i)=>sum+(v-actual[i])**2,0);
+  }
+  function liveReport(records,fixtures,market,league='',zeroOnly=false,calculate=globalThis.MatchLabLive?.calculate){
+    const result=checkpoints.map(checkpoint=>({checkpoint,count:0,done:0,n:0,errors:[0,0,0]}));
+    if(!Object.hasOwn(pregameKeys,market))return result;
+    const resultMap=new Map(fixtures.map(f=>[f.match_id,f]));
+    const cached=new Map(),seen=new Set();
+    for(const r of records){
+      if(r?.source!=='PitchAPI'||typeof r.match_id!=='string'||!checkpoints.includes(r.checkpoint)||
+        (league&&r.competition_id!==league)||(zeroOnly&&(r.home_goals!==0||r.away_goals!==0)))continue;
+      const key=r.match_id+':'+r.checkpoint;
+      if(seen.has(key))continue;
+      const period=String(r.period??'').toUpperCase(),halftime=['HT','HALF_TIME'].includes(period);
+      const minute=halftime?45:r.captured_minute, h=r.home_goals,a=r.away_goals;
+      if(!Number.isInteger(h)||h<0||h>30||!Number.isInteger(a)||a<0||a>30||
+        (r.checkpoint===45?!halftime:(!['1H','2H','FIRST_HALF','SECOND_HALF'].includes(period)||
+          !Number.isInteger(minute)||minute<r.checkpoint||minute>r.checkpoint+4)))continue;
+      seen.add(key);
+      const out=result.find(x=>x.checkpoint===r.checkpoint);out.count++;
+      const f=resultMap.get(r.match_id),final=f?.is_upcoming===false&&f.competition_id===r.competition_id?settled(f):null;
+      if(!final||final[0]<h||final[1]<a)continue;
+      out.done++;
+      const signed=Date.parse(r.pregame?.as_of), kickoff=Date.parse(r.kickoff_utc), observed=Date.parse(r.observed_at);
+      if(!(signed<=kickoff&&kickoff<=observed)||!calculate)continue;
+      const [x,y]=final;
+      const actual=market==='result'?[Number(x>y),Number(x===y),Number(x<y)]:
+        [Number(market==='over35'?x+y>=4:market==='btts'?x>0&&y>0:x+y>0)];
+      const cacheKey=[h,a,minute].join(':');
+      if(!cached.has(cacheKey))cached.set(cacheKey,calculate({expected_home_goals:simpleTeamRate,expected_away_goals:simpleTeamRate},h,a,minute));
+      const errors=[
+        forecastError(pregameKeys[market].map(k=>r.pregame.probabilities?.[k]),actual),
+        forecastError(liveVector(cached.get(cacheKey),market),actual),
+        forecastError(liveVector(r.forecast,market),actual)
+      ];
+      if(errors.includes(null))continue;
+      out.n++;errors.forEach((e,i)=>out.errors[i]+=e);
+    }
+    return result;
+  }
   function mount({el,esc,pct,data}){
     const panel=el('performancePanel'),mkt=el('performanceMarket'),league=el('performanceLeague');
-    let loaded=false,pending=false;
+    let archiveRows=null,pending=false;
+    const liveMarket=el("livePerfMarket"),liveScore=el("livePerfScore");
     function table(headers,rows){
       return '<table class="table perf-table"><thead><tr>'+headers.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+
         '</tr></thead><tbody>'+rows.map(cols=>'<tr>'+cols.map((v,i)=>i===0?'<th scope="row">'+esc(v)+'</th>':'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
@@ -125,28 +179,40 @@
         }));
       else el('performanceLeagues').replaceChildren();
     }
+    function renderHistory(){
+      if(panel.hidden||!data()||archiveRows===null)return;
+      const view=el('performanceArchive'),metricView=el('livePerfMetrics');
+      const r=liveReport(archiveRows,data().fixtures,liveMarket.value,league.value,liveScore.value==='zero');
+      const count=r.reduce((n,x)=>n+x.count,0),paired=r.reduce((n,x)=>n+x.n,0);
+      view.textContent=!archiveRows.length?'Henüz doğrulanmış canlı tahmin kaydı yok.':
+        !count?'Bu lig ve skor filtresinde canlı kayıt yok.':
+        !paired?'Kayıt var; henüz sonucu belli ve üç tahmini de karşılaştırılabilir kayıt yok.':
+        'Üç yöntem her kontrol anında aynı tamamlanmış maçlar üzerinden ölçülür.';
+      if(!count){metricView.replaceChildren();return;}
+      const avg=(sum,n)=>n?(sum/n).toLocaleString('tr-TR',{minimumFractionDigits:4,maximumFractionDigits:4}):'—';
+      metricView.innerHTML=table(['Kontrol','Kayıt','Bitmiş','Ortak maç'],r.map(x=>[checkpointLabel(x.checkpoint),x.count,x.done,x.n+(x.n>0&&x.n<30?' *':'')]))+
+        (paired?table(['Kontrol · Brier','Maç önü V3','Skor/dakika','Canlı V3'],r.map(x=>[checkpointLabel(x.checkpoint),...x.errors.map(s=>avg(s,x.n))])):
+          '<p class="muted">Maç önü olasılığı maçtan önce kaydedilmemişse ilgili kayıt kıyasa girmez.</p>')+
+        (r.some(x=>x.n>0&&x.n<30)?'<p class="muted">* 30’dan az maç: model üstünlüğü çıkarılmaz.</p>':'');
+    }
     async function history(){
-      if(loaded||pending||!data())return;
+      if(archiveRows!==null){renderHistory();return;}
+      if(pending||!data())return;
       pending=true;
-      const view=el('performanceArchive');
       try{
         const r=await fetch('https://raw.githubusercontent.com/Landtower/V3-Ensemble-Prediction-Engine/live-feed/prediction-history.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});
         if(!r.ok)throw Error('history');
         const archive=await r.json();
         if(archive.version!==1||!Array.isArray(archive.rows))throw Error('history schema');
-        if(!archive.rows.length){view.textContent='Henüz doğrulanmış canlı tahmin kaydı yok.';return;}
-        const resultById=new Map((data()?.fixtures??[]).map(f=>[f.match_id,f]));
-        view.innerHTML=table(['Kontrol','Kayıt','Sonucu belli'],[30,45,60,75].map(m=>{
-          const rows=archive.rows.filter(r=>r.checkpoint===m);
-          const done=rows.filter(r=>{const f=resultById.get(r.match_id);return f&&settled(f);}).length;
-          return [m===45?'Devre arası':m+'′',rows.length,done];
-        }));
-        loaded=true;
-      }catch{view.textContent='Arşiv henüz yayımlanmadı veya şu an erişilemiyor.';}
+        archiveRows=archive.rows;renderHistory();
+      }catch{el('performanceArchive').textContent='Arşiv henüz yayımlanmadı veya şu an erişilemiyor.';}
       finally{pending=false;}
     }
-    mkt.onchange=render;league.onchange=render;
+    mkt.onchange=render;
+    league.onchange=()=>{render();renderHistory();};
+    liveMarket.onchange=renderHistory;
+    liveScore.onchange=renderHistory;
     return {enter(){panel.hidden=false;render();history();},leave(){panel.hidden=true;},render(){render();if(!panel.hidden)history();}};
   }
-  globalThis.MatchLabPerformance={summarize,row,historicalBaseline,mount};
+  globalThis.MatchLabPerformance={summarize,row,historicalBaseline,liveReport,mount};
 })();

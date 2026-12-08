@@ -5,9 +5,20 @@ const fs = require('node:fs');
 const {calculate,findFixture,activeRows} = globalThis.MatchLabLive;
 const checkpoints=[30,60,75];
 const maxRecords=20000;
+const pregameFields=['prob_home_win','prob_draw','prob_away_win','prob_btts_yes','prob_over_0_5','prob_over_3_5'];
+function freezePregame(f,dashboard,kickoff){
+  const signed=Date.parse(dashboard.generated_at_utc);
+  if(!Number.isFinite(signed)||signed>Date.parse(kickoff))return null;
+  const probabilities=Object.fromEntries(pregameFields.flatMap(key=>{
+    const x=f[key],n=Number(x);
+    return x!=null&&String(x).trim()!==''&&Number.isFinite(n)&&n>=0&&n<=1?[[key,n]]:[];
+  }));
+  return Object.keys(probabilities).length?{as_of:dashboard.generated_at_utc,probabilities}:null;
+}
 function capture(feed,dashboard,history,now=Date.now()){
   if(history.version!==1||!Array.isArray(history.rows))throw Error('Invalid existing archive; not overwritten.');
   const rows=history.rows.slice(),seen=new Set(rows.map(r=>r.match_id+':'+r.checkpoint));
+  const priorByMatch=new Map(rows.filter(r=>r.pregame?.as_of).map(r=>[r.match_id,r.pregame]));
   const fixtures=dashboard?.fixtures;
   if(!Array.isArray(fixtures)||fixtures.length===0)return {version:1,rows};
   for(const r of activeRows(feed,now)??[]){
@@ -23,7 +34,10 @@ function capture(feed,dashboard,history,now=Date.now()){
       if(seen.has(key))continue;
       const p=calculate(f,r.home_goals,r.away_goals,ht?45:r.minute,{period,calibration:dashboard.live_calibration});
       if(!p)continue;
+      const pregame=priorByMatch.get(f.match_id)??freezePregame(f,dashboard,r.kickoff_utc);
+      if(pregame)priorByMatch.set(f.match_id,pregame);
       rows.push({checkpoint,match_id:f.match_id,competition_id:f.competition_id,observed_at:r.observed_at,
+        kickoff_utc:r.kickoff_utc,...(pregame?{pregame}:{}),
         captured_minute:r.minute,period,home_goals:r.home_goals,away_goals:r.away_goals,
         source:'PitchAPI',forecast_snapshot:dashboard.generated_at_utc,
         model:p.calibrated?'halftime_pilot':'score_time',forecast:p,
