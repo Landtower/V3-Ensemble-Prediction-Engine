@@ -35,3 +35,28 @@ test('first fresh real capture in a checkpoint is frozen, while absence is not b
   assert.deepEqual(devre.rows.at(-1).context.xg,[.6,.2]);
   assert.equal(capture(feed,{...d,fixtures:[{...f,is_upcoming:false}]},{version:1,rows:[]},Date.parse(now)).rows.length,0);
 });
+
+test('goal ranges use disjoint outcomes and reject missing or inverted cumulative probabilities',()=>{
+  const {row}=globalThis.MatchLabPerformance;
+  const goals=(h,a)=>({...f,actual_home_goals:h,actual_away_goals:a,prob_over_1_5:'0.8',prob_over_3_5:'0.35',prob_over_5_5:'0.09'});
+  for(const n of [0,1,2,3,4,5,6]){
+    assert.equal(row(goals(n,0),'range23').actual,Number(n===2||n===3));
+    assert.equal(row(goals(n,0),'range45').actual,Number(n===4||n===5));
+  }
+  assert.ok(Math.abs(row(goals(2,0),'range23').p-.45)<1e-10);
+  assert.ok(Math.abs(row(goals(4,0),'range45').p-.26)<1e-10);
+  assert.equal(row({...goals(2,0),prob_over_1_5:null},'range23'),null);
+  assert.equal(row({...goals(2,0),prob_over_5_5:'.4'},'range45'),null);
+  assert.equal(row(goals(2,0),'unknown'),null);
+});
+test('goal range baseline uses prior dates only, not order or outcomes on the same day',()=>{
+  const {historicalBaseline}=globalThis.MatchLabPerformance;
+  const make=(day,h)=>({...f,kickoff_date_local:'2026-12-0'+day,actual_home_goals:h,actual_away_goals:0,
+    prob_over_1_5:'.8',prob_over_3_5:'.4'});
+  const a=make(1,2),b=make(2,0),c=make(2,2),d=make(3,1);
+  const r=historicalBaseline([d,b,a,c],'range23',1);
+  assert.equal(r.n,3);
+  assert.ok(Math.abs(r.baselineBrier-(1+0+(2/3)**2)/3)<1e-10);
+  assert.ok(Math.abs(r.modelBrier-(.4**2+.6**2+.4**2)/3)<1e-10);
+  assert.equal(historicalBaseline([a,b,c],'range23',2).n,0);
+});

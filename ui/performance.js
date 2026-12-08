@@ -1,8 +1,9 @@
 (() => {
   'use strict';
-  const markets={result:'Maç sonucu · 1X2',over35:'3,5 Üst',btts:'KG Var',scores:'İlk üç skor'};
+  const markets={result:'Maç sonucu · 1X2',over35:'3,5 Üst',btts:'KG Var',range23:'2–3 gol',range45:'4–5 gol',scores:'İlk üç skor'};
   const numeric=x=>x!==null&&x!==undefined&&String(x).trim()!==''&&Number.isFinite(Number(x))?Number(x):null;
   const probability=x=>{const n=numeric(x);return n!==null&&n>=0&&n<=1?n:null;};
+  const ranges={range23:[2,3,'prob_over_1_5','prob_over_3_5'],range45:[4,5,'prob_over_3_5','prob_over_5_5']};
   const goal=x=>{const n=numeric(x);return Number.isInteger(n)&&n>=0?n:null;};
   function settled(f){
     const h=goal(f.actual_home_goals),a=goal(f.actual_away_goals);
@@ -28,10 +29,18 @@
       const y=Number(scores.some(s=>s.score===h+'-'+a));
       return {p:Math.min(p,1),actual:y,hit:y,brier:(p-y)**2};
     }
-    const p=probability(market==='over35'?f.prob_over_3_5:f.prob_btts_yes);
-    if(p===null)return null;
-    const actualEvent=Number(market==='over35'?h+a>=4:h>0&&a>0);
-    return {p,actual:actualEvent,hit:Number(Number(p>=0.5)===actualEvent),brier:(p-actualEvent)**2};
+    let p,actualEvent;
+    if(Object.hasOwn(ranges,market)){
+      const [min,max,lower,upper]=ranges[market];
+      const lo=probability(f[lower]),hi=probability(f[upper]);
+      if(lo===null||hi===null||lo<hi)return null;
+      p=lo-hi;actualEvent=Number(h+a>=min&&h+a<=max);
+    }else if(market==='over35'||market==='btts'){
+      p=probability(market==='over35'?f.prob_over_3_5:f.prob_btts_yes);
+      if(p===null)return null;
+      actualEvent=Number(market==='over35'?h+a>=4:h>0&&a>0);
+    }else return null;
+    return {p,actual:actualEvent,hit:Number(Number(p>=0.5-Number.EPSILON)===actualEvent),brier:(p-actualEvent)**2};
   }
   function summarize(fixtures,market){
     const bins=Array.from({length:10},()=>({n:0,sumP:0,sumY:0}));
@@ -42,6 +51,29 @@
       const bin=bins[Math.min(9,Math.floor(r.p*10+1e-9))];bin.n++;bin.sumP+=r.p;bin.sumY+=r.actual;
     }
     return {n,hits,brier:n?sum/n:null,eventRate:n?events/n:null,bins};
+  }
+  // Same-day scores cannot train the baseline for other games that day.
+  // Evaluate both models on the exact same matches after a 30-match warm-up.
+  function historicalBaseline(fixtures,market,minPrior=30){
+    if(!Object.hasOwn(ranges,market))return null;
+    const days=new Map();
+    for(const f of fixtures){
+      const d=f.kickoff_date_local,r=row(f,market);
+      if(!r||typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;
+      if(!days.has(d))days.set(d,[]);
+      days.get(d).push(r);
+    }
+    let prior=0,events=0,n=0,baselineError=0,modelError=0;
+    for(const d of [...days.keys()].sort()){
+      const rows=days.get(d);
+      if(prior>=minPrior){
+        const p=events/prior;
+        for(const r of rows){baselineError+=(p-r.actual)**2;modelError+=r.brier;n++;}
+      }
+      prior+=rows.length;
+      events+=rows.reduce((sum,r)=>sum+r.actual,0);
+    }
+    return {n,baselineBrier:n?baselineError/n:null,modelBrier:n?modelError/n:null};
   }
   function mount({el,esc,pct,data}){
     const panel=el('performancePanel'),mkt=el('performanceMarket'),league=el('performanceLeague');
@@ -58,7 +90,7 @@
       const selected=d.fixtures.filter(f=>!league.value||f.competition_id===league.value);
       const chosen=mkt.value,s=summarize(selected,chosen);
       const number=n=>n.toLocaleString('tr-TR');
-      const brier=v=>v===null?'—':v.toLocaleString('tr-TR',{maximumFractionDigits:3});
+      const brier=v=>v===null?'—':v.toLocaleString('tr-TR',{minimumFractionDigits:4,maximumFractionDigits:4});
       const p=(x,n)=>n?pct(x/n):'—';
       el('performanceOverview').innerHTML=table(['Pazar','Maç','İsabet','Brier'],Object.entries(markets).map(([k,label])=>{
         const o=k===chosen?s:summarize(selected,k);
@@ -67,13 +99,20 @@
       const note={result:'En yüksek 1X2 olasılığı ile gerçek maç sonucu karşılaştırılır.',
         over35:'İsabet, modelin %50 eşiğinde Üst/Alt kararına göre ölçülür. Aşağıda Üst olayı ölçülür.',
         btts:'İsabet, modelin %50 eşiğinde Var/Yok kararına göre ölçülür. Aşağıda KG Var olayı ölçülür.',
+        range23:'Toplam golün 2 veya 3 olma olasılığı.',
+        range45:'Toplam golün 4 veya 5 olma olasılığı.',
         scores:'İsabet, gerçek skorun üç skor içinde yer almasıdır. Kalibrasyon üç skorun toplam olasılığına bakar.'};
       el('performanceNote').textContent=markets[chosen]+': '+note[chosen]+
         (!s.n?' Bu filtrede değerlendirilebilir maç yok.':s.n<30?' Örnek az; kesin yorum yapılmaz.':'');
       const binary=chosen==='over35'||chosen==='btts';
       const baseline=chosen==='over35'?1-s.eventRate:s.eventRate;
-      el('performanceBaseline').textContent=binary&&s.n?
-        `Basit kıyas: Her maça “${chosen==='over35'?'3,5 Alt':'KG Var'}” denseydi isabet ${pct(baseline)} olurdu. Bu da aynı geçmiş maçlarda ölçüldü.`:'';
+      const history=historicalBaseline(selected,chosen);
+      const avg=s.n?s.bins.reduce((sum,bin)=>sum+bin.sumP,0)/s.n:null;
+      el('performanceBaseline').textContent=history?
+        (s.n?`Ort. tahmin ${pct(avg)} · Gerçekte ${pct(s.eventRate)} (${Math.round(s.eventRate*s.n)}/${s.n}). Bu aralıklarda %50 eşiğiyle ölçülen isabet yanıltıcı olabilir; Brier’ı karşılaştır. `:'')+
+        (history.n?`Aynı ${number(history.n)} maçta Brier: V3 ${brier(history.modelBrier)} · Önceki günlerin gol sıklığı ${brier(history.baselineBrier)}. Düşük daha iyi.`:
+          'Kıyas için önceki günlerden en az 30 geçerli maç gerekir.'):
+        binary&&s.n?`Basit kıyas: Her maça “${chosen==='over35'?'3,5 Alt':'KG Var'}” denseydi isabet ${pct(baseline)} olurdu. Bu da aynı geçmiş maçlarda ölçüldü.`:'';
       el('performanceBins').innerHTML=s.n?table(['Tahmin bandı','Maç','Ort. tahmin','Gerçek oran'],s.bins.map((v,i)=>[v,i])
         .filter(([v])=>v.n).map(([v,i])=>[
           '%'+(i*10)+'–'+((i+1)*10),number(v.n)+(v.n<30?' *':''),p(v.sumP,v.n),p(v.sumY,v.n)
@@ -109,5 +148,5 @@
     mkt.onchange=render;league.onchange=render;
     return {enter(){panel.hidden=false;render();history();},leave(){panel.hidden=true;},render(){render();if(!panel.hidden)history();}};
   }
-  globalThis.MatchLabPerformance={summarize,row,mount};
+  globalThis.MatchLabPerformance={summarize,row,historicalBaseline,mount};
 })();
