@@ -1,6 +1,9 @@
 name: Publish Match Analysis UI
 
 on:
+  push:
+    branches: [main]
+    paths: ["ui/index.html", "ui/live.js", "ui/performance.js", ".github/workflows/deploy-match-analysis.yml"]
   workflow_run:
     workflows: ["Sync Open-Matchday data"]
     types: [completed]
@@ -13,7 +16,7 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -25,19 +28,41 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Build static dashboard bundle
         run: |
           mkdir -p _site/data
           cp ui/index.html _site/index.html
-          if [ -f ui/live.js ]; then cp ui/live.js _site/live.js; fi
+          cp ui/live.js ui/performance.js _site/
       - name: Download latest generated dashboard snapshot
         if: github.event_name == 'workflow_run'
         uses: actions/download-artifact@v4
         with:
           name: match-analysis-dashboard
-          path: _site
+          path: _snapshot
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Select the freshest public or generated match snapshot
+        run: |
+          set -eu
+          curl --connect-timeout 8 --max-time 25 --retry 2 -fsSL "https://landtower.github.io/V3-Ensemble-Prediction-Engine/data/dashboard.json?v=$(date +%s)" -o _public.json || rm -f _public.json
+          python3 - <<'PY'
+          import json
+          from datetime import datetime
+          from pathlib import Path
+          options = [Path("_public.json")] + list(Path("_snapshot").rglob("dashboard.json"))
+          valid = []
+          for p in options:
+              if p.is_file():
+                  d = json.loads(p.read_text(encoding="utf-8"))
+                  if len(d.get("competitions", [])) >= 18 and d.get("fixtures") and d.get("live_calibration", {}).get("version") == 1:
+                      valid.append((datetime.fromisoformat(d["generated_at_utc"]), d))
+          if not valid:
+              raise SystemExit("No complete MatchLab data snapshot; Pages build not changed.")
+          latest = max(valid, key=lambda x: x[0])[1]
+          Path("_site/data/dashboard.json").write_text(json.dumps(latest, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+          PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload dashboard

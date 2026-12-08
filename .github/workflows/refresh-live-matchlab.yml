@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - src/v3_engine/publish_live_snapshot.py
+      - scripts/archive_live_predictions.cjs
       - .github/workflows/refresh-live-matchlab.yml
   schedule:
     - cron: "2-59/5 * * * *"
@@ -27,7 +28,15 @@ jobs:
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
         run: python3 src/v3_engine/publish_live_snapshot.py --output "$RUNNER_TEMP/live.json"
-      - name: Publish only the sanitized snapshot to the separate live-feed branch
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Retrieve the current V3 rates only when matches are active
+        run: |
+          if jq -e '.matches | length > 0' "$RUNNER_TEMP/live.json" >/dev/null; then
+            curl --connect-timeout 6 --max-time 20 -fsSL "https://landtower.github.io/V3-Ensemble-Prediction-Engine/data/dashboard.json?v=$(date +%s)" -o "$RUNNER_TEMP/archive-dashboard.json" || rm -f "$RUNNER_TEMP/archive-dashboard.json"
+          fi
+      - name: Publish the sanitized snapshot and retain first-observed forecasts to the separate live-feed branch
         run: |
           set -eu
           if [ -n "$(git ls-remote --heads origin refs/heads/live-feed)" ]; then
@@ -35,7 +44,7 @@ jobs:
             git worktree add --detach "$RUNNER_TEMP/live-tree" FETCH_HEAD
             cd "$RUNNER_TEMP/live-tree"
             # Avoid constant commits overnight, but clear a preceding live snapshot.
-            if [ -f live.json ] && jq -e '.active_count == 0' live.json >/dev/null && jq -e '.active_count == 0' "$RUNNER_TEMP/live.json" >/dev/null; then
+            if [ -f prediction-history.json ] && [ -f live.json ] && jq -e '.active_count == 0' live.json >/dev/null && jq -e '.active_count == 0' "$RUNNER_TEMP/live.json" >/dev/null; then
               # Refresh no-match status no more than once per 15 minutes while idle.
               age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
               [ "$age" -ge 900 ] || exit 0
@@ -47,6 +56,14 @@ jobs:
             git switch --orphan matchlab-live-bootstrap
           fi
           cp "$RUNNER_TEMP/live.json" live.json
+          # Preserve live scoring even if the published baseline is temporarily unreachable.
+          if [ -s "$RUNNER_TEMP/archive-dashboard.json" ] || jq -e '.matches | length == 0' live.json >/dev/null; then
+            if node "$GITHUB_WORKSPACE/scripts/archive_live_predictions.cjs" live.json "$RUNNER_TEMP/archive-dashboard.json" prediction-history.json; then
+              [ ! -f prediction-history.json ] || git add prediction-history.json
+            else
+              echo "::warning::Prediction archive was not updated."
+            fi
+          fi
           git add live.json
           git diff --cached --quiet && exit 0
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Update MatchLab live snapshot"
