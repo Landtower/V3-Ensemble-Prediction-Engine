@@ -205,7 +205,8 @@ def run(predictions_path: Path = PREDICTIONS, scenarios_path: Path = SCENARIOS,
             rates_h = np.array([float(rows[m]["expected_home_goals"]) for m in available])
             rates_a = np.array([float(rows[m]["expected_away_goals"]) for m in available])
             lam_h, lam_a = float(weights @ rates_h), float(weights @ rates_a)
-            sim = simulate_match(lam_h, lam_a, match_id=match_id, model_id="ensemble_v3_1", iterations=ITERATIONS)
+            sim = simulate_match(lam_h, lam_a, match_id=match_id, model_id="ensemble_v3_1",
+                                 iterations=ITERATIONS, include_top_scores=True)
             out = dict(metadata[match_id])
             out.update({
                 "model": "ensemble_v3_1", "stacking_models": "|".join(available),

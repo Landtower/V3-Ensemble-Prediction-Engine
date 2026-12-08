@@ -18,6 +18,7 @@ def simulate_match(
     match_id: str,
     model_id: str,
     iterations: int = DEFAULT_ITERATIONS,
+    include_top_scores: bool = False,
 ) -> dict[str, float | int | str]:
     """Sample scorelines and return market probabilities with a stable per-match seed."""
     if iterations <= 0:
@@ -47,6 +48,22 @@ def simulate_match(
         "most_likely_score": f"{home_score}-{away_score}",
         "most_likely_score_probability": float(score_counts[most_likely_score] / iterations),
     }
+    if include_top_scores:
+        # Stable ties preserve the same home/away ordering as np.argmax.
+        ranked = np.argsort(-score_counts, kind="stable")[:3]
+        for rank, index in enumerate(ranked, 1):
+            if score_counts[index]:
+                h, a = divmod(int(index), score_base)
+                result[f"score_{rank}"] = f"{h}-{a}"
+                result[f"score_{rank}_probability"] = float(score_counts[index] / iterations)
+        result["top3_score_probability"] = float(score_counts[ranked].sum() / iterations)
+        both_score = (home > 0) & (away > 0)
+        for key, mask in {
+            "home_win_btts_yes": home_win & both_score, "draw_btts_yes": draw & both_score,
+            "away_win_btts_yes": away_win & both_score, "home_clean_sheet": away == 0,
+            "away_clean_sheet": home == 0, "odd_goals": (total % 2) == 1,
+        }.items():
+            result[f"prob_{key}"] = float(mask.mean())
     for line in TOTAL_LINES:
         key = str(line).replace(".", "_")
         result[f"prob_over_{key}"] = float((total > line).mean())
