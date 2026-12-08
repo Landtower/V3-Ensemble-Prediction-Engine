@@ -16,7 +16,7 @@
 #performancePanel h3{margin-top:1em}.perf-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .perf-controls label{flex:1 1 160px}.perf-controls select{display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px}
 .perf-table th:first-child{width:42%}.perf-table td,.perf-table th{overflow-wrap:anywhere}
-.compare-selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.compare-search{grid-column:1/-1}.compare-selectors select,.compare-selectors input{width:100%;min-width:0;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px}.compare-selectors label{display:block}.compare-table td,.compare-table th{overflow-wrap:anywhere}.compare-table th:first-child{width:38%}#comparePanel h3{margin-top:14px}#comparePanel .muted{margin:6px 0}#compareCurrent{margin-top:10px}@media(max-width:470px){.compare-selectors{grid-template-columns:minmax(0,1fr)}.compare-table td{font-size:13px}}
+.compare-selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.compare-search{grid-column:1/-1}.compare-selectors select,.compare-selectors input{width:100%;min-width:0;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px}.compare-selectors label{display:block}.compare-table td,.compare-table th{overflow-wrap:anywhere}.compare-table th:first-child{width:38%}.compare-table.compare-three th:first-child{width:28%}.compare-table.compare-three td{font-size:13px}#comparePanel h3{margin-top:14px}#comparePanel .muted{margin:6px 0}#compareCurrent{margin-top:10px}@media(max-width:470px){.compare-selectors{grid-template-columns:minmax(0,1fr)}.compare-table td{font-size:13px}}
 .ask-card{margin-top:12px}.ask-card>div{padding-bottom:10px}.ask-form{display:flex;gap:8px;margin:8px 0}.ask-form input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.ask-shortcuts{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.ask-shortcuts button{font-size:13px}.ask-answer{margin:6px 0;overflow-wrap:anywhere}.ask-answer:empty{display:none}
 </style>
 </head>
@@ -62,13 +62,18 @@
 </section>
 <section id="comparePanel" class="panel" hidden aria-labelledby="compareTitle">
   <h2 id="compareTitle" tabindex="-1">Maç karşılaştırması</h2>
-  <p class="muted">İki yaklaşan maçın maç önü V3 tahminlerini yan yana gör.</p>
+  <p class="muted">İki veya üç yaklaşan maçın V3 tahminlerini karşılaştır.</p>
   <div class="compare-selectors">
     <div class="compare-search"><label for="compareSearch">Takım ara</label><input type="search" id="compareSearch" placeholder="Örn. Galatasaray"></div>
     <div><label for="compareA">1. maç</label><select id="compareA"><option value="">Maç seç</option></select></div>
     <div><label for="compareB">2. maç</label><select id="compareB"><option value="">Maç seç</option></select></div>
+    <div><label for="compareC">3. maç (isteğe bağlı)</label><select id="compareC"><option value="">Maç seç</option></select></div>
   </div>
   <p id="compareStatus" class="muted" role="status">Karşılaştırmak için iki farklı maç seç.</p>
+  <details id="rankAsk" class="market ask-card" hidden><summary>V3 AI · Bu maçları sırala</summary>
+    <div><form id="rankAskForm" class="ask-form"><input id="rankAskQuery" type="search" aria-label="Maçları hangi pazara göre sıralayalım?" maxlength="180" value="2–3 gol ihtimaline göre sırala" required><button type="submit" class="live-button">Sırala</button></form>
+    <div id="rankAskAnswer" role="status"></div></div>
+  </details>
   <div id="compareBody"></div>
 </section>
 <section id="livePanel" class="panel" hidden aria-labelledby="liveTitle">
@@ -197,7 +202,7 @@ function showAnalysis(){
   byId('matchDetails').textContent=hasResult(f)?`Maç sonucu: ${f.actual_home_goals}–${f.actual_away_goals}. Aşağıdaki yüzdeler maç önü tahminidir.`: f.has_prediction?'Yüzdeler model olasılığıdır, bahis oranı veya garanti değildir.':'Bu maç için henüz tam maç tahmini yok.';
   const ask=byId('askPrematch');
   if(ask.dataset.match!==String(f.match_id)){ask.open=false;ask.dataset.match=String(f.match_id);}
-  MatchLabAsk.mount(byId('askPrematchBody'),()=>({mode:'prematch',fixture:f,timestamp:data?.generated_at_utc}),String(f.match_id));
+  MatchLabAsk.mount(byId('askPrematchBody'),()=>({mode:'prematch',fixture:f,timestamp:data?.generated_at_utc,fixtures:data?.fixtures}),String(f.match_id));
   byId('compareCurrent').hidden=!isComparable(f);
   byId('scores').innerHTML=scores.map(s=>`<div class="score"><b>${esc(s.score.replace('-','–'))}</b>${pct(s.probability)}</div>`).join('');
   const top3=number(f.top3_score_probability);
@@ -256,6 +261,26 @@ function isComparable(f){
   const kickoff=Date.parse(f.kickoff_date_local+'T'+f.kickoff_time_local+':00+03:00');
   return Number.isFinite(kickoff)?kickoff>Date.now():f.kickoff_date_local>=dayKey();
 }
+const compareIds=['compareA','compareB','compareC'];
+let compareSelected=[],rankQuestion='';
+function renderCompareRank(){
+  const output=byId('rankAskAnswer');
+  if(!rankQuestion||compareSelected.length<2){output.replaceChildren();return;}
+  const r=MatchLabAsk.rankMatches(rankQuestion,compareSelected,data?.fixtures);
+  if(r.error){output.textContent=r.error;return;}
+  let position=0;
+  const rows=r.rows.map(v=>{
+    const label=v.fixture.home_team+' – '+v.fixture.away_team;
+    const stats=v.summary;
+    const examples=stats?.n?stats.hits+'/'+stats.n+' gerçekleşti'+(stats.n<30?' *':''):'Örnek yok';
+    return [v.value===null?'—':++position,label,v.value===null?'Veri yok':pct(v.value),examples];
+  });
+  output.innerHTML='<p>'+esc(r.label)+(r.known<2?' · Sıralama için iki model yüzdesi bulunamadı.':' · Model yüzdesine göre')+'</p>'+
+    '<table class="table compare-table compare-three"><thead><tr><th scope="col">Maç</th><th scope="col">V3</th><th scope="col">Lig örneği</th></tr></thead><tbody>'+
+    rows.map(([n,label,probability,examples])=>'<tr><th scope="row">'+esc(n+'. '+label)+'</th><td>'+esc(probability)+'</td><td>'+esc(examples)+'</td></tr>').join('')+
+    '</tbody></table><p class="muted">Geçmiş örnek: aynı lig ve aynı 10 puanlık olasılık bandı. * 30’dan az maç. Bu oran, tek maçın güven puanı değildir.</p>';
+}
+byId('rankAskForm').onsubmit=e=>{e.preventDefault();rankQuestion=byId('rankAskQuery').value.trim();renderCompareRank();};
 function renderCompare(){
   const status=byId('compareStatus'), body=byId('compareBody');
   if(!data){status.textContent=byId('dataStatus').textContent==='Veri yüklenemedi'?'Maç verisi yüklenemedi. Biraz sonra sayfayı yenile.':'Maç verisi yükleniyor…';return;}
@@ -263,7 +288,7 @@ function renderCompare(){
     (a.kickoff_date_local+' '+(a.kickoff_time_local||'')).localeCompare(b.kickoff_date_local+' '+(b.kickoff_time_local||'')));
   const named=f=>f.home_team+' – '+f.away_team;
   const time=f=>[f.kickoff_date_local,f.kickoff_time_local].filter(Boolean).join(' · ');
-  const controls=['compareA','compareB'].map(byId);
+  const controls=compareIds.map(byId);
   const kept=new Set(controls.map(c=>c.value));
   const word=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/\p{Diacritic}/gu,'');
   const terms=word(byId('compareSearch').value).trim().split(/\s+/).filter(Boolean);
@@ -276,12 +301,15 @@ function renderCompare(){
     const keep=control.value;control.innerHTML=option;
     control.value=fixtures.some(f=>String(f.match_id)===keep)?keep:'';
   }
-  for(let i=0;i<2;i++){
-    const other=controls[1-i].value;
-    for(const option of controls[i].options)option.disabled=Boolean(other && option.value===other);
+  for(const control of controls){
+    const other=new Set(controls.filter(c=>c!==control&&c.value).map(c=>c.value));
+    for(const option of control.options)option.disabled=Boolean(option.value&&other.has(option.value));
   }
-  const pair=controls.map(c=>fixtures.find(f=>String(f.match_id)===c.value));
-  if(pair.some(f=>!f)||pair[0]===pair[1]){
+  const pair=[...new Set(controls.map(c=>fixtures.find(f=>String(f.match_id)===c.value)).filter(Boolean))];
+  compareSelected=pair;
+  byId('rankAsk').hidden=pair.length<2;
+  renderCompareRank();
+  if(pair.length<2){
     body.replaceChildren();status.textContent=fixtures.length<2?'Karşılaştırmak için yeterli yaklaşan tahmin yok.':'Karşılaştırmak için iki farklı maç seç.'+help;return;
   }
   status.textContent=help.trim();
@@ -295,7 +323,7 @@ function renderCompare(){
     const score=f.top_scores?.[i] || (i===0&&f.most_likely_score?{score:f.most_likely_score,probability:f.most_likely_score_probability}:null);
     return score?.score&&pct(score.probability)!=='—'?score.score.replace('-','–')+' · '+pct(score.probability):'—';
   }]);
-  const mkTable=(rows,header=f=>named(f))=>'<table class="table compare-table"><thead><tr><th scope="col">Ölçüt</th>'+
+  const mkTable=(rows,header=f=>named(f))=>'<table class="table compare-table'+(pair.length===3?' compare-three':'')+'"><thead><tr><th scope="col">Ölçüt</th>'+
     pair.map(f=>'<th scope="col">'+esc(header(f))+'</th>').join('')+'</tr></thead><tbody>'+
     rows.map(([label,value])=>'<tr><th scope="row">'+esc(label)+'</th>'+pair.map(f=>'<td>'+esc(value(f))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   const league=f=>clubs.get(f.competition_id)||f.competition_id;
@@ -318,14 +346,14 @@ function renderCompare(){
     '<p class="muted">1X2 ile gol ve skor yüzdeleri ayrı V3 hesaplarından gelir. Yüzdeler model tahminidir; bahis oranı değildir.</p>';
 }
 byId('compareSearch').oninput=renderCompare;
-for(const id of ['compareA','compareB'])byId(id).onchange=renderCompare;
+for(const id of compareIds)byId(id).onchange=renderCompare;
 byId('compareCurrent').onclick=()=>{
   if(!isComparable(selected))return;
   setFilter('compare');
   byId('compareSearch').value=selected.home_team;
   renderCompare();
-  const a=byId('compareA'),b=byId('compareB'), id=String(selected.match_id);
-  if(a.value!==id&&b.value!==id)(a.value?b:a).value=id;
+  const choices=compareIds.map(byId),id=String(selected.match_id);
+  if(!choices.some(c=>c.value===id))(choices.find(c=>!c.value)??choices.at(-1)).value=id;
   byId('compareSearch').value='';
   renderCompare();
   byId('compareTitle').focus({preventScroll:true});

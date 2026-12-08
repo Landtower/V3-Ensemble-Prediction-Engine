@@ -13,6 +13,113 @@
   const pair=x=>Array.isArray(x)&&x.length===2&&x.every(v=>typeof v==='number'&&v>=0&&Number.isFinite(v));
   const normal=x=>String(x??'').toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/\p{M}/gu,'').trim();
   const starts=/\b(kadro\w*|ilk\s*(11|on bir)|sakat\w*|eksik\w*|dizilis\w*)\b/;
+  function marketFor(question,defaults=''){
+    const q=normal(question);
+    if(/\b(ilk yari|ikinci yari|iy|korner\w*|faul\w*|kart\w*|takim gol\w*|ev sahibi golu|deplasman golu)\b/.test(q))return null;
+    const line=q.match(/(?:^|\D)([0-5])[.,]5(?=$|\D)/);
+    if(line){
+      const k=Number(line[1]),under=/\balt\b/.test(q);
+      return {key:'total'+k+(under?'under':'over'),label:k+',5 '+(under?'Alt':'Üst'),
+        value:(f,pred)=>{const v=prob(pred?pred.over?.[k]:f['prob_over_'+k+'_5']);return v===null?null:under?1-v:v;},
+        actual:(h,a)=>under?h+a<=k:h+a>k};
+    }
+    const r=q.match(/\b(2|4)\s*(?:[-–/]|ile|ve|\s)\s*(3|5)\s*gol/);
+    if(r&&+r[2]===+r[1]+1){
+      const low=+r[1],high=+r[2];
+      return {key:'range'+low,label:low+'–'+high+' gol',value:(f,pred)=>{
+        const i=low-1,j=high;
+        const x=prob(pred?pred.over?.[i]:f['prob_over_'+i+'_5']),y=prob(pred?pred.over?.[j]:f['prob_over_'+j+'_5']);
+        return x===null||y===null||x<y?null:x-y;
+      },actual:(h,a)=>h+a>=low&&h+a<=high};
+    }
+    if(/\b(karsilikli gol|kg|btts)\b/.test(q)){
+      const no=/\byok\b/.test(q);
+      return {key:no?'bttsNo':'btts',label:no?'KG Yok':'KG Var',value:(f,pred)=>{
+        const v=prob(pred?pred.btts:f.prob_btts_yes);return v===null?null:no?1-v:v;
+      },actual:(h,a)=>no?!(h>0&&a>0):h>0&&a>0};
+    }
+    if(/\b(ilk gol|bir gol daha|sonraki gol|kalan surede gol|gol olur)\b/.test(q)){
+      return {key:'next',label:'Kalan sürede gol',value:(f,pred)=>prob(pred?pred.nextGoal:f.prob_over_0_5),actual:(h,a)=>h+a>0};
+    }
+    return defaults?marketFor(defaults):null;
+  }
+  function sample(fixtures,f,market,value){
+    let n=0,hits=0;
+    const band=v=>Math.min(9,Math.floor(v*10+1e-10)),bucket=band(value);
+    if(!f?.kickoff_date_local||!f.competition_id||prob(value)===null)return {n,hits,band:bucket};
+    for(const old of fixtures??[]){
+      if(old.competition_id!==f.competition_id||old.is_upcoming!==false||!old.has_prediction||
+        !old.kickoff_date_local||old.kickoff_date_local>=f.kickoff_date_local)continue;
+      const h=number(old.actual_home_goals),a=number(old.actual_away_goals),v=market.value(old);
+      if(!Number.isInteger(h)||h<0||!Number.isInteger(a)||a<0||v===null||band(v)!==bucket)continue;
+      n++;hits+=Number(market.actual(h,a));
+    }
+    return {n,hits,band:bucket};
+  }
+  function explain(question,context){
+    const f=context.fixture,o=context.observation??{},pred=context.prediction;
+    if(context.mode!=='prematch'){
+      const h=number(f.expected_home_goals),a=number(f.expected_away_goals);
+      const contextBits=[];
+      if(pair(o.context?.xg))contextBits.push('canlı xG');
+      if(pair(o.context?.red_cards))contextBits.push('kırmızı kart');
+      return 'Hesaba girenler: skor '+o.home_goals+'–'+o.away_goals+', '+context.minute+'. dakika ve maç önü gol beklentisi'+
+        (h!==null&&a!==null?' (ev–deplasman: '+decimal.format(h)+' / '+decimal.format(a)+')':'')+'. '+
+        (pred?.calibrated?'Bu devre arası hesabında lig geçmişiyle düzeltilmiş kalan gol beklentisi kullanıldı. ':'')+
+        (contextBits.length?'Verisi görünen ama hesaba girmeyen: '+contextBits.join(', ')+'. ':
+          'Bu kayıtta doğrulanmış canlı xG veya kırmızı kart verisi yok; eksik veri sıfır sayılmadı. ')+
+        'Maç önü lig geçmişi, aynı canlı skor ve dakikadaki doğruluk yerine kullanılmaz.';
+    }
+    if(/\b(skor\w*)\b/.test(normal(question)))
+      return 'Olası skorlar V3’ün gol simülasyonundan gelir. Bu hesap, maç sonucu için kullanılan kalibre edilmiş 1X2 modelinden ayrıdır.';
+    if(/\b(kim kazan\w*|mac sonucu|favori\w*|1x2)\b/.test(normal(question)))
+      return 'Ev sahibi, beraberlik ve deplasman yüzdeleri V3’ün kalibre edilmiş 1X2 modelinden gelir. Yayımlanan veri, bu maçta hangi bileşenin tek başına ne kadar etki yaptığını göstermiyor.';
+    const market=marketFor(question);
+    if(!market)return 'Maç sonucunda kalibre edilmiş V3 1X2 kullanılır. Gol ve skor yüzdeleri ayrı gol simülasyonundan gelir. Belirli bir pazarın geçmişini görmek için örneğin «3,5 Üst neye dayanıyor?» diye sor.';
+    const value=market.value(f);
+    if(value===null)return market.label+' için bu maçta doğrulanmış model yüzdesi yok.';
+    const h=sample(context.fixtures,f,market,value);
+    const label=market.key==='next'?'Maçta gol':market.label;
+    return label+': '+p(value)+'. Bu, V3 gol simülasyonunun çıktısı. '+
+      (h.n?'Aynı ligde ve aynı '+(h.band*10)+'–'+((h.band+1)*10)+'% bandında '+h.hits+'/'+h.n+
+        ' geçmiş maçta gerçekleşti'+(h.n<30?' (örnek az).':'.'):'Aynı lig ve tahmin bandında karşılaştırılabilir geçmiş maç yok.')+
+      ' Bu geçmiş oran tek maç için güven puanı değildir.';
+  }
+  function scenario(question,context){
+    const q=normal(question), o=context.observation??{}, current=context.prediction, minute=context.minute;
+    if(context.mode==='prematch'||!current||!Number.isInteger(minute))
+      return 'Bu senaryo için Canlı sekmesinde güncel bir maçı seç veya skoru ve dakikayı elle gir.';
+    const home=/\b(ev sahibi|ev takim\w*)\b/.test(q),away=/\b(deplasman|konuk)\b/.test(q);
+    if(home===away||!/\bgol\b/.test(q)||/\b(?:[2-9]|iki|uc|dort|bes)\s+gol\s+(?:atarsa|bulursa)\b/.test(q))
+      return 'Bir takım için tek gol varsayımı destekleniyor. Örnek: «Ev sahibi 65. dakikada gol atarsa 3,5 Üst?»';
+    const found=q.match(/\b(?:dk\.?\s*)?(\d{1,3})\s*(?:[’']\s*(?:te|ta|de|da)?|(?:te|ta|de|da)\b|\.\s*dakika\w*|\s*dakika\w*|\s*dk\b)/);
+    const halftime=['HT','HALF_TIME'].includes(String(o.period).toUpperCase()),first=halftime?46:minute;
+    const target=found?Number(found[1]):first;
+    if(!Number.isInteger(target)||target<first||target>89)
+      return 'Varsayım dakikası '+first+' ile 89 arasında olmalı. Geçmiş dakikaya veya uzatmaya olay eklemiyorum.';
+    const market=marketFor(q,/\b(ust|alt|gol araligi)\b/.test(q)?'':'3,5 üst');
+    if(!market)return 'Senaryoda bakmak istediğin pazarı seç: «3,5 Üst», «2–3 gol» veya «KG Var» gibi.';
+    const h=o.home_goals+(home?1:0),a=o.away_goals+(away?1:0);
+    if(!Number.isInteger(h)||!Number.isInteger(a))return 'Önce geçerli bir canlı skor gerekli.';
+    const after=globalThis.MatchLabLive?.calculate(context.fixture,h,a,target);
+    const x=market.value(context.fixture,current),y=after?market.value(context.fixture,after):null;
+    if(x===null||y===null)return 'Bu senaryo için model olasılığını hesaplayamadım.';
+    return 'Şu an '+minute+'′ '+o.home_goals+'–'+o.away_goals+': '+market.label+' '+p(x)+'. '+
+      'Varsayım: '+(home?'Ev sahibi':'Deplasman')+' '+target+'′ tek gol atarsa skor '+h+'–'+a+', '+market.label+' '+p(y)+'. '+
+      (target>minute?'O ana kadar başka gol olmadığını varsayıyorum. ':'')+
+      'Bu, golün gerçekleşme ihtimali değil, gol olursa çıkan senaryo. Kayda girmez.';
+  }
+  function rankMatches(question,fixtures,history){
+    const market=marketFor(question);
+    if(!market)return {error:'Bir pazar seç: «2–3 gol ihtimaline göre sırala», «3,5 Üst» veya «KG Var» gibi.'};
+    const rows=(fixtures??[]).slice(0,3).map(f=>{
+      const value=market.value(f),summary=value===null?null:sample(history,f,market,value);
+      return {fixture:f,value,summary};
+    }).sort((a,b)=>(b.value??-1)-(a.value??-1));
+    if(rows.length<2)return {error:'Önce karşılaştırmak için iki veya üç maç seç.'};
+    const known=rows.filter(r=>r.value!==null).length;
+    return {label:market.key==='next'?'Maçta gol':market.label,rows,known};
+  }
   function followUp(question,previous){
     const q=normal(question), earlier=normal(previous);
     if(/^(?:(?:peki|ya)\s+)?(?:alt|ust)(?:\s+(?:olasiligi|ihtimali|yuzdesi|ne|nedir|mi|mu)){0,3}[?!.\s]*$/.test(q)){
@@ -77,6 +184,10 @@
     }
     if(/\b(kesin|garanti|banko|kupon|bahis oran\w*|yatir\w*)\b/.test(q))
       return say('Bu ekranda model olasılıkları var; garanti, kupon veya bahis şirketi fiyatı vermiyorum. Maç sonucu, gol veya skor ihtimalini sorabilirsin.');
+    if(/\b(gol atarsa|gol bulursa|gol gelirse|gol olursa|varsay\w*|senaryo\w*)\b/.test(q))
+      return say(scenario(question,context));
+    if(/\b(neye dayan\w*|hangi veri\w*|nasil hesaplan\w*|veri eksik\w*|benzer tahmin\w*)\b/.test(q))
+      return say(explain(question,context));
     if(/\b(kirmizi kart\w*|ihrac\w*)\b/.test(q)){
       const rc=o.context?.red_cards;
       return say(inGame&&pair(rc)?base+'Doğrulanan kırmızı kartlar (ev–deplasman): '+rc.join('–')+'. Şu an canlı tahmine dahil değil.':
@@ -160,8 +271,8 @@
       if(source.textContent!==r.source)source.textContent=r.source;
     }};
     const live=getContext().mode!=='prematch';
-    const examples=live?['Ne değişti?','İlk gol çıkar mı?','3,5 Üst?','Canlı xG var mı?','Kim kazanır?']:
-      ['Kim kazanır?','3,5 Üst?','2–3 gol?','En olası skorlar?'];
+    const examples=live?['Ne değişti?','Ev sahibi gol atarsa 3,5 Üst?','Tahmin neye dayanıyor?','İlk gol çıkar mı?','3,5 Üst?','Canlı xG var mı?','Kim kazanır?']:
+      ['Kim kazanır?','3,5 Üst neye dayanıyor?','2–3 gol?','En olası skorlar?'];
     function ask(question){
       const q=followUp(question,state.last);
       if(q){state.last=q;state.refresh();}
@@ -174,5 +285,5 @@
     host.append(intro,shortcuts,form,out,source);
     mounted.set(host,state);
   }
-  globalThis.MatchLabAsk={answer,followUp,mount};
+  globalThis.MatchLabAsk={answer,followUp,rankMatches,sample,mount};
 })();

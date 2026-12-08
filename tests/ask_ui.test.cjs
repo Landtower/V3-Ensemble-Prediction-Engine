@@ -55,3 +55,34 @@ test('live change compares only distinct, ordered observations of the same confi
   assert.match(answer('Ne değişti?',context,Date.parse(b.observed_at)).text,/3,5 Üst: %.* → %/);
   assert.match(answer('Ne değişti?',{...context,mode:'manual'},Date.parse(b.observed_at)).text,/iki farklı doğrulanmış/);
 });
+
+test('a future goal scenario stays hypothetical, rejects earlier minutes and never alters the starting prediction',()=>{
+  const obs={id:'r1',home_goals:0,away_goals:0,minute:60,period:'2H',observed_at:'2026-12-08T20:00:00Z',kickoff_utc:'2026-12-08T19:00:00Z'};
+  const ts=Date.parse(obs.observed_at),prediction=globalThis.MatchLabLive.calculate(f,0,0,60);
+  const context={mode:'live',observation:obs,fixture:f,prediction,minute:60};
+  const result=answer("Ev sahibi 65'te gol atarsa 3,5 üst?",context,ts).text;
+  assert.match(result,/65′ tek gol atarsa skor 1–0/);
+  assert.match(result,/Kayda girmez/);
+  assert.equal(obs.home_goals,0);
+  assert.match(answer("Deplasman 50. dakikada gol atarsa 3,5 Üst?",context,ts).text,/60 ile 89 arasında/);
+  assert.match(answer("Ev sahibi 65'te gol atarsa korner?",context,ts).text,/pazar/);
+  assert.match(answer("Ev sahibi 65'te gol atarsa 3,5 Üst?",before,ts).text,/Canlı sekmesinde/);
+});
+test('why explains the actual model inputs and uses only earlier same-league forecast bands',()=>{
+  const upcoming={...f,competition_id:'TUR',kickoff_date_local:'2026-12-08',has_prediction:true};
+  const old={...upcoming,kickoff_date_local:'2026-12-01',is_upcoming:false,actual_home_goals:3,actual_away_goals:1};
+  const fixtures=[old,{...old,actual_home_goals:0},{...old,competition_id:'OTHER'},
+    {...old,kickoff_date_local:'2026-12-08'},{...old,prob_over_3_5:.8}];
+  const q=answer('3,5 üst neye dayanıyor?',{...before,fixture:upcoming,fixtures}).text;
+  assert.match(q,/1\/2 geçmiş maçta gerçekleşti/);
+  assert.match(q,/örnek az/);
+  assert.match(answer('Tahmin neye dayanıyor?',{mode:'manual',minute:60,fixture:f,prediction:{},observation:{home_goals:0,away_goals:0,context:{xg:[.3,.1]}}}).text,
+    /hesaba girmeyen: canlı xG/);
+});
+test('compares up to three matches and leaves missing forecasts unranked',()=>{
+  const a={...f,match_id:'a'},b={...f,match_id:'b',prob_over_1_5:'.80'},c={...f,match_id:'c',prob_over_1_5:null};
+  const r=globalThis.MatchLabAsk.rankMatches('2–3 gol ihtimaline göre sırala',[a,c,b],[]);
+  assert.deepEqual(r.rows.map(x=>x.fixture.match_id),['b','a','c']);
+  assert.equal(r.rows[2].value,null);
+  assert.equal(r.known,2);
+});
