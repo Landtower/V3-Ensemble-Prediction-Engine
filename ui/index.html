@@ -17,6 +17,7 @@
 .perf-controls label{flex:1 1 160px}.perf-controls select{display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px}
 .perf-table th:first-child{width:42%}.perf-table td,.perf-table th{overflow-wrap:anywhere}
 .compare-selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.compare-search{grid-column:1/-1}.compare-selectors select,.compare-selectors input{width:100%;min-width:0;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px}.compare-selectors label{display:block}.compare-table td,.compare-table th{overflow-wrap:anywhere}.compare-table th:first-child{width:38%}#comparePanel h3{margin-top:14px}#comparePanel .muted{margin:6px 0}#compareCurrent{margin-top:10px}@media(max-width:470px){.compare-selectors{grid-template-columns:minmax(0,1fr)}.compare-table td{font-size:13px}}
+.ask-card{margin-top:12px}.ask-card>div{padding-bottom:10px}.ask-form{display:flex;gap:8px;margin:8px 0}.ask-form input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.ask-shortcuts{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.ask-shortcuts button{font-size:13px}.ask-answer{margin:6px 0;overflow-wrap:anywhere}.ask-answer:empty{display:none}
 </style>
 </head>
 <body>
@@ -94,6 +95,7 @@
 <section class="panel hero" aria-labelledby="matchName">
 <p id="matchMeta" class="muted"></p><h2 id="matchName" tabindex="-1"></h2><p id="matchDetails" class="muted"></p>
 <button type="button" id="compareCurrent" class="live-button">Karşılaştırmaya ekle</button>
+<details id="askPrematch" class="market ask-card"><summary>V3 AI · Maça Sor</summary><div id="askPrematchBody"></div></details>
 <div class="score-head"><h3>En olası 3 skor</h3><div id="scores" class="scores"></div><p id="scoreNote" class="muted"></p></div>
 </section>
 <div id="markets" class="sections"></div>
@@ -101,6 +103,7 @@
 </main>
 </div>
 </div>
+<script src="./ask.js"></script>
 <script src="./live.js"></script>
 <script src="./performance.js"></script>
 <script>
@@ -192,6 +195,9 @@ function showAnalysis(){
   byId('matchMeta').textContent=[clubs.get(f.competition_id) || f.competition_id,f.kickoff_date_local,f.kickoff_time_local].filter(Boolean).join(' · ');
   byId('matchName').textContent=`${f.home_team} – ${f.away_team}`;
   byId('matchDetails').textContent=hasResult(f)?`Maç sonucu: ${f.actual_home_goals}–${f.actual_away_goals}. Aşağıdaki yüzdeler maç önü tahminidir.`: f.has_prediction?'Yüzdeler model olasılığıdır, bahis oranı veya garanti değildir.':'Bu maç için henüz tam maç tahmini yok.';
+  const ask=byId('askPrematch');
+  if(ask.dataset.match!==String(f.match_id)){ask.open=false;ask.dataset.match=String(f.match_id);}
+  MatchLabAsk.mount(byId('askPrematchBody'),()=>({mode:'prematch',fixture:f,timestamp:data?.generated_at_utc}),String(f.match_id));
   byId('compareCurrent').hidden=!isComparable(f);
   byId('scores').innerHTML=scores.map(s=>`<div class="score"><b>${esc(s.score.replace('-','–'))}</b>${pct(s.probability)}</div>`).join('');
   const top3=number(f.top3_score_probability);

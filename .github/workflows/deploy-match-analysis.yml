@@ -3,7 +3,7 @@ name: Publish Match Analysis UI
 on:
   push:
     branches: [main]
-    paths: ["ui/index.html", "ui/live.js", "ui/performance.js", ".github/workflows/deploy-match-analysis.yml"]
+    paths: ["ui/index.html", "ui/live.js", "ui/performance.js", "ui/ask.js", ".github/workflows/deploy-match-analysis.yml"]
   workflow_run:
     workflows: ["Sync Open-Matchday data"]
     types: [completed]
@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp ui/index.html _site/index.html
-          cp ui/live.js ui/performance.js _site/
+          cp ui/live.js ui/performance.js ui/ask.js _site/
       - name: Download latest generated dashboard snapshot
         if: github.event_name == 'workflow_run'
         uses: actions/download-artifact@v4
@@ -92,4 +92,3 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
-
