@@ -44,7 +44,7 @@ jobs:
             git worktree add --detach "$RUNNER_TEMP/live-tree" FETCH_HEAD
             cd "$RUNNER_TEMP/live-tree"
             # Avoid constant commits overnight, but clear a preceding live snapshot.
-            if [ -f prediction-history.json ] && [ -f live.json ] && jq -e '.active_count == 0' live.json >/dev/null && jq -e '.active_count == 0' "$RUNNER_TEMP/live.json" >/dev/null; then
+            if [ -f prediction-history.json ] && [ -f live.json ] && jq -e '.coverage_started_at? | type == "string"' prediction-history.json >/dev/null && jq -e '.active_count == 0' live.json >/dev/null && jq -e '.active_count == 0' "$RUNNER_TEMP/live.json" >/dev/null; then
               # Refresh no-match status no more than once per 15 minutes while idle.
               age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
               [ "$age" -ge 900 ] || exit 0

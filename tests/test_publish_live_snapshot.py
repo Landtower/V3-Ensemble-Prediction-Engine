@@ -55,3 +55,13 @@ def test_optional_xg_and_cards_are_context_only_and_blanks_stay_missing():
     }
     raw["stats"][0]["away"] = None
     assert "xg" not in snapshot("secret", NOW, fake_fetch(raw))["matches"][0]["context"]
+
+def test_unavailable_cards_have_reason_but_never_score_or_clock():
+    for change,reason in (({"stale": True},"delayed"),({"score_home": None},"unverified"),
+                          ({"fetched_at":"2026-12-08T19:00:00Z"},"delayed"),
+                          ({"match_id":"m_other","stale":True},"unverified")):
+        report=snapshot("secret",NOW,fake_fetch({**LIVE,**change}))
+        assert not report["matches"]
+        card,=report["unavailable_matches"]
+        assert card=={"id":MATCH["id"],"competition_id":"UEFA-CHAMPIONS-LEAGUE",
+                      "home_team":"Home FC","away_team":"Away FC","reason":reason}

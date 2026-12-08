@@ -128,9 +128,24 @@
     }
     return result;
   }
+  function coverageReport(archive,fixtures,league='',now=Date.now()){
+    const start=Date.parse(archive?.coverage_started_at);
+    if(!Number.isFinite(start)||!Number.isFinite(now)||start>now)return null;
+    const since=Math.max(start,now-14*86400000),ids=new Set();
+    for(const f of fixtures){
+      if(typeof f.match_id!=='string'||(league&&f.competition_id!==league)||f.is_upcoming!==false||!settled(f))continue;
+      const kickoff=Date.parse(f.kickoff_date_local+'T'+f.kickoff_time_local+':00+03:00');
+      if(kickoff>=since&&kickoff<=now)ids.add(f.match_id);
+    }
+    return {since,rows:checkpoints.map(checkpoint=>{
+      const captured=new Set(archive.rows.filter(r=>r?.source==='PitchAPI'&&r.checkpoint===checkpoint&&ids.has(r.match_id)&&
+        Date.parse(r.observed_at)>=start).map(r=>r.match_id)).size;
+      return {checkpoint,expected:ids.size,captured,missed:ids.size-captured};
+    })};
+  }
   function mount({el,esc,pct,data}){
     const panel=el('performancePanel'),mkt=el('performanceMarket'),league=el('performanceLeague');
-    let archiveRows=null,pending=false;
+    let liveArchive=null,pending=false;
     const liveMarket=el("livePerfMarket"),liveScore=el("livePerfScore");
     function table(headers,rows){
       return '<table class="table perf-table"><thead><tr>'+headers.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+
@@ -180,7 +195,16 @@
       else el('performanceLeagues').replaceChildren();
     }
     function renderHistory(){
-      if(panel.hidden||!data()||archiveRows===null)return;
+      if(panel.hidden||!data()||liveArchive===null)return;
+      const archiveRows=liveArchive.rows;
+      const coverage=coverageReport(liveArchive,data().fixtures,league.value);
+      const coverView=el('liveCoverage');
+      const since=coverage&&new Date(coverage.since).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'});
+      coverView.textContent=coverage?
+        `Başlangıç: ${since} TSİ${coverage.rows[0].expected?'':' · Bu aralıkta henüz sonuçlanmış uygun maç yok.'}`:
+        'İlk kapsama kaydı henüz yayımlanmadı.';
+      if(coverage?.rows[0].expected)coverView.insertAdjacentHTML('beforeend',table(['Kontrol','Beklenen','Yakalanan','Kaçan'],coverage.rows.map(
+        x=>[checkpointLabel(x.checkpoint),x.expected,x.captured,x.missed])));
       const view=el('performanceArchive'),metricView=el('livePerfMetrics');
       const r=liveReport(archiveRows,data().fixtures,liveMarket.value,league.value,liveScore.value==='zero');
       const count=r.reduce((n,x)=>n+x.count,0),paired=r.reduce((n,x)=>n+x.n,0);
@@ -196,7 +220,7 @@
         (r.some(x=>x.n>0&&x.n<30)?'<p class="muted">* 30’dan az maç: model üstünlüğü çıkarılmaz.</p>':'');
     }
     async function history(){
-      if(archiveRows!==null){renderHistory();return;}
+      if(liveArchive!==null){renderHistory();return;}
       if(pending||!data())return;
       pending=true;
       try{
@@ -204,8 +228,8 @@
         if(!r.ok)throw Error('history');
         const archive=await r.json();
         if(archive.version!==1||!Array.isArray(archive.rows))throw Error('history schema');
-        archiveRows=archive.rows;renderHistory();
-      }catch{el('performanceArchive').textContent='Arşiv henüz yayımlanmadı veya şu an erişilemiyor.';}
+        liveArchive=archive;renderHistory();
+      }catch{el('performanceArchive').textContent='Arşiv henüz yayımlanmadı veya şu an erişilemiyor.';el('liveCoverage').textContent='Kapsama kaydına erişilemiyor.';}
       finally{pending=false;}
     }
     mkt.onchange=render;
@@ -214,5 +238,5 @@
     liveScore.onchange=renderHistory;
     return {enter(){panel.hidden=false;render();history();},leave(){panel.hidden=true;},render(){render();if(!panel.hidden)history();}};
   }
-  globalThis.MatchLabPerformance={summarize,row,historicalBaseline,liveReport,mount};
+  globalThis.MatchLabPerformance={summarize,row,historicalBaseline,liveReport,coverageReport,mount};
 })();

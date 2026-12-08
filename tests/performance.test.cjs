@@ -98,3 +98,22 @@ test('live report pairs forecasts on identical matches and handles 0–0, stale 
   assert.equal(liveReport(records,fixtures,'btts')[0].n,0);
   assert.equal(liveReport([{...saved,checkpoint:45}],fixtures,'goal')[1].count,0);
 });
+
+test('coverage starts at first upgraded feed and counts completed eligible fixtures only',()=>{
+  const {coverageReport}=globalThis.MatchLabPerformance;
+  const now=Date.parse('2026-12-09T00:00Z'), started='2026-12-08T12:05:00Z';
+  const final={...f,is_upcoming:false,kickoff_time_local:'21:00'};
+  const before={...final,match_id:'before',kickoff_time_local:'15:00'};
+  const blank={...final,match_id:'blank',kickoff_time_local:''};
+  const notDone={...final,match_id:'future',is_upcoming:true};
+  const other={...final,match_id:'other',competition_id:'z'};
+  const hit={match_id:final.match_id,checkpoint:30,source:'PitchAPI',observed_at:'2026-12-08T18:30Z'};
+  const old={...hit,checkpoint:60,observed_at:'2026-12-08T11:30Z'};
+  const manual={...hit,checkpoint:75,source:'manual'};
+  const result=coverageReport({coverage_started_at:started,rows:[hit,hit,old,manual]},[final,before,blank,notDone,other],final.competition_id,now);
+  assert.deepEqual(result.rows.map(x=>[x.expected,x.captured,x.missed]),[[1,1,0],[1,0,1],[1,0,1],[1,0,1]]);
+  assert.equal(coverageReport({rows:[hit]},[final],'',now),null);
+  const idle=capture({version:1,generated_at:new Date(now).toISOString(),matches:[]},null,{version:1,rows:[]},now);
+  assert.equal(idle.coverage_started_at,new Date(now).toISOString());
+  assert.equal(capture({},null,idle,now+1000).coverage_started_at,idle.coverage_started_at);
+});
