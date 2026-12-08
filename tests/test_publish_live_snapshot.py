@@ -42,3 +42,16 @@ def test_never_publish_a_stale_finished_or_unverified_live_score():
         report = snapshot("secret", NOW, fake_fetch({**LIVE, **change}))
         assert report["matches"] == []
         assert report["active_count"] == report["unavailable_count"] == 1
+
+
+def test_optional_xg_and_cards_are_context_only_and_blanks_stay_missing():
+    raw = {**LIVE, "stats": [
+        {"key": "expected_goals", "home": 0.42, "away": 0},
+        {"key": "red_cards", "home": 1, "away": 0},
+        {"key": "total_shots", "home": 1, "away": 2},
+    ]}
+    assert snapshot("secret", NOW, fake_fetch(raw))["matches"][0]["context"] == {
+        "xg": [0.42, 0], "red_cards": [1, 0],
+    }
+    raw["stats"][0]["away"] = None
+    assert "xg" not in snapshot("secret", NOW, fake_fetch(raw))["matches"][0]["context"]

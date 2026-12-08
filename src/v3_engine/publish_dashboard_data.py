@@ -131,6 +131,7 @@ def build(output: Path) -> dict:
         "season": leagues.get("season", "2026/27"),
         "competitions": leagues.get("competitions", []),
         "fixtures": fixtures_out,
+        "live_calibration": read_json(ROOT / "config/live_calibration.json"),
         "summary": {
             "fixture_rows": len(fixtures_out),
             "prediction_rows": len(forecast_by_id),

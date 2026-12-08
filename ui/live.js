@@ -4,7 +4,17 @@
   const source='https://raw.githubusercontent.com/Landtower/V3-Ensemble-Prediction-Engine/live-feed/live.json';
   const integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
   const rate=(x)=>x!==''&&x!=null&&Number.isFinite(Number(x))&&Number(x)>0&&Number(x)<=15;
-  function calculate(f, h, a, minute){
+  function halftimeFactors(f, minute, options){
+    const c=options?.calibration;
+    const phase=String(options?.period??'').toUpperCase();
+    if (minute!==45 || !['HT','HALF_TIME'].includes(phase) || c?.version!==1 || c?.phase!=='halftime'
+        || !Array.isArray(c.competition_ids) || !c.competition_ids.includes(f.competition_id)
+        || !/^\d{4}-\d{2}-\d{2}$/.test(c.last_training_date)
+        || !(f.kickoff_date_local>c.last_training_date) || !Array.isArray(c.factors)
+        || c.factors.length!==2 || !c.factors.every(x=>typeof x==='number'&&x>=.55&&x<=1.55))return null;
+    return c.factors;
+  }
+  function calculate(f, h, a, minute, options){
     if(!integer(h,0,30)||!integer(a,0,30)||!integer(minute,0,89)
         ||!rate(f.expected_home_goals)||!rate(f.expected_away_goals))return null;
     const left=(90-minute)/90;
@@ -13,7 +23,9 @@
       for(let i=1;i<=40;i++)p.push(p[i-1]*lambda/i);
       return p;
     };
-    const hp=pmf(Number(f.expected_home_goals)*left),ap=pmf(Number(f.expected_away_goals)*left);
+    const fitted=halftimeFactors(f,minute,options);
+    const hp=pmf(Number(f.expected_home_goals)*left*(fitted?.[0]??1));
+    const ap=pmf(Number(f.expected_away_goals)*left*(fitted?.[1]??1));
     const final=[],over=[0,0,0,0,0,0];let home=0,draw=0,away=0,btts=0,total=0;
     for(let i=0;i<hp.length;i++)for(let j=0;j<ap.length;j++){
       const x=h+i,y=a+j,p=hp[i]*ap[j]; total+=p;
@@ -23,7 +35,7 @@
       over.forEach((_,k)=>{if(x+y>k+.5)over[k]+=p});
     }
     const norm=x=>Math.max(0,Math.min(1,x/total));
-    return {scores:final.sort((x,y)=>y.p-x.p).slice(0,3).map(x=>({...x,p:norm(x.p)})),
+    return {calibrated:Boolean(fitted),scores:final.sort((x,y)=>y.p-x.p).slice(0,3).map(x=>({...x,p:norm(x.p)})),
       home:norm(home),draw:norm(draw),away:norm(away),btts:norm(btts),over:over.map(norm)};
   }
   const aliases=new Map([
@@ -57,18 +69,24 @@
       const title=`${s.home_team} – ${s.away_team}`;
       const period=String(s.period??'').toUpperCase();
       const validPeriod=manual||['1H','2H','HT','FIRST_HALF','SECOND_HALF','HALF_TIME'].includes(period);
-      const p=f&&validPeriod?calculate(f,s.home_goals,s.away_goals,s.minute):null;
+      const p=f&&validPeriod?calculate(f,s.home_goals,s.away_goals,period==="HT"||period==="HALF_TIME"?45:s.minute,
+        {period,calibration:data()?.live_calibration}):null;
       const note=manual?'Elle girilen senaryo; canlı yayın verisi değil.':`PitchAPI · Gözlem: ${new Date(s.observed_at).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul'})} TSİ`;
+      const context=s.context??{};
+      const labels=[['xg','Canlı xG'],['red_cards','Kırmızı kart']].filter(([key])=>
+        Array.isArray(context[key])&&context[key].length===2&&context[key].every(v=>typeof v==='number'&&Number.isFinite(v)));
+      const contextText=labels.map(([key,label])=>`${label}: ${context[key].map(v=>v.toLocaleString('tr-TR',{maximumFractionDigits:2})).join('–')}`).join(' · ');
       const makeTotals=p?totals('Maç sonu toplam gol (mevcut gol dahil)',p.over.map((v,i)=>[String(i+.5).replace('.',','),1-v,v])):'';
       let unavailable='Bu maç V3 fikstüründe güvenle eşleşmedi veya maç önü gol modeli yok.';
       if(f)unavailable='Bu maç durumu için 90 dakika tahmini gösterilmiyor (uzatma veya geçersiz dakika/skor).';
-      preview.innerHTML=`<h3>${esc(title)}</h3><p><strong>${esc(s.home_goals)}–${esc(s.away_goals)}</strong> · ${esc(s.clock || s.minute+"′")}</p><p class="muted">${esc(note)}</p>`
+      preview.innerHTML=`<h3>${esc(title)}</h3><p><strong>${esc(s.home_goals)}–${esc(s.away_goals)}</strong> · ${esc(s.clock || (period==='HT'?'Devre arası':s.minute+"′"))}</p><p class="muted">${esc(note)}</p>`
+        +(contextText?`<p class="muted">${esc(contextText)} · Bilgi amaçlı; tahmine dahil değil.</p>`:'')
         +(p?`<div class="scores">${p.scores.map(x=>`<div class="score"><b>${esc(x.score)}</b>${pct(x.p)}</div>`).join('')}</div>`
         +section('Maç sonucu ve gol',table('90 dakika sonucuna göre',[
           ['Ev sahibi',p.home],['Beraberlik',p.draw],['Deplasman',p.away],
           ['Karşılıklı gol var',p.btts],['Karşılıklı gol yok',1-p.btts]
         ])+makeTotals,true)
-        +'<p class="muted">Deneysel tahmin: mevcut skor, dakika ve V3 maç önü gol beklentisini kullanır. Ani tempo, kırmızı kart veya uzatma etkisi dahil değildir. Geçmiş canlı isabeti ölçülmedi.</p>'
+        +`<p class="muted">${p.calibrated?'Devre arası tahmini: lig verisiyle düzeltilmiş kalan gol beklentisi.':'Temel canlı tahmin: skor, dakika ve maç önü gol beklentisi.'} Kırmızı kart ve xG etkisi dahil değil; uzatma tahmini yapılmaz.</p>`
         :`<p class="muted">${esc(unavailable)}</p>`);
     }
     function visibleRows(){
@@ -124,7 +142,8 @@
       if(!f){preview.textContent='Önce maç seç.';return;}
       selected=null;renderList();
       render(f,{home_team:f.home_team,away_team:f.away_team,home_goals:Number(el('liveHomeGoals').value),
-        away_goals:Number(el('liveAwayGoals').value),minute:Number(el('liveMinute').value)},true);
+        away_goals:Number(el('liveAwayGoals').value),minute:Number(el('liveMinute').value),
+        period:el('liveHalftime').checked?'HT':''},true);
     };
     return {
       enter(){ if(activated){fillManual();renderList();return;}

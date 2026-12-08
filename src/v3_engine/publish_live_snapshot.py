@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 from datetime import UTC, datetime, timedelta
@@ -38,6 +39,26 @@ def timestamp(value):
         return None
 
 
+def match_context(live):
+    """Expose known, numeric provider metrics for context; never impute blanks."""
+    keys = {"expected_goals": "xg", "xg": "xg", "red_cards": "red_cards"}
+    candidates = {}
+    stats = live.get("stats")
+    for stat in stats if isinstance(stats, list) else []:
+        if not isinstance(stat, dict):
+            continue
+        feature = keys.get(stat.get("key"))
+        if not feature:
+            continue
+        vals = (stat.get("home"), stat.get("away"))
+        if not all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 30 for v in vals):
+            continue
+        if feature == "red_cards" and not all(type(v) is int and v <= 11 for v in vals):
+            continue
+        candidates.setdefault(feature, set()).add(vals)
+    return {k: list(next(iter(v))) for k, v in candidates.items() if len(v) == 1}
+
+
 def live_row(summary, live, now, competition_id):
     if live.get("live") is not True or live.get("status") != "started":
         return None
@@ -61,6 +82,7 @@ def live_row(summary, live, now, competition_id):
         "home_team": home, "away_team": away, "home_goals": h, "away_goals": a,
         "minute": minute, "clock": clock.get("display") or str(minute), "period": clock.get("period"),
         "kickoff_utc": kickoff.isoformat(), "observed_at": observed.isoformat(),
+        "context": match_context(live),
     }
 
 

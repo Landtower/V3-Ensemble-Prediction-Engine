@@ -28,3 +28,15 @@ test('only one verified fixture link and a recent match snapshot qualify',()=>{
   assert.deepEqual(activeRows(f,Date.parse('2026-12-08T20:47:00Z')),[]);
   assert.equal(activeRows(f,Date.parse('2026-12-08T21:10:00Z')),null);
 });
+test('learned halftime factors are used only in validated competitions and future fixtures',()=>{
+  const calibration={version:1,phase:'halftime',last_training_date:'2026-12-06',
+    competition_ids:['ENG-CHAMPIONSHIP'],factors:[1.15,1.14]};
+  const supported={...fixture,competition_id:'ENG-CHAMPIONSHIP'};
+  const options={period:'HT',calibration};
+  assert.equal(calculate(supported,0,0,45,options).calibrated,true);
+  assert.ok(calculate(supported,0,0,45,options).over[3]>calculate(supported,0,0,45).over[3]);
+  for(const [f,m,o] of [[fixture,45,options],[supported,45,{...options,period:'1H'}],
+      [supported,60,options],[{...supported,kickoff_date_local:'2026-12-06'},45,options]]){
+    assert.equal(calculate(f,0,0,m,o).calibrated,false);
+  }
+});
