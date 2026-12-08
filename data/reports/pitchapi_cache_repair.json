@@ -1,0 +1,26 @@
+{
+  "rows_preserved": 10662,
+  "recovered_values": {
+    "minutes": 8048,
+    "xg": 3965,
+    "xa": 5218,
+    "goals": 7570,
+    "assists": 7568
+  },
+  "xg_matches_recovered": {
+    "ENG-CHAMPIONSHIP": 24,
+    "ENG-PREMIER-LEAGUE": 23,
+    "ESP-LA-LIGA": 22,
+    "FRA-LIGUE-1": 21,
+    "GER-2-BUNDESLIGA": 21,
+    "GER-BUNDESLIGA": 21,
+    "ITA-SERIE-A": 22,
+    "JPN-J1-LEAGUE": 22,
+    "NED-EREDIVISIE": 20,
+    "POR-PRIMEIRA-LIGA": 21,
+    "TUR-1-LIG": 21,
+    "TUR-SUPER-LIG": 21
+  },
+  "source": "saved post-match PitchAPI payloads; exact original observation time",
+  "api_requests": 0
+}
