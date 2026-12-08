@@ -60,6 +60,21 @@
       "id": "JPN-J1-LEAGUE",
       "name": "Japan J1 League",
       "country": "Japan"
+    },
+    {
+      "id": "NED-EERSTE-DIVISIE",
+      "name": "Eerste Divisie",
+      "country": "Netherlands"
+    },
+    {
+      "id": "SAU-PRO-LEAGUE",
+      "name": "Saudi Pro League",
+      "country": "Saudi Arabia"
+    },
+    {
+      "id": "ESP-SEGUNDA-DIVISION",
+      "name": "Segunda División",
+      "country": "Spain"
     }
   ]
 }
