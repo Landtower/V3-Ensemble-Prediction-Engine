@@ -64,3 +64,21 @@ Only evaluate markets with a verifiable pre-match price and a verifiable settled
 ## Leakage controls
 
 Every time-dependent feature must carry an availability timestamp. The backtest must assert that feature availability is less than or equal to the prediction cutoff. Final scores, post-match statistics and closing prices published after kickoff are not valid pre-match inputs unless the exact timestamp proves otherwise.
+
+### MatchLab market display
+
+The full-time top three scores, their combined probability, and simulated goal
+markets use the same seeded ensemble goal draws. The calibrated 1X2 probabilities
+are a separate output; joint outcome-and-BTTS probabilities use the goal draws
+and must not be read as calibrated 1X2 prices. Old snapshots are replayed only
+when the saved top score and its frequency agree, otherwise only the saved score
+can be shown. Displaying three scores does not improve predictive accuracy.
+
+The first-half probabilities are the existing separate half-time model, shown
+after 20 earlier same-league results with half-time scores. Cards, corners, shots
+and fouls are experimental total-count estimates: combine the observed frequency
+from each team's earlier matches with a smoothed league-frequency prior of weight 24.
+Require at least 30 prior completed league matches with both sides' counts for
+each statistic independently. Exclude the target date, non-completed matches and
+missing counts; distinguish valid zeros from blanks. Show no price or forecast
+for unsupported markets, and do not infer card or corner forecasts from goals.

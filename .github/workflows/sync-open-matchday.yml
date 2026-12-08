@@ -9,6 +9,10 @@ on:
       - config/leagues.json
       - src/v3_engine/ingest_openplay_xg.py
       - src/v3_engine/publish_dashboard_data.py
+      - src/v3_engine/match_count_markets.py
+      - src/v3_engine/monte_carlo.py
+      - src/v3_engine/ensemble.py
+      - ui/index.html
   schedule:
     - cron: "30 0 * * *"
 
