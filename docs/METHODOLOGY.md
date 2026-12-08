@@ -49,7 +49,7 @@ A separate independent-Poisson first-half score model is evaluated chronological
 
 ## V3.1 ensemble, calibration and uncertainty
 
-For each fixture, the ensemble uses every base model that has coverage for that fixture. xG–Skellam is limited to five competitions; the other full-time streams cover the 15 registered competitions. Weight fitting uses only compatible settled forecasts from earlier source-local dates, with equal weights until at least 30 compatible matches are available. A target date is frozen before that date's results enter training. Expected goals and 1X2 probabilities are blended with the same chronological simplex weights. Temperature scaling is fitted only to prior out-of-sample ensemble predictions.
+For each fixture, the ensemble uses every base model that has coverage for that fixture. xG–Skellam is limited to five competitions; the other full-time streams cover the 18 registered competitions. Weight fitting uses only compatible settled forecasts from earlier source-local dates, with equal weights until at least 30 compatible matches are available. A target date is frozen before that date's results enter training. Expected goals and 1X2 probabilities are blended with the same chronological simplex weights. Temperature scaling is fitted only to prior out-of-sample ensemble predictions.
 
 The ensemble runs 100,000 deterministic score simulations per fixture and emits 1X2, totals, BTTS, modal correct score, team-goal lines and first-half fields. ensemble_validation_2627.json reports 1,000-resample bootstrap confidence intervals for settled-match Brier score and log loss. ensemble_scenarios_2627.csv records low/high scoring and one-sided attack-rate stress tests; those are rate counterfactuals, not lineup-specific predictions.
 

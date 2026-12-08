@@ -80,6 +80,24 @@
       "id": "ESP-SEGUNDA-DIVISION",
       "name": "Segunda División",
       "folder": "data/ESP_2_segunda-division"
+    },
+    {
+      "id": "UEFA-CHAMPIONS-LEAGUE",
+      "name": "UEFA Şampiyonlar Ligi",
+      "folder": "data/UEFA_1_champions-league",
+      "league_phase_rounds": 8
+    },
+    {
+      "id": "UEFA-EUROPA-LEAGUE",
+      "name": "UEFA Avrupa Ligi",
+      "folder": "data/UEFA_1_europa-league",
+      "league_phase_rounds": 8
+    },
+    {
+      "id": "UEFA-CONFERENCE-LEAGUE",
+      "name": "UEFA Konferans Ligi",
+      "folder": "data/UEFA_1_conference-league",
+      "league_phase_rounds": 6
     }
   ],
   "file_patterns": [
