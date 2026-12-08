@@ -1,12 +1,12 @@
 {
   "provider": "open-matchday",
   "season": "2627",
-  "retrieved_at_utc": "2026-12-07T08:40:07.735309+00:00",
+  "retrieved_at_utc": "2026-12-08T09:26:34.454160+00:00",
   "upstream_commit": "bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27",
   "summary_generated_utc": "2026-12-07T07:11:58Z",
   "snapshot_directory": "data/raw/open_matchday/current",
-  "downloaded_count": 30,
-  "missing_count": 6,
+  "downloaded_count": 36,
+  "missing_count": 9,
   "failure_count": 0,
   "downloaded": [
     {
@@ -218,6 +218,48 @@
       "bytes": 31648,
       "sha256": "b24139f5fd9e7b1aed9ebbd69f3f299d6275e59948968a6487652e3480c0a577",
       "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/JPN_1_j1-league/results_2627.csv"
+    },
+    {
+      "competition_id": "NED-EERSTE-DIVISIE",
+      "path": "data/NED_2_eerste-divisie/fixtures_2627.csv",
+      "bytes": 9330,
+      "sha256": "d0ebb049217090db773ea0e351c97e3bafa8d77c4122e460503e8d5405da9bdd",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/NED_2_eerste-divisie/fixtures_2627.csv"
+    },
+    {
+      "competition_id": "NED-EERSTE-DIVISIE",
+      "path": "data/NED_2_eerste-divisie/results_2627.csv",
+      "bytes": 13363,
+      "sha256": "b381cfb1621b15613d9243b176b375a5982b1ca1834caaff233192e7316d4929",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/NED_2_eerste-divisie/results_2627.csv"
+    },
+    {
+      "competition_id": "SAU-PRO-LEAGUE",
+      "path": "data/SAU_1_pro-league/fixtures_2627.csv",
+      "bytes": 7403,
+      "sha256": "328f880a8f8106d22863365180f9b608a89c756ce60dd0901c343c16a823149a",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/SAU_1_pro-league/fixtures_2627.csv"
+    },
+    {
+      "competition_id": "SAU-PRO-LEAGUE",
+      "path": "data/SAU_1_pro-league/results_2627.csv",
+      "bytes": 8968,
+      "sha256": "aeb3a2dc044253538ebd169be0e35f475abeb0b06bd4a5491e87add1a2878bcc",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/SAU_1_pro-league/results_2627.csv"
+    },
+    {
+      "competition_id": "ESP-SEGUNDA-DIVISION",
+      "path": "data/ESP_2_segunda-division/fixtures_2627.csv",
+      "bytes": 11185,
+      "sha256": "3c601c10f1607de5e5b5a8f100abafd599d0a0cec6862f6e174ed947f6105512",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ESP_2_segunda-division/fixtures_2627.csv"
+    },
+    {
+      "competition_id": "ESP-SEGUNDA-DIVISION",
+      "path": "data/ESP_2_segunda-division/results_2627.csv",
+      "bytes": 13419,
+      "sha256": "6f46cd035bd284e8713e245f2568a9bb2958a8711041852e172dd413426785f7",
+      "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/bbb1009d3ed2c2f423aa9b71a51b02787fbf8a27/data/ESP_2_segunda-division/results_2627.csv"
     }
   ],
   "missing": [
@@ -244,6 +286,18 @@
     {
       "competition_id": "JPN-J1-LEAGUE",
       "path": "data/JPN_1_j1-league/goals_2627.csv"
+    },
+    {
+      "competition_id": "NED-EERSTE-DIVISIE",
+      "path": "data/NED_2_eerste-divisie/goals_2627.csv"
+    },
+    {
+      "competition_id": "SAU-PRO-LEAGUE",
+      "path": "data/SAU_1_pro-league/goals_2627.csv"
+    },
+    {
+      "competition_id": "ESP-SEGUNDA-DIVISION",
+      "path": "data/ESP_2_segunda-division/goals_2627.csv"
     }
   ],
   "failures": [],

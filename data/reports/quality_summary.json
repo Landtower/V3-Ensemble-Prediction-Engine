@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-12-07T08:40:11.762065+00:00",
+  "generated_at_utc": "2026-12-08T09:26:42.091110+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
-  "competition_count": 12,
+  "competition_count": 15,
   "totals": {
-    "fixtures_2627.csv_rows": 2282,
-    "results_2627.csv_rows": 1865,
+    "fixtures_2627.csv_rows": 2941,
+    "results_2627.csv_rows": 2343,
     "goals_2627.csv_rows": 2059
   },
   "inventory": [
@@ -252,6 +252,66 @@
     },
     {
       "competition_id": "JPN-J1-LEAGUE",
+      "file": "goals_2627.csv",
+      "status": "not_provided",
+      "rows": 0
+    },
+    {
+      "competition_id": "NED-EERSTE-DIVISIE",
+      "file": "fixtures_2627.csv",
+      "status": "ok",
+      "rows": 207,
+      "columns": 5
+    },
+    {
+      "competition_id": "NED-EERSTE-DIVISIE",
+      "file": "results_2627.csv",
+      "status": "ok",
+      "rows": 173,
+      "columns": 29
+    },
+    {
+      "competition_id": "NED-EERSTE-DIVISIE",
+      "file": "goals_2627.csv",
+      "status": "not_provided",
+      "rows": 0
+    },
+    {
+      "competition_id": "SAU-PRO-LEAGUE",
+      "file": "fixtures_2627.csv",
+      "status": "ok",
+      "rows": 183,
+      "columns": 5
+    },
+    {
+      "competition_id": "SAU-PRO-LEAGUE",
+      "file": "results_2627.csv",
+      "status": "ok",
+      "rows": 123,
+      "columns": 29
+    },
+    {
+      "competition_id": "SAU-PRO-LEAGUE",
+      "file": "goals_2627.csv",
+      "status": "not_provided",
+      "rows": 0
+    },
+    {
+      "competition_id": "ESP-SEGUNDA-DIVISION",
+      "file": "fixtures_2627.csv",
+      "status": "ok",
+      "rows": 269,
+      "columns": 5
+    },
+    {
+      "competition_id": "ESP-SEGUNDA-DIVISION",
+      "file": "results_2627.csv",
+      "status": "ok",
+      "rows": 182,
+      "columns": 29
+    },
+    {
+      "competition_id": "ESP-SEGUNDA-DIVISION",
       "file": "goals_2627.csv",
       "status": "not_provided",
       "rows": 0
