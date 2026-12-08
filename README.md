@@ -31,10 +31,11 @@ Open-Matchday is free for informational, non-commercial use, requires attributio
 
 ## Scope
 
-- Official competitive fixtures across the 12 registered leagues.
+- Official competitive fixtures across the 15 registered leagues.
 - Predictions use only earlier match dates; same-day results are excluded because kickoff UTC offsets are not reliably available in the primary feed.
 - Results, shots, cards, corners and goal events are post-match fields and must not be used as pre-match features.
 - Missing market or player data is reported as unavailable, not imputed.
+- Eerste Divisie (Netherlands tier 2), Saudi Pro League and Segunda División (Spain tier 2) use [Open-Matchday fixtures and results](https://github.com/oladeeayo/open-matchday/blob/master/LEAGUE_INDEX.md). Their future fixtures are limited to what that source publishes; historical xG, confirmed lineups and timestamped odds are not guaranteed.
 
 ## Repository layout
 

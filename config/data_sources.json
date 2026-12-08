@@ -65,6 +65,21 @@
       "id": "JPN-J1-LEAGUE",
       "name": "J1 League",
       "folder": "data/JPN_1_j1-league"
+    },
+    {
+      "id": "NED-EERSTE-DIVISIE",
+      "name": "Eerste Divisie",
+      "folder": "data/NED_2_eerste-divisie"
+    },
+    {
+      "id": "SAU-PRO-LEAGUE",
+      "name": "Saudi Pro League",
+      "folder": "data/SAU_1_pro-league"
+    },
+    {
+      "id": "ESP-SEGUNDA-DIVISION",
+      "name": "Segunda División",
+      "folder": "data/ESP_2_segunda-division"
     }
   ],
   "file_patterns": [

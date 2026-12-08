@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
     paths:
+      - config/data_sources.json
+      - config/leagues.json
       - src/v3_engine/ingest_openplay_xg.py
       - src/v3_engine/publish_dashboard_data.py
   schedule:
