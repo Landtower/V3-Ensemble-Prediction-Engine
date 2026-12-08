@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp ui/index.html _site/index.html
+          if [ -f ui/live.js ]; then cp ui/live.js _site/live.js; fi
       - name: Download latest generated dashboard snapshot
         if: github.event_name == 'workflow_run'
         uses: actions/download-artifact@v4

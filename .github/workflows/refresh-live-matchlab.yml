@@ -1,0 +1,53 @@
+name: Refresh MatchLab live scores
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/v3_engine/publish_live_snapshot.py
+      - .github/workflows/refresh-live-matchlab.yml
+  schedule:
+    - cron: "2-59/5 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: matchlab-public-live-feed
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the score provider using the existing secret
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: python3 src/v3_engine/publish_live_snapshot.py --output "$RUNNER_TEMP/live.json"
+      - name: Publish only the sanitized snapshot to the separate live-feed branch
+        run: |
+          set -eu
+          if [ -n "$(git ls-remote --heads origin refs/heads/live-feed)" ]; then
+            git fetch origin refs/heads/live-feed
+            git worktree add --detach "$RUNNER_TEMP/live-tree" FETCH_HEAD
+            cd "$RUNNER_TEMP/live-tree"
+            # Avoid constant commits overnight, but clear a preceding live snapshot.
+            if [ -f live.json ] && jq -e '.active_count == 0' live.json >/dev/null && jq -e '.active_count == 0' "$RUNNER_TEMP/live.json" >/dev/null; then
+              # Refresh no-match status no more than once per 15 minutes while idle.
+              age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+              [ "$age" -ge 900 ] || exit 0
+            fi
+          else
+            mkdir -p "$RUNNER_TEMP/live-tree"
+            git worktree add --detach "$RUNNER_TEMP/live-tree" HEAD
+            cd "$RUNNER_TEMP/live-tree"
+            git switch --orphan matchlab-live-bootstrap
+          fi
+          cp "$RUNNER_TEMP/live.json" live.json
+          git add live.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Update MatchLab live snapshot"
+          git push origin HEAD:refs/heads/live-feed

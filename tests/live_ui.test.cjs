@@ -1,0 +1,30 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+require('../ui/live.js');
+const {calculate,findFixture,activeRows} = globalThis.MatchLabLive;
+const fixture = {expected_home_goals:1.5, expected_away_goals:1.2, competition_id:'UEFA-CHAMPIONS-LEAGUE',
+  kickoff_date_local:'2026-12-08',home_team:'AEK Athens',away_team:'Galatasaray',has_prediction:true};
+test('goals already scored cannot be undone and both teams scoring is settled',()=>{
+  const p=calculate(fixture,3,1,70);
+  assert.equal(p.btts,1);
+  assert.equal(p.over[3],1);
+  assert.ok(p.over[4]<1);
+  assert.ok(p.scores.every(s=>Number(s.score.split('–')[0])>=3));
+  assert.ok(Math.abs(p.home+p.draw+p.away-1)<1e-12);
+});
+test('missing rates, invalid minute and minute 90 do not generate false certainty',()=>{
+  assert.equal(calculate({...fixture,expected_away_goals:''},0,0,75),null);
+  assert.equal(calculate(fixture,0,0,90),null);
+  assert.equal(calculate(fixture,-1,0,30),null);
+  assert.ok(calculate(fixture,1,0,70).home>calculate(fixture,1,0,15).home);
+});
+test('only one verified fixture link and a recent match snapshot qualify',()=>{
+  const r={...fixture,home_team:'AEK',away_team:'Galatasaray SK', kickoff_utc:'2026-12-08T20:00:00Z',
+    observed_at:'2026-12-08T20:40:00Z'};
+  assert.equal(findFixture(r,[fixture]),fixture);
+  assert.equal(findFixture(r,[fixture,fixture]),null);
+  const f={version:1,generated_at:r.observed_at,matches:[r]};
+  assert.deepEqual(activeRows(f,Date.parse('2026-12-08T20:42:00Z')),[r]);
+  assert.deepEqual(activeRows(f,Date.parse('2026-12-08T20:47:00Z')),[]);
+  assert.equal(activeRows(f,Date.parse('2026-12-08T21:10:00Z')),null);
+});

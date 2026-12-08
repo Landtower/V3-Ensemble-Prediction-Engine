@@ -82,3 +82,22 @@ Require at least 30 prior completed league matches with both sides' counts for
 each statistic independently. Exclude the target date, non-completed matches and
 missing counts; distinguish valid zeros from blanks. Show no price or forecast
 for unsupported markets, and do not infer card or corner forecasts from goals.
+
+### Live MatchLab tab
+
+A separate GitHub Actions workflow uses the existing PitchAPI secret to publish
+only active matches' selected live values to a public `live-feed` branch. The
+UI fetches the sanitized JSON only while its Live tab is open. Scheduling is
+approximately every five minutes, subject to Actions and CDN delays; this is
+not a real-time stream. Stale, failed, finished or unverified snapshots must not
+be shown as active. The browser never receives the provider credential.
+
+An in-play estimate uses the pre-match V3 expected goal rates, scaling them
+by the fraction of regulation time remaining, then adds the already observed
+score to each candidate result. Its three score lines, 1X2, totals and BTTS are
+separate from the pre-match output. There is no live calibration, red-card
+effect, injury or tempo model, and no extra-time or stoppage-time projection.
+The estimate is not available when the feed cannot be safely matched to a
+single V3 fixture. Manual input is always identified as an illustrative
+scenario and does not alter the frozen pre-match data. No bookmaker prices
+or actions are involved.
