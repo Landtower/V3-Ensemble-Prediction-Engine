@@ -82,3 +82,14 @@ Require at least 30 prior completed league matches with both sides' counts for
 each statistic independently. Exclude the target date, non-completed matches and
 missing counts; distinguish valid zeros from blanks. Show no price or forecast
 for unsupported markets, and do not infer card or corner forecasts from goals.
+
+### Isolated starting-XI comparison
+
+Run `PYTHONPATH=src python scripts/evaluate_lineup_ab.py` from the repository
+root. It compares the same settled fixtures, rates and simulation seeds between
+the base V3 forecast and a starting-XI-only adjustment. It rejects post-kickoff
+lineup captures, requires two full starting XIs and timestamped prior xG
+history, and reports missing coverage instead of treating it as a non-hit.
+Match linkage uses a unique league, date, and both ordered club names, with
+a narrow explicit alias list. This audit does not feed the live ensemble;
+official injury/suspension datasets are not part of the comparison.

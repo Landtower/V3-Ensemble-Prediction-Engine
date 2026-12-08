@@ -168,16 +168,29 @@ def scalar_stats(player_row: dict) -> dict[str, float | int | None]:
         except (TypeError, ValueError):
             return
 
+    def assign_group(entries: object) -> None:
+        if isinstance(entries, dict):
+            for label, entry in entries.items():
+                if isinstance(entry, dict):
+                    nested = entry.get("stat")
+                    value = nested.get("value") if isinstance(nested, dict) else entry.get("value")
+                    assign(entry.get("key") or label, value)
+                else:
+                    assign(label, entry)
+        elif isinstance(entries, list):
+            for entry in entries:
+                if isinstance(entry, dict):
+                    nested = entry.get("stat")
+                    value = nested.get("value") if isinstance(nested, dict) else entry.get("value")
+                    assign(entry.get("key", ""), value)
+
     stats = player_row.get("stats", {})
     if isinstance(stats, dict):
-        for key, value in stats.items():
-            assign(key, value)
+        assign_group(stats)
     elif isinstance(stats, list):
         for group in stats:
             if isinstance(group, dict):
-                for item in group.get("items", group.get("stats", [])) or []:
-                    if isinstance(item, dict):
-                        assign(item.get("key", ""), item.get("value"))
+                assign_group(group.get("items") or group.get("stats"))
     return values
 
 def player_rows(payload: dict, match: dict, competition_id: str, season: str,
@@ -331,6 +344,36 @@ def append_jsonl(path: Path, rows: list[dict]) -> None:
             seen.add(key)
 
 
+def recover_cached_player_stats(rows: list[dict], cached_payloads: list[dict]) -> int:
+    """Restore normalized stat values from the very same archived observations."""
+    snapshots = {}
+    for entry in cached_payloads:
+        payload = unwrap(entry.get("payload") or {})
+        if isinstance(payload, dict):
+            payload = payload.get("players")
+        if not isinstance(payload, list):
+            continue
+        for player in payload:
+            if not isinstance(player, dict):
+                continue
+            player_id = (player.get("player") or {}).get("id") or player.get("player_id")
+            if player_id:
+                key = (entry.get("match_id"), entry.get("retrieved_at_utc"), player_id)
+                snapshots[key] = player
+    recovered = 0
+    for row in rows:
+        key = (row.get("match_id"), row.get("retrieved_at_utc"), row.get("player_id"))
+        player = snapshots.get(key)
+        if not player:
+            continue
+        missing = {k: v for k, v in scalar_stats(player).items()
+                   if row.get(k) in (None, "") and v is not None}
+        if missing:
+            recovered += 1
+            row.update(missing)
+    return recovered
+
+
 def run(api_key: str | None = None, lineup_window_hours: int | None = None) -> dict:
     key = api_key or os.getenv("PITCHAPI_API_KEY", "")
     REPORT.parent.mkdir(parents=True, exist_ok=True)
@@ -354,6 +397,7 @@ def run(api_key: str | None = None, lineup_window_hours: int | None = None) -> d
     cached_players = read_csv(PLAYER_ROWS)
     cached_player_match_ids = {str(row.get("match_id")) for row in cached_players if row.get("match_id")}
     cached_raw_players = read_jsonl(RAW / "player_stats.jsonl")
+    recovered_player_rows = recover_cached_player_stats(cached_players, cached_raw_players)
     cached_player_match_ids.update(str(row.get("match_id")) for row in cached_raw_players if row.get("match_id"))
     players, lineups, raw_players, raw_lineups = [], [], [], []
     league_report = {}
@@ -448,6 +492,7 @@ def run(api_key: str | None = None, lineup_window_hours: int | None = None) -> d
         "competitions_matched": sum(item.get("status") == "ok" for item in league_report.values()),
         "competitions_unmatched": sum(item.get("status") != "ok" for item in league_report.values()),
         "player_stat_rows_new": len(players), "player_stat_rows_total": len(merged_players),
+        "cached_player_rows_recovered": recovered_player_rows,
         "lineup_window_hours": lineup_window_hours,
         "lineup_player_rows": len(merged_lineups),
         "lineups_confirmed": sum(row["confirmed"] == "true" for row in merged_lineups),

@@ -124,3 +124,25 @@ def test_pitchapi_league_country_match_still_wins_over_same_name_other_country()
     other = {"id": "austrian-bundesliga", "name": "Bundesliga", "country_code": "AUT"}
     country, names = LEAGUES["GER-BUNDESLIGA"]
     assert matching_leagues([other, target], country, names) == [target]
+
+
+def test_nested_stats_preserve_missing_values_and_valid_zero():
+    assert scalar_stats({"stats": [{"stats": {
+        "Mins": {"key": "minutes_played", "stat": {"value": 90}},
+        "Expected goals": {"key": "expected_goals", "stat": {"value": 0}},
+        "Expected assists": {"key": "expected_assists", "stat": {"value": None}},
+    }}]}) == {"minutes": 90, "xg": 0, "xa": None, "goals": None, "assists": None, "rating": None}
+
+
+def test_cached_stats_backfill_preserves_original_timestamp_and_does_not_borrow_a_later_snapshot():
+    from v3_engine.ingest_pitchapi import recover_cached_player_stats
+
+    base = {"match_id": "m1", "player_id": "p1", "minutes": ""}
+    rows = [dict(base, retrieved_at_utc="earlier"), dict(base, retrieved_at_utc="later", goals="2")]
+    cached = [{"match_id": "m1", "retrieved_at_utc": "later", "payload": {"data": [
+        {"player": {"id": "p1"}, "stats": {"minutes": 90, "goals": 1}},
+    ]}}]
+    assert recover_cached_player_stats(rows, cached) == 1
+    assert rows[0]["minutes"] == ""
+    assert rows[1]["minutes"] == 90 and rows[1]["goals"] == "2"
+    assert rows[1]["retrieved_at_utc"] == "later"
