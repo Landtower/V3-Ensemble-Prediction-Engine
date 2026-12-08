@@ -1,6 +1,6 @@
 {
   "provider": "StrikerAPI",
-  "status": "success",
+  "status": "skipped_already_fetched_today",
   "request_date_utc": "2026-12-08",
   "date_utc": "2026-12-08",
   "retrieved_at_utc": "2026-12-08T09:27:00.082490+00:00",
@@ -21,5 +21,6 @@
   "limitations": [
     "Coverage depends on the provider's supported leagues and same-day odds availability.",
     "Historical source captures are not backfilled by this daily sync."
-  ]
+  ],
+  "note": "The daily request and any eligible schedule fallback were already used in this UTC day; no credits were spent on a retry."
 }

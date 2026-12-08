@@ -1,12 +1,12 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-08T09:26:42.958323+00:00",
+  "retrieved_at_utc": "2026-12-08T11:03:46.482793+00:00",
   "free_plan_request_limit_per_day": 15000,
   "catalogue_leagues_seen": 77,
   "competitions_matched": 12,
   "competitions_unmatched": 0,
-  "player_stat_rows_new": 319,
+  "player_stat_rows_new": 0,
   "player_stat_rows_total": 10662,
   "lineup_window_hours": null,
   "lineup_player_rows": 5274,
@@ -63,8 +63,8 @@
       "matches_seen": 760,
       "completed_matches_candidates": 531,
       "player_matches_selected": 12,
-      "player_matches_requested": 1,
-      "cached_player_matches": 11,
+      "player_matches_requested": 0,
+      "cached_player_matches": 12,
       "lineup_matches_in_window": 2,
       "lineup_window_hours": null
     },
@@ -74,8 +74,8 @@
       "matches_seen": 760,
       "completed_matches_candidates": 520,
       "player_matches_selected": 12,
-      "player_matches_requested": 2,
-      "cached_player_matches": 10,
+      "player_matches_requested": 0,
+      "cached_player_matches": 12,
       "lineup_matches_in_window": 1,
       "lineup_window_hours": null
     },
@@ -107,8 +107,8 @@
       "matches_seen": 604,
       "completed_matches_candidates": 414,
       "player_matches_selected": 12,
-      "player_matches_requested": 1,
-      "cached_player_matches": 11,
+      "player_matches_requested": 0,
+      "cached_player_matches": 12,
       "lineup_matches_in_window": 1,
       "lineup_window_hours": null
     },
@@ -118,9 +118,9 @@
       "matches_seen": 774,
       "completed_matches_candidates": 432,
       "player_matches_selected": 12,
-      "player_matches_requested": 1,
-      "cached_player_matches": 11,
-      "lineup_matches_in_window": 1,
+      "player_matches_requested": 0,
+      "cached_player_matches": 12,
+      "lineup_matches_in_window": 2,
       "lineup_window_hours": null
     },
     "TUR-1-LIG": {
@@ -129,9 +129,9 @@
       "matches_seen": 765,
       "completed_matches_candidates": 553,
       "player_matches_selected": 12,
-      "player_matches_requested": 3,
-      "cached_player_matches": 9,
-      "lineup_matches_in_window": 2,
+      "player_matches_requested": 0,
+      "cached_player_matches": 12,
+      "lineup_matches_in_window": 4,
       "lineup_window_hours": null
     },
     "JPN-J1-LEAGUE": {

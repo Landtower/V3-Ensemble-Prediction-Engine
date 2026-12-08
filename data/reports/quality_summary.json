@@ -1,13 +1,13 @@
 {
-  "generated_at_utc": "2026-12-08T09:26:42.091110+00:00",
+  "generated_at_utc": "2026-12-08T11:03:45.855008+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
-  "competition_count": 15,
+  "competition_count": 18,
   "totals": {
-    "fixtures_2627.csv_rows": 2941,
-    "results_2627.csv_rows": 2343,
-    "goals_2627.csv_rows": 2059
+    "fixtures_2627.csv_rows": 3070,
+    "results_2627.csv_rows": 2605,
+    "goals_2627.csv_rows": 2731
   },
   "inventory": [
     {
@@ -97,42 +97,42 @@
       "competition_id": "ESP-LA-LIGA",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 230,
+      "rows": 229,
       "columns": 5
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 150,
+      "rows": 151,
       "columns": 29
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 385,
+      "rows": 391,
       "columns": 8
     },
     {
       "competition_id": "ITA-SERIE-A",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 242,
+      "rows": 240,
       "columns": 5
     },
     {
       "competition_id": "ITA-SERIE-A",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 138,
+      "rows": 140,
       "columns": 29
     },
     {
       "competition_id": "ITA-SERIE-A",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 342,
+      "rows": 347,
       "columns": 8
     },
     {
@@ -180,14 +180,14 @@
       "competition_id": "POR-PRIMEIRA-LIGA",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 191,
+      "rows": 190,
       "columns": 5
     },
     {
       "competition_id": "POR-PRIMEIRA-LIGA",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 115,
+      "rows": 116,
       "columns": 29
     },
     {
@@ -200,14 +200,14 @@
       "competition_id": "TUR-SUPER-LIG",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 181,
+      "rows": 180,
       "columns": 5
     },
     {
       "competition_id": "TUR-SUPER-LIG",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 125,
+      "rows": 126,
       "columns": 29
     },
     {
@@ -220,14 +220,14 @@
       "competition_id": "TUR-1-LIG",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 114,
+      "rows": 111,
       "columns": 5
     },
     {
       "competition_id": "TUR-1-LIG",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 109,
+      "rows": 107,
       "columns": 29
     },
     {
@@ -260,14 +260,14 @@
       "competition_id": "NED-EERSTE-DIVISIE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 207,
+      "rows": 203,
       "columns": 5
     },
     {
       "competition_id": "NED-EERSTE-DIVISIE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 173,
+      "rows": 177,
       "columns": 29
     },
     {
@@ -279,35 +279,35 @@
     {
       "competition_id": "SAU-PRO-LEAGUE",
       "file": "fixtures_2627.csv",
-      "status": "ok",
-      "rows": 183,
-      "columns": 5
-    },
-    {
-      "competition_id": "SAU-PRO-LEAGUE",
-      "file": "results_2627.csv",
-      "status": "ok",
-      "rows": 123,
-      "columns": 29
-    },
-    {
-      "competition_id": "SAU-PRO-LEAGUE",
-      "file": "goals_2627.csv",
-      "status": "not_provided",
-      "rows": 0
-    },
-    {
-      "competition_id": "ESP-SEGUNDA-DIVISION",
-      "file": "fixtures_2627.csv",
-      "status": "ok",
-      "rows": 269,
-      "columns": 5
-    },
-    {
-      "competition_id": "ESP-SEGUNDA-DIVISION",
-      "file": "results_2627.csv",
       "status": "ok",
       "rows": 182,
+      "columns": 5
+    },
+    {
+      "competition_id": "SAU-PRO-LEAGUE",
+      "file": "results_2627.csv",
+      "status": "ok",
+      "rows": 124,
+      "columns": 29
+    },
+    {
+      "competition_id": "SAU-PRO-LEAGUE",
+      "file": "goals_2627.csv",
+      "status": "not_provided",
+      "rows": 0
+    },
+    {
+      "competition_id": "ESP-SEGUNDA-DIVISION",
+      "file": "fixtures_2627.csv",
+      "status": "ok",
+      "rows": 267,
+      "columns": 5
+    },
+    {
+      "competition_id": "ESP-SEGUNDA-DIVISION",
+      "file": "results_2627.csv",
+      "status": "ok",
+      "rows": 184,
       "columns": 29
     },
     {
@@ -315,6 +315,69 @@
       "file": "goals_2627.csv",
       "status": "not_provided",
       "rows": 0
+    },
+    {
+      "competition_id": "UEFA-CHAMPIONS-LEAGUE",
+      "file": "fixtures_2627.csv",
+      "status": "ok",
+      "rows": 54,
+      "columns": 5
+    },
+    {
+      "competition_id": "UEFA-CHAMPIONS-LEAGUE",
+      "file": "results_2627.csv",
+      "status": "ok",
+      "rows": 90,
+      "columns": 29
+    },
+    {
+      "competition_id": "UEFA-CHAMPIONS-LEAGUE",
+      "file": "goals_2627.csv",
+      "status": "ok",
+      "rows": 270,
+      "columns": 8
+    },
+    {
+      "competition_id": "UEFA-EUROPA-LEAGUE",
+      "file": "fixtures_2627.csv",
+      "status": "ok",
+      "rows": 54,
+      "columns": 5
+    },
+    {
+      "competition_id": "UEFA-EUROPA-LEAGUE",
+      "file": "results_2627.csv",
+      "status": "ok",
+      "rows": 90,
+      "columns": 29
+    },
+    {
+      "competition_id": "UEFA-EUROPA-LEAGUE",
+      "file": "goals_2627.csv",
+      "status": "ok",
+      "rows": 219,
+      "columns": 8
+    },
+    {
+      "competition_id": "UEFA-CONFERENCE-LEAGUE",
+      "file": "fixtures_2627.csv",
+      "status": "ok",
+      "rows": 36,
+      "columns": 5
+    },
+    {
+      "competition_id": "UEFA-CONFERENCE-LEAGUE",
+      "file": "results_2627.csv",
+      "status": "ok",
+      "rows": 72,
+      "columns": 29
+    },
+    {
+      "competition_id": "UEFA-CONFERENCE-LEAGUE",
+      "file": "goals_2627.csv",
+      "status": "ok",
+      "rows": 172,
+      "columns": 8
     }
   ],
   "issues": [],

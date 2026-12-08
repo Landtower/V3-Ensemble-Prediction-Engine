@@ -1,45 +1,45 @@
 {
-  "generated_at_utc": "2026-12-08T09:31:54.418821+00:00",
+  "generated_at_utc": "2026-12-08T11:08:10.652634+00:00",
   "information_cutoff": "Earlier source-local calendar dates only; target-day results excluded.",
   "iterations_per_match_per_model": 100000,
   "models": {
     "bayesian_gamma_poisson": {
-      "predictions": 5284,
-      "matches": 2343,
-      "accuracy": 0.4519846350832266,
-      "log_loss": 1.064597085874567,
-      "brier_score": 0.6383661490120351
+      "predictions": 5675,
+      "matches": 2605,
+      "accuracy": 0.45374280230326297,
+      "log_loss": 1.0624689674218721,
+      "brier_score": 0.6376638409720551
     },
     "bivariate_poisson": {
-      "predictions": 5284,
-      "matches": 2343,
-      "accuracy": 0.4532650448143406,
-      "log_loss": 1.0698556421874437,
-      "brier_score": 0.6404548894054632
+      "predictions": 5675,
+      "matches": 2605,
+      "accuracy": 0.45489443378119004,
+      "log_loss": 1.0685420953484557,
+      "brier_score": 0.6402689808509017
     },
     "dixon_coles": {
-      "predictions": 5284,
-      "matches": 2343,
-      "accuracy": 0.451557831839522,
-      "log_loss": 1.0681587944607096,
-      "brier_score": 0.6395513250699096
+      "predictions": 5675,
+      "matches": 2605,
+      "accuracy": 0.45297504798464494,
+      "log_loss": 1.066706369601098,
+      "brier_score": 0.6392546138248747
     },
     "elo_adjusted_poisson": {
-      "predictions": 5284,
-      "matches": 2343,
-      "accuracy": 0.4549722577891592,
-      "log_loss": 1.0656090123566324,
-      "brier_score": 0.6384122071565506
+      "predictions": 5675,
+      "matches": 2605,
+      "accuracy": 0.4556621880998081,
+      "log_loss": 1.063756769447331,
+      "brier_score": 0.637911123940728
     },
     "time_decayed_poisson": {
-      "predictions": 5284,
-      "matches": 2343,
-      "accuracy": 0.45027742210840804,
-      "log_loss": 1.066539521042929,
-      "brier_score": 0.6390971339175435
+      "predictions": 5675,
+      "matches": 2605,
+      "accuracy": 0.45220729366602685,
+      "log_loss": 1.0645455590884898,
+      "brier_score": 0.6384992767576975
     }
   },
-  "prediction_rows": 26420,
+  "prediction_rows": 28375,
   "markets": [
     "1X2",
     "total goals 0.5-5.5",
