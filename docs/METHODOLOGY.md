@@ -101,3 +101,21 @@ The estimate is not available when the feed cannot be safely matched to a
 single V3 fixture. Manual input is always identified as an illustrative
 scenario and does not alter the frozen pre-match data. No bookmaker prices
 or actions are involved.
+
+### Performance / live forecast history
+
+The Performance tab calculates 1X2, 3.5-over, BTTS and exact-score top-three
+hit rates on settled fixtures with the relevant V3 forecasts. Probability
+bins report their sample size, mean forecast and actual frequency. 1X2 bins
+use the model's top outcome; 1X2 Brier uses all three outcome probabilities.
+Binary hit rates use 50%; top-three confidence uses the sum of probabilities.
+These reconstructed historical results are not betting returns or an
+immutable prospective forecast archive.
+
+The live job separately records the first eligible fresh score-feed update
+per fixture at minutes 30, 60 and 75 (up to four minutes later), and the
+actual halftime period. It stores the observed minute, timestamp, V3 snapshot
+version, rates, probabilities and available contextual red card/xG numbers.
+Missing intervals are never filled from final results. A temporary inability
+to obtain a public V3 rate skips the archive entry, not the score update.
+The public archive keeps the latest 20,000 records.
