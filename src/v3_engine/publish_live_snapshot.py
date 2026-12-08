@@ -9,9 +9,9 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 if __package__:
-    from .ingest_pitchapi import LEAGUES, get_json, normalize, unwrap
+    from .ingest_pitchapi import LEAGUES, get_json, matching_leagues, unwrap
 else:
-    from ingest_pitchapi import LEAGUES, get_json, normalize, unwrap
+    from ingest_pitchapi import LEAGUES, get_json, matching_leagues, unwrap
 
 EXTRA_LEAGUES = {
     "NED-EERSTE-DIVISIE": ("Eerste Divisie", "Keuken Kampioen Divisie"),
@@ -21,8 +21,12 @@ EXTRA_LEAGUES = {
     "UEFA-EUROPA-LEAGUE": ("UEFA Europa League", "Europa League"),
     "UEFA-CONFERENCE-LEAGUE": ("UEFA Conference League", "Conference League", "UEFA Europa Conference League"),
 }
-NAMES = {normalize(name): key for key, aliases in
-         ({k: v[1] for k, v in LEAGUES.items()} | EXTRA_LEAGUES).items() for name in aliases}
+REGISTRY = LEAGUES | {key: (
+    "Netherlands" if key.startswith("NED-") else
+    "Saudi Arabia" if key.startswith("SAU-") else
+    "Spain" if key.startswith("ESP-") else "UEFA", names)
+    for key, names in EXTRA_LEAGUES.items()
+}
 IN_PLAY = {"started", "live", "in_play", "half_time", "halftime", "1h", "2h"}
 
 
@@ -34,7 +38,7 @@ def timestamp(value):
         return None
 
 
-def live_row(summary, live, now):
+def live_row(summary, live, now, competition_id):
     if live.get("live") is not True or live.get("status") != "started":
         return None
     if live.get("match_id") != summary.get("id"):
@@ -53,7 +57,7 @@ def live_row(summary, live, now):
     if not home or not away:
         return None
     return {
-        "id": summary["id"], "competition_id": NAMES[normalize((summary.get("league") or {}).get("name"))],
+        "id": summary["id"], "competition_id": competition_id,
         "home_team": home, "away_team": away, "home_goals": h, "away_goals": a,
         "minute": minute, "clock": clock.get("display") or str(minute), "period": clock.get("period"),
         "kickoff_utc": kickoff.isoformat(), "observed_at": observed.isoformat(),
@@ -63,6 +67,16 @@ def live_row(summary, live, now):
 def snapshot(api_key, now, fetch=get_json):
     if not api_key:
         raise ValueError("PitchAPI key unavailable in Actions.")
+    catalogue = unwrap(fetch("/leagues", api_key), "leagues")
+    if not isinstance(catalogue, list):
+        raise ValueError("Unexpected PitchAPI league catalog.")
+    comp_by_provider = {}
+    for comp, (country, aliases) in REGISTRY.items():
+        candidates = matching_leagues(catalogue, country, aliases)
+        if len(candidates) == 1 and candidates[0].get("id"):
+            comp_by_provider[candidates[0]["id"]] = comp
+    if not comp_by_provider:
+        raise ValueError("No supported competitions in the PitchAPI catalog.")
     event_ids = {}
     days = [now.date()] if now.hour >= 4 else [(now - timedelta(days=1)).date(), now.date()]
     for d in days:
@@ -73,18 +87,18 @@ def snapshot(api_key, now, fetch=get_json):
         for row in matches:
             if not isinstance(row, dict) or not re.fullmatch(r"m_[A-Za-z0-9]{1,32}", str(row.get("id"))):
                 continue
-            league = normalize((row.get("league") or {}).get("name"))
+            league = (row.get("league") or {}).get("id")
             status = str(row.get("status") or "").casefold().replace(" ", "_").replace("-", "_")
-            if status in IN_PLAY and league in NAMES:
-                event_ids[row["id"]] = row
+            if status in IN_PLAY and league in comp_by_provider:
+                event_ids[row["id"]] = (row, comp_by_provider[league])
     live_matches, misses = [], 0
     # Even across simultaneous fixtures this stays below the provider's 60/minute live cap.
     bounded_matches = list(event_ids.values())[:40]
-    for row in bounded_matches:
+    for row, comp in bounded_matches:
         try:
             payload = fetch(f"/matches/{row['id']}/live", api_key)
             live = unwrap(payload)
-            score = live_row(row, live, now)
+            score = live_row(row, live, now, comp)
             if score:
                 live_matches.append(score)
             else:

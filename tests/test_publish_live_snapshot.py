@@ -4,7 +4,7 @@ from v3_engine.publish_live_snapshot import snapshot
 
 NOW = datetime(2026, 12, 8, 19, 30, tzinfo=timezone.utc)
 MATCH = {
-    "id": "m_B8x2K9", "status": "started", "league": {"name": "UEFA Champions League"},
+    "id": "m_B8x2K9", "status": "started", "league": {"name": "UEFA Champions League", "id": "l_u1"},
     "home_team": {"name": "Home FC"}, "away_team": {"name": "Away FC"},
     "time_utc": "2026-12-08T19:00:00Z",
 }
@@ -16,9 +16,12 @@ LIVE = {"match_id": MATCH["id"], "status": "started", "live": True,
 def fake_fetch(live_payload):
     def fetch(path, api_key, params=None):
         assert api_key == "secret"
+        if path == "/leagues":
+            return {"data": {"leagues": [MATCH["league"]]}}
         if path.startswith("/date/"):
             assert params == {"status": "all"}
-            return {"data": {"matches": [MATCH, {**MATCH, "id": "m_future", "status": "not_started"}]}}
+            return {"data": {"matches": [MATCH, {**MATCH, "id": "m_future", "status": "not_started"},
+                                              {**MATCH, "id": "m_other", "league": {"id": "l_other", "name": "UEFA Champions League"}}]}}
         assert path == "/matches/m_B8x2K9/live"
         return {"data": live_payload}
     return fetch
