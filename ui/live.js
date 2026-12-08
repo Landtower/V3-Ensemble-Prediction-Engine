@@ -1,0 +1,141 @@
+/* In-play conditional goals model. No account credentials in this bundle. */
+(() => {
+  'use strict';
+  const source='https://raw.githubusercontent.com/Landtower/V3-Ensemble-Prediction-Engine/live-feed/live.json';
+  const integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+  const rate=(x)=>x!==''&&x!=null&&Number.isFinite(Number(x))&&Number(x)>0&&Number(x)<=15;
+  function calculate(f, h, a, minute){
+    if(!integer(h,0,30)||!integer(a,0,30)||!integer(minute,0,89)
+        ||!rate(f.expected_home_goals)||!rate(f.expected_away_goals))return null;
+    const left=(90-minute)/90;
+    const pmf=lambda=>{
+      const p=[Math.exp(-lambda)];
+      for(let i=1;i<=40;i++)p.push(p[i-1]*lambda/i);
+      return p;
+    };
+    const hp=pmf(Number(f.expected_home_goals)*left),ap=pmf(Number(f.expected_away_goals)*left);
+    const final=[],over=[0,0,0,0,0,0];let home=0,draw=0,away=0,btts=0,total=0;
+    for(let i=0;i<hp.length;i++)for(let j=0;j<ap.length;j++){
+      const x=h+i,y=a+j,p=hp[i]*ap[j]; total+=p;
+      final.push({score:`${x}–${y}`,p});
+      if(x>y)home+=p;else if(x===y)draw+=p;else away+=p;
+      if(x&&y)btts+=p;
+      over.forEach((_,k)=>{if(x+y>k+.5)over[k]+=p});
+    }
+    const norm=x=>Math.max(0,Math.min(1,x/total));
+    return {scores:final.sort((x,y)=>y.p-x.p).slice(0,3).map(x=>({...x,p:norm(x.p)})),
+      home:norm(home),draw:norm(draw),away:norm(away),btts:norm(btts),over:over.map(norm)};
+  }
+  const aliases=new Map([
+    ['aek','aek athens'],['aek athens fc','aek athens'],['galatasaray sk','galatasaray'],
+    ['bayer leverkusen','leverkusen'],['bayer 04 leverkusen','leverkusen'],['besiktas jk','besiktas'],
+    ['man united','manchester united'],['man city','manchester city'],['psg','paris saint germain'],['paris','paris saint germain'],
+    ['fc kairat','kairat almaty'],['universitatea craiova','u craiova']
+  ]);
+  function canon(s){
+    const key=String(s??'').toLowerCase().replace(/ı/g,'i').normalize('NFD')
+      .replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
+    return aliases.get(key)||key;
+  }
+  function findFixture(row, fixtures){
+    const dt=new Date(row.kickoff_utc);
+    if(!Number.isFinite(dt.getTime()))return null;
+    const dates=new Set([dt.toISOString().slice(0,10), new Date(dt.getTime()+3*3600000).toISOString().slice(0,10)]);
+    const matches=fixtures.filter(f=>f.competition_id===row.competition_id&&dates.has(f.kickoff_date_local)
+      &&canon(f.home_team)===canon(row.home_team)&&canon(f.away_team)===canon(row.away_team));
+    return matches.length===1&&matches[0].has_prediction?matches[0]:null;
+  }
+  const age=(t,now=Date.now())=>(now-Date.parse(t))/1000;
+  function activeRows(feed,now=Date.now()){
+    if(feed?.version!==1||!Array.isArray(feed.matches)||!(-30<=age(feed.generated_at,now)&&age(feed.generated_at,now)<=1080))return null;
+    return feed.matches.filter(r=>r && -30<=age(r.observed_at,now)&&age(r.observed_at,now)<=360);
+  }
+  function makeUI({el,esc,pct,section,table,totals,clubs,data,filterLeague,onError}){
+    let timer=null, generation=0, rows=[], selected=null, activated=false, busy=false;
+    const panel=el('livePanel'), list=el('liveList'), stat=el('liveFeedStatus'), preview=el('livePrediction');
+    function render(f,s,manual=false){
+      const title=`${s.home_team} – ${s.away_team}`;
+      const period=String(s.period??'').toUpperCase();
+      const validPeriod=manual||['1H','2H','HT','FIRST_HALF','SECOND_HALF','HALF_TIME'].includes(period);
+      const p=f&&validPeriod?calculate(f,s.home_goals,s.away_goals,s.minute):null;
+      const note=manual?'Elle girilen senaryo; canlı yayın verisi değil.':`PitchAPI · Gözlem: ${new Date(s.observed_at).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul'})} TSİ`;
+      const makeTotals=p?totals('Maç sonu toplam gol (mevcut gol dahil)',p.over.map((v,i)=>[String(i+.5).replace('.',','),1-v,v])):'';
+      let unavailable='Bu maç V3 fikstüründe güvenle eşleşmedi veya maç önü gol modeli yok.';
+      if(f)unavailable='Bu maç durumu için 90 dakika tahmini gösterilmiyor (uzatma veya geçersiz dakika/skor).';
+      preview.innerHTML=`<h3>${esc(title)}</h3><p><strong>${esc(s.home_goals)}–${esc(s.away_goals)}</strong> · ${esc(s.clock || s.minute+"′")}</p><p class="muted">${esc(note)}</p>`
+        +(p?`<div class="scores">${p.scores.map(x=>`<div class="score"><b>${esc(x.score)}</b>${pct(x.p)}</div>`).join('')}</div>`
+        +section('Maç sonucu ve gol',table('90 dakika sonucuna göre',[
+          ['Ev sahibi',p.home],['Beraberlik',p.draw],['Deplasman',p.away],
+          ['Karşılıklı gol var',p.btts],['Karşılıklı gol yok',1-p.btts]
+        ])+makeTotals,true)
+        +'<p class="muted">Deneysel tahmin: mevcut skor, dakika ve V3 maç önü gol beklentisini kullanır. Ani tempo, kırmızı kart veya uzatma etkisi dahil değildir. Geçmiş canlı isabeti ölçülmedi.</p>'
+        :`<p class="muted">${esc(unavailable)}</p>`);
+    }
+    function visibleRows(){
+      return rows.filter(r=>!filterLeague()||r.competition_id===filterLeague());
+    }
+    function renderList(){
+      const filtered=visibleRows();
+      list.innerHTML=filtered.map(r=>`<button class="fixture" type="button" data-live-id="${esc(r.id)}" aria-pressed="${r.id===selected}">${esc(r.home_team)} – ${esc(r.away_team)} <b>${esc(r.home_goals)}–${esc(r.away_goals)}</b><small>${esc(r.clock)} · ${esc(clubs().get(r.competition_id)||r.competition_id)}</small></button>`).join('');
+      list.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+        selected=btn.dataset.liveId;
+        renderList();
+        const r=rows.find(r=>r.id===selected);
+        if(r)render(findFixture(r,data()?.fixtures??[]),r);
+      });
+    }
+    async function refresh(){
+      if(!activated||busy)return;
+      busy=true;
+      const g=generation;
+      try{
+        const response=await fetch(source,{cache:'no-store',signal:AbortSignal.timeout(9000)});
+        if(!response.ok)throw Error('live feed');
+        const feed=await response.json();
+        if(!activated||g!==generation)return;
+        const fresh=activeRows(feed);
+        rows=fresh??[];
+        if(fresh==null) stat.textContent='Canlı veri güncel değil. Eski skorla tahmin üretilmiyor.';
+        else if(!rows.length)stat.textContent=feed.active_count?'Canlı maç var, güncel skor ve dakika henüz doğrulanmadı.':'Son güncellemede kapsanan canlı maç bulunmadı.';
+        else stat.textContent=`${rows.length} canlı maç · Veri gecikebilir. ${feed.unavailable_count?`${feed.unavailable_count} maçın güncel verisi yok.`:''}`;
+        if(!visibleRows().length&&rows.length)stat.textContent='Seçili ligde doğrulanmış canlı maç yok.';
+      }catch{
+        if(!activated||g!==generation)return;
+        rows=[];stat.textContent='Otomatik canlı veri şu anda alınamıyor. Elle senaryo girebilirsin.';
+      }finally{busy=false;}
+      if(!activated||g!==generation)return;
+      renderList();
+      if(selected){
+        const r=visibleRows().find(r=>r.id===selected);
+        if(r)render(findFixture(r,data()?.fixtures??[]),r);
+        else{selected=null;preview.textContent='Maçın güncel canlı verisi yok. Tahmin gösterilmiyor.';}
+      }
+    }
+    function fillManual(){
+      const fixtures=(data()?.fixtures??[]).filter(f=>f.has_prediction&&f.is_upcoming&&(!filterLeague()||f.competition_id===filterLeague()));
+      const sel=el('liveManualMatch'),keep=sel.value;
+      sel.innerHTML='<option value="">Maç seç</option>'+fixtures.map(f=>`<option value="${esc(f.match_id)}">${esc(f.kickoff_date_local)} · ${esc(f.home_team)} – ${esc(f.away_team)}</option>`).join('');
+      if(fixtures.some(f=>f.match_id===keep))sel.value=keep;
+    }
+    el('liveRefresh').onclick=refresh;
+    el('liveManual').onsubmit=event=>{
+      event.preventDefault();
+      const f=data()?.fixtures?.find(x=>x.match_id===el('liveManualMatch').value);
+      if(!f){preview.textContent='Önce maç seç.';return;}
+      selected=null;renderList();
+      render(f,{home_team:f.home_team,away_team:f.away_team,home_goals:Number(el('liveHomeGoals').value),
+        away_goals:Number(el('liveAwayGoals').value),minute:Number(el('liveMinute').value)},true);
+    };
+    return {
+      enter(){ if(activated){fillManual();renderList();return;}
+        activated=true;generation++;panel.hidden=false;fillManual();refresh();timer=setInterval(refresh,30000);},
+      leave(){if(activated){activated=false;generation++;clearInterval(timer);}
+        panel.hidden=true;selected=null;preview.textContent='Canlı bir maç seç veya skoru elle gir.';},
+      onFilter(){if(activated){
+        if(selected&&!visibleRows().some(r=>r.id===selected)){selected=null;preview.textContent='Seçili ligden canlı maç seç.';}
+        fillManual();renderList();refresh();
+      }},
+    };
+  }
+  globalThis.MatchLabLive={calculate,findFixture,activeRows,makeUI};
+})();

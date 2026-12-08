@@ -10,6 +10,7 @@ on:
       - src/v3_engine/ingest_openplay_xg.py
       - src/v3_engine/publish_dashboard_data.py
       - src/v3_engine/normalize_open_matchday.py
+      - ui/live.js
       - src/v3_engine/match_count_markets.py
       - src/v3_engine/monte_carlo.py
       - src/v3_engine/ensemble.py
@@ -100,6 +101,7 @@ jobs:
           name: match-analysis-dashboard
           path: |
             ui/index.html
+            ui/live.js
             ui/data/dashboard.json
           if-no-files-found: error
       - name: Preserve reports for inspection

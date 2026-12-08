@@ -9,9 +9,9 @@
 :root{color-scheme:dark;--bg:#101715;--panel:#17211d;--line:#32413a;--text:#edf5ef;--muted:#abbdb2;--accent:#c6f579}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}button,input,select{font:inherit;color:inherit}button,input,select,summary{min-height:44px}button,summary{cursor:pointer}a{color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .wrap{max-width:1120px;margin:auto;padding:24px clamp(13px,4vw,42px) 48px}header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}h1,h2,h3,p{margin:0}h1{font-size:24px}h2{font-size:clamp(21px,4vw,32px);line-height:1.18}h3{font-size:17px}small,.muted{color:var(--muted);font-size:13px}.brand{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.1em}.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.picker label{display:block;margin:10px 0 4px}.picker select,.picker input{width:100%;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px}.filters{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:12px}.filters button,.fixture,#download{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}.filters [aria-pressed=true],.fixture[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-#matchList{display:grid;gap:6px;max-height:320px;overflow:auto;margin:12px 0}.fixture{display:block;width:100%;text-align:left;overflow-wrap:anywhere}.fixture small{display:block}#download{margin-top:6px;font-size:13px}.hero{margin-bottom:12px}.hero p{margin-bottom:6px}.hero p:last-child{margin:7px 0 0}.score-head{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.score{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px;text-align:center}.score b{display:block;color:var(--accent);font-size:23px}
+#matchList{display:grid;gap:6px;max-height:320px;overflow:auto;margin:12px 0}.fixture{display:block;width:100%;text-align:left;overflow-wrap:anywhere}.fixture small{display:block}#download{margin-top:6px;font-size:13px}.live-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.live-grid{display:grid;gap:8px;margin:10px 0}.live-manual{display:grid;gap:7px}.live-manual input,.live-manual select{width:100%;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px}.live-values{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.live-button{border:1px solid var(--line);background:var(--bg);padding:6px 10px;border-radius:8px}#livePrediction{margin-top:12px}.hero{margin-bottom:12px}.hero p{margin-bottom:6px}.hero p:last-child{margin:7px 0 0}.score-head{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.score{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px;text-align:center}.score b{display:block;color:var(--accent);font-size:23px}
 .sections{display:grid;gap:8px}.market{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 13px}.market summary{font-weight:700;line-height:1.35;padding:12px 0}.market p{margin:0 0 8px}.table{width:100%;table-layout:fixed;border-collapse:collapse;margin:0 0 9px}.table th,.table td{padding:8px 3px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.table th:first-child,.table td:first-child{text-align:left;width:52%;overflow-wrap:anywhere}.table th{font-size:13px;color:var(--muted);font-weight:500}.table caption{text-align:left;font-size:13px;color:var(--muted);padding:6px 0}
-@media(max-width:760px){header{align-items:flex-start}#dataStatus{text-align:right;max-width:42%}.layout{grid-template-columns:minmax(0,1fr);gap:12px}#matchList{max-height:205px}.filters{grid-template-columns:repeat(4,1fr)}.filters button{padding:5px;font-size:13px}}[hidden]{display:none!important}
+@media(max-width:760px){header{align-items:flex-start}#dataStatus{text-align:right;max-width:42%}.layout{grid-template-columns:minmax(0,1fr);gap:12px}#matchList{max-height:205px}.filters{grid-template-columns:repeat(5,1fr)}.filters button{padding:5px;font-size:13px}}[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -23,12 +23,31 @@
 <label for="league">Lig</label><select id="league"><option value="">Tüm ligler</option></select>
 <label for="search">Takım ara</label><input id="search" type="search" placeholder="Örn. Fenerbahçe">
 <div class="filters" aria-label="Fikstür filtresi">
+<button type="button" data-days="live" aria-controls="livePanel" aria-pressed="false">Canlı</button>
 <button type="button" data-days="0" aria-pressed="true">Bugün</button><button type="button" data-days="1" aria-pressed="false">Yarın</button><button type="button" data-days="results" aria-pressed="false">Sonuçlar</button><button type="button" data-days="all" aria-pressed="false">Tümü</button>
 </div>
 <div id="matchList"></div>
 <button type="button" id="download">Tahminleri CSV indir</button><p id="actionStatus" class="muted" role="status"></p>
 </aside>
 <main>
+<section id="livePanel" class="panel" hidden aria-labelledby="liveTitle">
+  <div class="live-actions"><h2 id="liveTitle">Canlı</h2><button class="live-button" type="button" id="liveRefresh">Yenile</button></div>
+  <p id="liveFeedStatus" class="muted" aria-live="polite">Canlı veri kontrol ediliyor…</p>
+  <div id="liveList" class="live-grid"></div>
+  <details class="market">
+    <summary>Skor ve dakika elle gir</summary>
+    <form id="liveManual" class="live-manual">
+      <label>Maç<select id="liveManualMatch" required></select></label>
+      <div class="live-values">
+        <label>Ev sahibi<input id="liveHomeGoals" type="number" min="0" max="30" value="0" required></label>
+        <label>Deplasman<input id="liveAwayGoals" type="number" min="0" max="30" value="0" required></label>
+        <label>Dakika<input id="liveMinute" type="number" min="0" max="89" value="60" required></label>
+      </div>
+      <button type="submit" class="live-button">Maç içi senaryoyu hesapla</button>
+    </form>
+  </details>
+  <div id="livePrediction" aria-live="polite">Canlı bir maç seç veya skoru elle gir.</div>
+</section>
 <div id="empty" class="panel" role="status">Tahmini görmek için bir maç seç.</div>
 <div id="analysis" hidden>
 <section class="panel hero" aria-labelledby="matchName">
@@ -40,6 +59,7 @@
 </main>
 </div>
 </div>
+<script src="./live.js"></script>
 <script>
 const byId = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -71,10 +91,32 @@ function filteredFixtures(){
     .sort((a,b) => (dayFilter==='results'?-1:1)*(`${a.kickoff_date_local} ${a.kickoff_time_local}`).localeCompare(`${b.kickoff_date_local} ${b.kickoff_time_local}`));
 }
 function setFilter(filter){
-  dayFilter = filter;
+  if(filter==='live'){
+    dayFilter=filter;
+    byId('empty').hidden=true;
+    byId('analysis').hidden=true;
+    byId('matchList').hidden=true;
+    byId('download').hidden=true;
+    byId('search').hidden=true;
+    document.querySelector('label[for=search]').hidden=true;
+    liveUI.enter();
+  }else{
+    const wasLive=dayFilter==='live';
+    dayFilter=filter;
+    liveUI.leave();
+    byId('matchList').hidden=false;
+    byId('download').hidden=false;
+    byId('search').hidden=false;
+    document.querySelector('label[for=search]').hidden=false;
+    if(wasLive){
+      if(selected)showAnalysis();
+      else byId('empty').hidden=false;
+    }
+  }
   document.querySelectorAll('[data-days]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.days===filter)));
 }
 function renderList(){
+  if(dayFilter==='live'){liveUI.onFilter();return;}
   const list = filteredFixtures();
   byId('matchList').innerHTML = list.length ? list.slice(0,300).map(f => {
     const settled=hasResult(f), score=`${f.actual_home_goals}-${f.actual_away_goals}`;
@@ -171,13 +213,17 @@ async function load(){
     byId('league').innerHTML='<option value="">Tüm ligler</option>'+data.competitions.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
     const timestamp = new Date(data.source_generated_at_utc || data.generated_at_utc);
     byId('dataStatus').textContent=Number.isNaN(timestamp.getTime())?'Veri tarihi yok':`Veri: ${timestamp.toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'})} TSİ`;
-    if(!filteredFixtures().length)setFilter('all');
+    if(dayFilter!=='live'&&!filteredFixtures().length)setFilter('all');
     renderList();
   }catch{
     byId('dataStatus').textContent='Veri yüklenemedi';
     byId('empty').textContent='Tahmin verisi yüklenemedi. Biraz sonra sayfayı yenile.';
   }
 }
+const liveUI = MatchLabLive.makeUI({
+  el:byId,esc,pct,section,table,totals:totalTable,
+  clubs:()=>clubs,data:()=>data,filterLeague:()=>byId('league').value
+});
 byId('league').onchange=renderList;byId('search').oninput=renderList;
 document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{setFilter(b.dataset.days);renderList()});
 byId('download').onclick=downloadCsv;
