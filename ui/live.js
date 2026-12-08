@@ -81,6 +81,7 @@
       if(f)unavailable='Bu maç durumu için 90 dakika tahmini gösterilmiyor (uzatma veya geçersiz dakika/skor).';
       preview.innerHTML=`<h3>${esc(title)}</h3><p><strong>${esc(s.home_goals)}–${esc(s.away_goals)}</strong> · ${esc(s.clock || (period==='HT'?'Devre arası':s.minute+"′"))}</p><p class="muted">${esc(note)}</p>`
         +(contextText?`<p class="muted">${esc(contextText)} · Bilgi amaçlı; tahmine dahil değil.</p>`:'')
+        +(p&&s.home_goals===0&&s.away_goals===0?`<p>İlk gol çıkar: <strong>${pct(p.over[0])}</strong> · Maç 0–0 biter: <strong>${pct(1-p.over[0])}</strong></p>`:'')
         +(p?`<div class="scores">${p.scores.map(x=>`<div class="score"><b>${esc(x.score)}</b>${pct(x.p)}</div>`).join('')}</div>`
         +section('Maç sonucu ve gol',table('90 dakika sonucuna göre',[
           ['Ev sahibi',p.home],['Beraberlik',p.draw],['Deplasman',p.away],
