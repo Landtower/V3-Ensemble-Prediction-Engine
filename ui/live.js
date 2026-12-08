@@ -89,8 +89,25 @@
     }
     return [...known.values()];
   }
+  function captureObservation(memory,observed,fixture,calibration){
+    if(!fixture?.match_id||!observed?.id||!Number.isFinite(Date.parse(observed.kickoff_utc)))return null;
+    const key=fixture.match_id+':'+observed.id+':'+observed.kickoff_utc;
+    const ts=Date.parse(observed.observed_at),last=memory.get(key);
+    const period=String(observed.period??'').toUpperCase();
+    if(!Number.isFinite(ts)||!['1H','2H','HT','FIRST_HALF','SECOND_HALF','HALF_TIME'].includes(period))return null;
+    if(last&&ts<=last.timestamp)return ts===last.timestamp?last:null;
+    const minute=['HT','HALF_TIME'].includes(period)?45:observed.minute;
+    const prediction=calculate(fixture,observed.home_goals,observed.away_goals,minute,{period,calibration});
+    if(!prediction)return null;
+    const current={timestamp:ts,observation:observed,prediction,
+      previous:last?{observation:last.observation,prediction:last.prediction}:null};
+    memory.delete(key);memory.set(key,current);
+    if(memory.size>80)memory.delete(memory.keys().next().value);
+    return current;
+  }
   function makeUI({el,esc,pct,section,table,totals,clubs,data,filterLeague,onError}){
     let timer=null, expiry=null, generation=0, lastFeed=null, selected=null, activated=false, busy=false;
+    const observations=new Map();
     const panel=el('livePanel'), list=el('liveList'), stat=el('liveFeedStatus'), preview=el('livePrediction');
     function render(f,s,manual=false){
       const old=preview.querySelector('.ask-card');
@@ -98,8 +115,9 @@
       const title=`${s.home_team} – ${s.away_team}`;
       const period=String(s.period??'').toUpperCase();
       const validPeriod=manual||['1H','2H','HT','FIRST_HALF','SECOND_HALF','HALF_TIME'].includes(period);
-      const p=f&&validPeriod?calculate(f,s.home_goals,s.away_goals,period==="HT"||period==="HALF_TIME"?45:s.minute,
-        {period,calibration:data()?.live_calibration}):null;
+      const saved=!manual&&f&&validPeriod?captureObservation(observations,s,f,data()?.live_calibration):null;
+      const p=saved?.prediction??(f&&validPeriod?calculate(f,s.home_goals,s.away_goals,period==="HT"||period==="HALF_TIME"?45:s.minute,
+        {period,calibration:data()?.live_calibration}):null);
       const note=manual?'Elle girilen senaryo; canlı yayın verisi değil.':`PitchAPI · Gözlem: ${new Date(s.observed_at).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul'})} TSİ`;
       const context=s.context??{};
       const labels=[['xg','Canlı xG'],['red_cards','Kırmızı kart']].filter(([key])=>
@@ -127,7 +145,7 @@
         }
         preview.append(card);
         MatchLabAsk.mount(card.lastElementChild,()=>({
-          mode:manual?'manual':'live',fixture:f,prediction:p,observation:s,
+          mode:manual?'manual':'live',fixture:f,prediction:p,observation:s,previous:saved?.previous,
           minute:['HT','HALF_TIME'].includes(period)?45:s.minute
         }),taskKey);
       }
@@ -138,6 +156,10 @@
       if(!activated)return;
       const now=Date.now(), fresh=activeRows(lastFeed,now), fixtureData=data()?.fixtures;
       const rows=cards(lastFeed,fixtureData,now);
+      const calibration=data()?.live_calibration;
+      for(const {r,reason} of rows){
+        if(reason==='ready')captureObservation(observations,r,findFixture(r,fixtureData??[]),calibration);
+      }
       const filtered=rows.filter(({r})=>!filterLeague()||r.competition_id===filterLeague());
       if(lastFeed){
         const caption=fresh==null?'Veri güncel değil. Eski skorla tahmin gösterilmiyor.':
@@ -209,5 +231,5 @@
       onFilter(){if(activated){fillManual();drawFeed();refresh();}},
     };
   }
-  globalThis.MatchLabLive={calculate,findFixture,activeRows,cards,makeUI};
+  globalThis.MatchLabLive={calculate,findFixture,activeRows,cards,captureObservation,makeUI};
 })();
