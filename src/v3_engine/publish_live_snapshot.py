@@ -86,6 +86,25 @@ def live_row(summary, live, now, competition_id):
     }
 
 
+def unavailable_card(summary, competition_id, reason):
+    """Publish fixture identity and a coarse status, never an unverified score."""
+    names = [summary.get(key) for key in ("home_team", "away_team")]
+    home, away = (team.get("name") if isinstance(team, dict) else None for team in names)
+    if not all(isinstance(name, str) and name.strip() for name in (home, away)):
+        return None
+    return {"id": summary["id"], "competition_id": competition_id,
+            "home_team": home, "away_team": away, "reason": reason}
+
+
+def unavailable_reason(summary, live, now):
+    if not isinstance(live, dict) or live.get("match_id") != summary.get("id") or live.get("status") != "started":
+        return "unverified"
+    observed = timestamp(live.get("fetched_at"))
+    if live.get("stale") or (observed and (now-observed).total_seconds() > 180):
+        return "delayed"
+    return "unverified"
+
+
 def snapshot(api_key, now, fetch=get_json):
     if not api_key:
         raise ValueError("PitchAPI key unavailable in Actions.")
@@ -113,7 +132,7 @@ def snapshot(api_key, now, fetch=get_json):
             status = str(row.get("status") or "").casefold().replace(" ", "_").replace("-", "_")
             if status in IN_PLAY and league in comp_by_provider:
                 event_ids[row["id"]] = (row, comp_by_provider[league])
-    live_matches, misses = [], 0
+    live_matches, unavailable, misses = [], [], 0
     # Even across simultaneous fixtures this stays below the provider's 60/minute live cap.
     bounded_matches = list(event_ids.values())[:40]
     for row, comp in bounded_matches:
@@ -123,13 +142,22 @@ def snapshot(api_key, now, fetch=get_json):
             score = live_row(row, live, now, comp)
             if score:
                 live_matches.append(score)
-            else:
-                misses += 1
+                continue
+            reason = unavailable_reason(row, live, now)
         except (RuntimeError, KeyError, ValueError, AttributeError, TypeError):
-            misses += 1
+            reason = "source_error"
+        misses += 1
+        card = unavailable_card(row, comp, reason)
+        if card:
+            unavailable.append(card)
+    for row, comp in list(event_ids.values())[40:]:
+        card = unavailable_card(row, comp, "queue")
+        if card:
+            unavailable.append(card)
     return {"version": 1, "generated_at": now.isoformat(), "source": "PitchAPI",
             "active_count": len(event_ids), "unavailable_count": misses + len(event_ids)-len(bounded_matches),
-            "matches": live_matches}
+            "matches": live_matches, "unavailable_matches": unavailable}
+
 
 
 def main():

@@ -40,3 +40,16 @@ test('learned halftime factors are used only in validated competitions and futur
     assert.equal(calculate(f,0,0,m,o).calibrated,false);
   }
 });
+
+test('cards distinguish stale feed, unverified rows, no model and unmatched fixtures from ready',()=>{
+  const {cards}=globalThis.MatchLabLive;
+  const r={...fixture,id:'m1',kickoff_utc:'2026-12-08T20:00:00Z',observed_at:'2026-12-08T20:30:00Z',
+    home_goals:0,away_goals:0,minute:30,period:'1H'};
+  const feed={version:1,generated_at:r.observed_at,matches:[r],unavailable_matches:[{...r,id:'m2',reason:'source_error'}]};
+  const now=Date.parse(r.observed_at)+10_000;
+  assert.deepEqual(cards(feed,[fixture],now).map(x=>x.reason),['ready','source_error']);
+  assert.equal(cards(feed,[],now)[0].reason,'unmatched');
+  assert.equal(cards(feed,[{...fixture,has_prediction:false}],now)[0].reason,'no_model');
+  assert.equal(cards(feed,[fixture],now+360_000)[0].reason,'delayed');
+  assert.deepEqual(cards(feed,[fixture],now+1080_000).map(x=>x.reason),['delayed','delayed']);
+});

@@ -20,7 +20,9 @@ function capture(feed,dashboard,history,now=Date.now()){
   const rows=history.rows.slice(),seen=new Set(rows.map(r=>r.match_id+':'+r.checkpoint));
   const priorByMatch=new Map(rows.filter(r=>r.pregame?.as_of).map(r=>[r.match_id,r.pregame]));
   const fixtures=dashboard?.fixtures;
-  if(!Array.isArray(fixtures)||fixtures.length===0)return {version:1,rows};
+  const coverage_started_at=Number.isFinite(Date.parse(history.coverage_started_at))?
+    history.coverage_started_at:new Date(now).toISOString();
+  if(!Array.isArray(fixtures)||fixtures.length===0)return {version:1,coverage_started_at,rows};
   for(const r of activeRows(feed,now)??[]){
     const period=String(r.period??'').toUpperCase();
     const ht=period==='HT'||period==='HALF_TIME';
@@ -46,7 +48,7 @@ function capture(feed,dashboard,history,now=Date.now()){
       seen.add(key);
     }
   }
-  return {version:1,rows:rows.slice(-maxRecords)};
+  return {version:1,coverage_started_at,rows:rows.slice(-maxRecords)};
 }
 if(require.main===module){
   const [snapshot,data,out]=process.argv.slice(2);
@@ -55,7 +57,7 @@ if(require.main===module){
   const f=read(snapshot);
   const d=f.matches?.length?read(data):null;
   const merged=capture(f,d,prev);
-  if(!fs.existsSync(out)||merged.rows.length!==prev.rows.length||
+  if(!fs.existsSync(out)||merged.coverage_started_at!==prev.coverage_started_at||merged.rows.length!==prev.rows.length||
     JSON.stringify(merged.rows.at(-1))!==JSON.stringify(prev.rows.at(-1))){
     fs.writeFileSync(out,JSON.stringify(merged)+'\n');
   }
