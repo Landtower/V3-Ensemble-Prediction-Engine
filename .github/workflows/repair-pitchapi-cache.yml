@@ -1,0 +1,55 @@
+name: Repair saved PitchAPI player cache
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/v3_engine/ingest_pitchapi.py
+      - .github/workflows/repair-pitchapi-cache.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: open-matchday-sync
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Recover historical fields without contacting PitchAPI
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 src/v3_engine/ingest_pitchapi.py --reprocess-cached-player-stats | tee "$RUNNER_TEMP/pitchapi-repair.json"
+            git add -f data/processed/pitchapi_player_match_stats.csv
+            if git diff --cached --quiet; then
+              exit 0
+            fi
+            cp "$RUNNER_TEMP/pitchapi-repair.json" data/reports/pitchapi_cache_repair.json
+            git add -f data/reports/pitchapi_cache_repair.json
+            git commit -m "data: recover cached PitchAPI historical player statistics"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
+      - name: Attach recovery counts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pitchapi-cache-repair-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pitchapi-repair.json
