@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 import re
 import time
@@ -160,24 +161,39 @@ def scalar_stats(player_row: dict) -> dict[str, float | int | None]:
         key_normalized = normalize(key)
         output = next((name for name, aliases in wanted.items()
                        if key_normalized in {normalize(alias) for alias in aliases}), None)
-        if output is None or value is None or isinstance(value, (dict, list)):
+        if isinstance(value, dict):
+            value = value.get("value")
+        if output is None or value is None or isinstance(value, (dict, list, bool)):
             return
         try:
             number = float(value)
+            if not math.isfinite(number) or number < 0:
+                return
+            if output in ("minutes", "goals", "assists") and not number.is_integer():
+                return
             values[output] = int(number) if output in ("minutes", "goals", "assists") else number
         except (TypeError, ValueError):
             return
 
-    stats = player_row.get("stats", {})
-    if isinstance(stats, dict):
-        for key, value in stats.items():
-            assign(key, value)
-    elif isinstance(stats, list):
-        for group in stats:
-            if isinstance(group, dict):
-                for item in group.get("items", group.get("stats", [])) or []:
-                    if isinstance(item, dict):
-                        assign(item.get("key", ""), item.get("value"))
+    def visit(node: object, label: str = "") -> None:
+        if isinstance(node, list):
+            for item in node:
+                visit(item)
+        elif isinstance(node, dict):
+            if "items" in node or "stats" in node:
+                for child in ("items", "stats"):
+                    if child in node:
+                        visit(node[child])
+            elif "stat" in node or "value" in node:
+                value = node.get("value")
+                assign(node.get("key") or label, node.get("stat") if value is None else value)
+            else:
+                for key, item in node.items():
+                    visit(item, key)
+        else:
+            assign(label, node)
+
+    visit(player_row.get("stats", {}))
     return values
 
 def player_rows(payload: dict, match: dict, competition_id: str, season: str,
@@ -331,6 +347,65 @@ def append_jsonl(path: Path, rows: list[dict]) -> None:
             seen.add(key)
 
 
+def reprocess_cached_player_stats(rows: list[dict], records: list[dict]) -> tuple[list[dict], dict]:
+    """Fill blanks using only the matching source observation, without recoding its date."""
+    index = {}
+    for record in records:
+        prefix = tuple(record.get(key) for key in ("competition_id", "match_id", "retrieved_at_utc"))
+        if not all(prefix):
+            continue
+        payload = record.get("payload")
+        data = unwrap(payload) if isinstance(payload, dict) else None
+        if isinstance(data, dict):
+            data = data.get("players")
+        if not isinstance(data, list):
+            continue
+        for item in data:
+            if not isinstance(item, dict):
+                continue
+            player, team = item.get("player") or {}, item.get("team") or {}
+            if not isinstance(player, dict) or not isinstance(team, dict):
+                continue
+            player_id = str(player.get("id") or item.get("player_id") or "")
+            team_id = str(item.get("team_id") or team.get("id") or team.get("team_id") or "")
+            if player_id and team_id:
+                key = prefix + (team_id, player_id)
+                if key in index:
+                    index[key] = None  # an ambiguous source must not fill any blanks
+                else:
+                    index[key] = scalar_stats(item)
+    repaired, recovered, matches = [], {}, {}
+    for old in rows:
+        row = dict(old)
+        key = tuple(row.get(k) for k in ("competition_id", "match_id", "retrieved_at_utc", "team_id", "player_id"))
+        normalized = index.get(key)
+        if normalized:
+            for field, value in normalized.items():
+                if value is None or (row.get(field) is not None and str(row[field]).strip() != ""):
+                    continue
+                row[field] = value
+                recovered[field] = recovered.get(field, 0) + 1
+                if field == "xg":
+                    matches.setdefault(row["competition_id"], set()).add(row["match_id"])
+        repaired.append(row)
+    report = {"rows_preserved": len(repaired), "recovered_values": recovered,
+              "xg_matches_recovered": {comp: len(ids) for comp, ids in sorted(matches.items())},
+              "source": "saved post-match PitchAPI payloads; exact original observation time",
+              "api_requests": 0}
+    return repaired, report
+
+
+def rebuild_local_player_cache() -> dict:
+    raw = read_jsonl(RAW / "player_stats.jsonl")
+    current = read_csv(PLAYER_ROWS)
+    if not raw or not current:
+        raise RuntimeError("Existing PitchAPI raw and normalized player caches are required.")
+    rows, report = reprocess_cached_player_stats(current, raw)
+    if report["recovered_values"]:
+        write_csv(PLAYER_ROWS, PLAYER_FIELDS, rows)
+    return report
+
+
 def run(api_key: str | None = None, lineup_window_hours: int | None = None) -> dict:
     key = api_key or os.getenv("PITCHAPI_API_KEY", "")
     REPORT.parent.mkdir(parents=True, exist_ok=True)
@@ -469,8 +544,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api-key", default=None, help="Prefer PITCHAPI_API_KEY environment variable.")
     parser.add_argument("--lineup-window-hours", type=int, default=None)
+    parser.add_argument("--reprocess-cached-player-stats", action="store_true",
+                        help="Repair processed historical rows from saved responses without calling PitchAPI.")
     args = parser.parse_args()
-    run(args.api_key, args.lineup_window_hours)
+    if args.reprocess_cached_player_stats:
+        print(json.dumps(rebuild_local_player_cache(), indent=2))
+    else:
+        run(args.api_key, args.lineup_window_hours)
 
 
 if __name__ == "__main__":

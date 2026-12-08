@@ -124,3 +124,42 @@ def test_pitchapi_league_country_match_still_wins_over_same_name_other_country()
     other = {"id": "austrian-bundesliga", "name": "Bundesliga", "country_code": "AUT"}
     country, names = LEAGUES["GER-BUNDESLIGA"]
     assert matching_leagues([other, target], country, names) == [target]
+
+
+def test_scalar_stats_nested_keeps_zero_and_rejects_bad_numeric_data():
+    assert scalar_stats({"stats":[{"stats":[
+        {"key":"expected_goals","stat":{"type":"double","value":0}},
+        {"key":"expected_assists","stat":{"value":0.14}},
+        {"key":"minutes_played","stat":{"value":90}},
+        {"key":"goals","value":True},
+        {"key":"assists","value":1.5},
+        {"key":"rating","value":"nan"},
+    ]}]}) == {"minutes":90,"rating":None,"xg":0.0,"xa":0.14,"goals":None,"assists":None}
+
+
+def test_cache_repair_uses_original_observation_and_does_not_overwrite_existing_fields():
+    from v3_engine.ingest_pitchapi import reprocess_cached_player_stats
+
+    at = "2026-12-08T23:00:00Z"
+    fields = {"competition_id":"TUR-SUPER-LIG","match_id":"m_1","retrieved_at_utc":at}
+    row = {**fields,"team_id":"t_1","player_id":"p_1","xg":"","minutes":"85"}
+    raw = {**fields,"payload":{"data":[{
+        "team_id":"t_1","player":{"id":"p_1"},
+        "stats":[{"items":[{"key":"expected_goals","stat":{"value":0.42}},{"key":"minutes","value":90}]}],
+    }]}}
+    wrong = {**row,"retrieved_at_utc":"2026-12-08T19:00:00Z"}
+    repaired,summary = reprocess_cached_player_stats([row,wrong],[raw])
+    assert repaired == [{**row,"xg":0.42},wrong]
+    assert summary["recovered_values"] == {"xg":1}
+    assert summary["xg_matches_recovered"] == {"TUR-SUPER-LIG":1}
+    assert reprocess_cached_player_stats(repaired,[raw])[1]["recovered_values"] == {}
+    assert reprocess_cached_player_stats([row],[raw,raw])[0] == [row]
+
+
+def test_scalar_stats_reads_nested_dictionary_in_a_named_stat_group():
+    actual = scalar_stats({"stats":[{"key":"top_stats","stats":{
+        "Expected goals (xG)":{"key":"expected_goals","stat":{"type":"double","value":0.12}},
+        "Minutes played":{"key":"minutes_played","stat":{"type":"integer","value":75}},
+        "Assists":{"key":"assists","stat":{"type":"integer","value":0}},
+    }}]})
+    assert (actual["xg"],actual["minutes"],actual["assists"]) == (0.12,75,0)
