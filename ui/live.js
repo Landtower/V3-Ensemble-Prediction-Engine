@@ -36,7 +36,7 @@
     }
     const norm=x=>Math.max(0,Math.min(1,x/total));
     return {calibrated:Boolean(fitted),scores:final.sort((x,y)=>y.p-x.p).slice(0,3).map(x=>({...x,p:norm(x.p)})),
-      home:norm(home),draw:norm(draw),away:norm(away),btts:norm(btts),over:over.map(norm)};
+      home:norm(home),draw:norm(draw),away:norm(away),btts:norm(btts),over:over.map(norm),nextGoal:norm(total-hp[0]*ap[0])};
   }
   const aliases=new Map([
     ['aek','aek athens'],['aek athens fc','aek athens'],['galatasaray sk','galatasaray'],
@@ -93,6 +93,8 @@
     let timer=null, expiry=null, generation=0, lastFeed=null, selected=null, activated=false, busy=false;
     const panel=el('livePanel'), list=el('liveList'), stat=el('liveFeedStatus'), preview=el('livePrediction');
     function render(f,s,manual=false){
+      const old=preview.querySelector('.ask-card');
+      const taskKey=(manual?'manual:':'live:')+String(s.id??f?.match_id??s.home_team);
       const title=`${s.home_team} – ${s.away_team}`;
       const period=String(s.period??'').toUpperCase();
       const validPeriod=manual||['1H','2H','HT','FIRST_HALF','SECOND_HALF','HALF_TIME'].includes(period);
@@ -116,6 +118,19 @@
         ])+makeTotals,true)
         +`<p class="muted">${p.calibrated?'Devre arası tahmini: lig verisiyle düzeltilmiş kalan gol beklentisi.':'Temel canlı tahmin: skor, dakika ve maç önü gol beklentisi.'} Kırmızı kart ve xG etkisi dahil değil; uzatma tahmini yapılmaz.</p>`
         :`<p class="muted">${esc(unavailable)}</p>`);
+      if(p&&globalThis.MatchLabAsk){
+        const reuse=old?.dataset.context===taskKey,card=reuse?old:preview.ownerDocument.createElement('details');
+        if(!reuse){
+          card.className='market ask-card';card.dataset.context=taskKey;
+          const summary=preview.ownerDocument.createElement('summary');
+          summary.textContent='V3 AI · Maça Sor';card.append(summary,preview.ownerDocument.createElement('div'));
+        }
+        preview.append(card);
+        MatchLabAsk.mount(card.lastElementChild,()=>({
+          mode:manual?'manual':'live',fixture:f,prediction:p,observation:s,
+          minute:['HT','HALF_TIME'].includes(period)?45:s.minute
+        }),taskKey);
+      }
     }
     const timeOf=t=>Number.isFinite(Date.parse(t))?new Date(t).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' TSİ':'—';
     function drawFeed(){
