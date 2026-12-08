@@ -75,6 +75,21 @@
       "id": "ESP-SEGUNDA-DIVISION",
       "name": "Segunda División",
       "country": "Spain"
+    },
+    {
+      "id": "UEFA-CHAMPIONS-LEAGUE",
+      "name": "UEFA Şampiyonlar Ligi",
+      "country": "Europe"
+    },
+    {
+      "id": "UEFA-EUROPA-LEAGUE",
+      "name": "UEFA Avrupa Ligi",
+      "country": "Europe"
+    },
+    {
+      "id": "UEFA-CONFERENCE-LEAGUE",
+      "name": "UEFA Konferans Ligi",
+      "country": "Europe"
     }
   ]
 }

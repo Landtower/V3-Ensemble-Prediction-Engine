@@ -31,7 +31,7 @@ Open-Matchday is free for informational, non-commercial use, requires attributio
 
 ## Scope
 
-- Official competitive fixtures across the 15 registered leagues.
+- Official competitive fixtures across 15 domestic leagues and the three UEFA league phases (Champions, Europa and Conference). Knockout, qualifying and extra-time results are not enabled for the 90-minute UEFA markets.
 - Predictions use only earlier match dates; same-day results are excluded because kickoff UTC offsets are not reliably available in the primary feed.
 - Results, shots, cards, corners and goal events are post-match fields and must not be used as pre-match features.
 - Missing market or player data is reported as unavailable, not imputed.

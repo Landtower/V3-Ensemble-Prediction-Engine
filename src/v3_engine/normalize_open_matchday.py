@@ -125,6 +125,15 @@ def normalize(
             normalized_team(row["away"]),
         )
 
+    def eligible(competition: dict, row: dict[str, str]) -> bool:
+        rounds = competition.get("league_phase_rounds")
+        if rounds is None:
+            return True
+        # Cup knockout results may include extra time or penalties. Only the
+        # verified numeric league-stage matchday export is eligible for 90-min models.
+        matchday = (row.get("gw") or "").strip()
+        return matchday.isascii() and matchday.isdecimal() and 1 <= int(matchday) <= rounds
+
     def add_fixture(competition: dict, row: dict[str, str], source_url: str) -> None:
         comp_id = competition["id"]
         key = key_for(comp_id, row)
@@ -144,7 +153,7 @@ def normalize(
             "away_team_id": "",
             "away_team": row["away"].strip(),
             "match_status": "scheduled",
-            "match_type": "league",
+            "match_type": "cup_league_phase" if competition.get("league_phase_rounds") else "league",
             "source": "open-matchday",
             "source_url": source_url,
             "retrieved_at_utc": retrieved_at,
@@ -164,10 +173,13 @@ def normalize(
         fixture_url = f"{raw_base}/{competition['folder']}/{fixture_name}"
         result_url = f"{raw_base}/{competition['folder']}/{result_name}"
         for row in read_csv(fixture_path):
-            add_fixture(competition, row, fixture_url)
+            if eligible(competition, row):
+                add_fixture(competition, row, fixture_url)
 
         seen_results: set[tuple[str, str, str, str]] = set()
         for row in read_csv(result_path):
+            if not eligible(competition, row):
+                continue
             key = key_for(competition["id"], row)
             if key in seen_results:
                 raise ValueError(f"Duplicate result match key: {key}")
