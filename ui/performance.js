@@ -70,6 +70,10 @@
         scores:'İsabet, gerçek skorun üç skor içinde yer almasıdır. Kalibrasyon üç skorun toplam olasılığına bakar.'};
       el('performanceNote').textContent=markets[chosen]+': '+note[chosen]+
         (!s.n?' Bu filtrede değerlendirilebilir maç yok.':s.n<30?' Örnek az; kesin yorum yapılmaz.':'');
+      const binary=chosen==='over35'||chosen==='btts';
+      const baseline=chosen==='over35'?1-s.eventRate:s.eventRate;
+      el('performanceBaseline').textContent=binary&&s.n?
+        `Basit kıyas: Her maça “${chosen==='over35'?'3,5 Alt':'KG Var'}” denseydi isabet ${pct(baseline)} olurdu. Bu da aynı geçmiş maçlarda ölçüldü.`:'';
       el('performanceBins').innerHTML=s.n?table(['Tahmin bandı','Maç','Ort. tahmin','Gerçek oran'],s.bins.map((v,i)=>[v,i])
         .filter(([v])=>v.n).map(([v,i])=>[
           '%'+(i*10)+'–'+((i+1)*10),number(v.n)+(v.n<30?' *':''),p(v.sumP,v.n),p(v.sumY,v.n)
