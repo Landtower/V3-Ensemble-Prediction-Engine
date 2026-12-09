@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-09T04:32:52.979208+00:00",
+  "generated_at_utc": "2026-12-09T11:58:51.333765+00:00",
   "prediction_rows": 5675,
-  "settled_rows": 2605,
+  "settled_rows": 2623,
   "models": [
     "model_a_poisson",
     "xg_skellam",
@@ -30,12 +30,12 @@
   "bootstrap": {
     "resamples": 1000,
     "brier_95pct": [
-      0.616782960180253,
-      0.6342985056518672
+      0.6180840453782425,
+      0.6356165389760441
     ],
     "log_loss_95pct": [
-      1.0275744388136627,
-      1.052067635286938
+      1.029127877076689,
+      1.0540313679157434
     ]
   },
   "sensitivity_analysis": "Eight deterministic independent-Poisson score-grid perturbations per fixture (overall \u00b120%, home/away \u00b110%); each row reports 1X2, totals, BTTS, team goals, correct score, and deltas from baseline rates.",

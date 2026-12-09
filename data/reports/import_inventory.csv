@@ -2,8 +2,8 @@ competition_id,file,status,rows,columns
 ENG-PREMIER-LEAGUE,fixtures_2627.csv,ok,240,5
 ENG-PREMIER-LEAGUE,results_2627.csv,ok,140,29
 ENG-PREMIER-LEAGUE,goals_2627.csv,ok,321,8
-ENG-CHAMPIONSHIP,fixtures_2627.csv,ok,324,5
-ENG-CHAMPIONSHIP,results_2627.csv,ok,228,29
+ENG-CHAMPIONSHIP,fixtures_2627.csv,ok,316,5
+ENG-CHAMPIONSHIP,results_2627.csv,ok,236,29
 ENG-CHAMPIONSHIP,goals_2627.csv,not_provided,0,
 GER-BUNDESLIGA,fixtures_2627.csv,ok,198,5
 GER-BUNDESLIGA,results_2627.csv,ok,108,29
@@ -35,8 +35,8 @@ TUR-1-LIG,goals_2627.csv,not_provided,0,
 JPN-J1-LEAGUE,fixtures_2627.csv,ok,22,5
 JPN-J1-LEAGUE,results_2627.csv,ok,375,29
 JPN-J1-LEAGUE,goals_2627.csv,not_provided,0,
-NED-EERSTE-DIVISIE,fixtures_2627.csv,ok,203,5
-NED-EERSTE-DIVISIE,results_2627.csv,ok,177,29
+NED-EERSTE-DIVISIE,fixtures_2627.csv,ok,202,5
+NED-EERSTE-DIVISIE,results_2627.csv,ok,178,29
 NED-EERSTE-DIVISIE,goals_2627.csv,not_provided,0,
 SAU-PRO-LEAGUE,fixtures_2627.csv,ok,182,5
 SAU-PRO-LEAGUE,results_2627.csv,ok,124,29
@@ -44,9 +44,9 @@ SAU-PRO-LEAGUE,goals_2627.csv,not_provided,0,
 ESP-SEGUNDA-DIVISION,fixtures_2627.csv,ok,267,5
 ESP-SEGUNDA-DIVISION,results_2627.csv,ok,184,29
 ESP-SEGUNDA-DIVISION,goals_2627.csv,not_provided,0,
-UEFA-CHAMPIONS-LEAGUE,fixtures_2627.csv,ok,54,5
-UEFA-CHAMPIONS-LEAGUE,results_2627.csv,ok,90,29
-UEFA-CHAMPIONS-LEAGUE,goals_2627.csv,ok,270,8
+UEFA-CHAMPIONS-LEAGUE,fixtures_2627.csv,ok,45,5
+UEFA-CHAMPIONS-LEAGUE,results_2627.csv,ok,99,29
+UEFA-CHAMPIONS-LEAGUE,goals_2627.csv,ok,296,8
 UEFA-EUROPA-LEAGUE,fixtures_2627.csv,ok,54,5
 UEFA-EUROPA-LEAGUE,results_2627.csv,ok,90,29
 UEFA-EUROPA-LEAGUE,goals_2627.csv,ok,219,8

@@ -1,13 +1,13 @@
 {
-  "generated_at_utc": "2026-12-08T11:03:45.855008+00:00",
+  "generated_at_utc": "2026-12-09T11:45:36.553882+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
   "competition_count": 18,
   "totals": {
-    "fixtures_2627.csv_rows": 3070,
-    "results_2627.csv_rows": 2605,
-    "goals_2627.csv_rows": 2731
+    "fixtures_2627.csv_rows": 3052,
+    "results_2627.csv_rows": 2623,
+    "goals_2627.csv_rows": 2757
   },
   "inventory": [
     {
@@ -35,14 +35,14 @@
       "competition_id": "ENG-CHAMPIONSHIP",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 324,
+      "rows": 316,
       "columns": 5
     },
     {
       "competition_id": "ENG-CHAMPIONSHIP",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 228,
+      "rows": 236,
       "columns": 29
     },
     {
@@ -260,14 +260,14 @@
       "competition_id": "NED-EERSTE-DIVISIE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 203,
+      "rows": 202,
       "columns": 5
     },
     {
       "competition_id": "NED-EERSTE-DIVISIE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 177,
+      "rows": 178,
       "columns": 29
     },
     {
@@ -320,21 +320,21 @@
       "competition_id": "UEFA-CHAMPIONS-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 54,
+      "rows": 45,
       "columns": 5
     },
     {
       "competition_id": "UEFA-CHAMPIONS-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 90,
+      "rows": 99,
       "columns": 29
     },
     {
       "competition_id": "UEFA-CHAMPIONS-LEAGUE",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 270,
+      "rows": 296,
       "columns": 8
     },
     {

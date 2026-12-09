@@ -1,10 +1,10 @@
 {
   "provider": "StrikerAPI",
-  "status": "skipped_already_fetched_today",
-  "request_date_utc": "2026-12-08",
-  "date_utc": "2026-12-08",
-  "retrieved_at_utc": "2026-12-08T09:27:00.082490+00:00",
-  "eligible_fixture_count_for_query_date": 8,
+  "status": "success",
+  "request_date_utc": "2026-12-09",
+  "date_utc": "2026-12-09",
+  "retrieved_at_utc": "2026-12-09T11:45:54.767809+00:00",
+  "eligible_fixture_count_for_query_date": 5,
   "upcoming_window_days": 4,
   "games_returned": 0,
   "pre_kickoff_book_rows": 0,
@@ -21,6 +21,5 @@
   "limitations": [
     "Coverage depends on the provider's supported leagues and same-day odds availability.",
     "Historical source captures are not backfilled by this daily sync."
-  ],
-  "note": "The daily request and any eligible schedule fallback were already used in this UTC day; no credits were spent on a retry."
+  ]
 }
