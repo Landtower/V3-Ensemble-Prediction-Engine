@@ -3,7 +3,7 @@ ENG-PREMIER-LEAGUE,321,0,0,0.000000,post_match_scorer_events_only,"Scorer names 
 ENG-CHAMPIONSHIP,0,0,0,,no_goal_event_file,No player model input is available for this competition.
 GER-BUNDESLIGA,370,370,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 GER-2-BUNDESLIGA,369,369,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-ESP-LA-LIGA,391,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+ESP-LA-LIGA,394,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 ITA-SERIE-A,347,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 FRA-LIGUE-1,272,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 NED-EREDIVISIE,0,0,0,,no_goal_event_file,No player model input is available for this competition.
@@ -14,6 +14,6 @@ JPN-J1-LEAGUE,0,0,0,,no_goal_event_file,No player model input is available for t
 NED-EERSTE-DIVISIE,0,0,0,,no_goal_event_file,No player model input is available for this competition.
 SAU-PRO-LEAGUE,0,0,0,,no_goal_event_file,No player model input is available for this competition.
 ESP-SEGUNDA-DIVISION,0,0,0,,no_goal_event_file,No player model input is available for this competition.
-UEFA-CHAMPIONS-LEAGUE,296,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+UEFA-CHAMPIONS-LEAGUE,317,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 UEFA-EUROPA-LEAGUE,219,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 UEFA-CONFERENCE-LEAGUE,172,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."

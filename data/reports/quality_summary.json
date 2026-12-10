@@ -1,13 +1,13 @@
 {
-  "generated_at_utc": "2026-12-09T11:45:36.553882+00:00",
+  "generated_at_utc": "2026-12-10T14:39:34.828297+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
   "competition_count": 18,
   "totals": {
-    "fixtures_2627.csv_rows": 3052,
-    "results_2627.csv_rows": 2623,
-    "goals_2627.csv_rows": 2757
+    "fixtures_2627.csv_rows": 3035,
+    "results_2627.csv_rows": 2641,
+    "goals_2627.csv_rows": 2781
   },
   "inventory": [
     {
@@ -35,14 +35,14 @@
       "competition_id": "ENG-CHAMPIONSHIP",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 316,
+      "rows": 312,
       "columns": 5
     },
     {
       "competition_id": "ENG-CHAMPIONSHIP",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 236,
+      "rows": 240,
       "columns": 29
     },
     {
@@ -97,21 +97,21 @@
       "competition_id": "ESP-LA-LIGA",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 229,
+      "rows": 228,
       "columns": 5
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 151,
+      "rows": 152,
       "columns": 29
     },
     {
       "competition_id": "ESP-LA-LIGA",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 391,
+      "rows": 394,
       "columns": 8
     },
     {
@@ -227,7 +227,7 @@
       "competition_id": "TUR-1-LIG",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 107,
+      "rows": 108,
       "columns": 29
     },
     {
@@ -300,14 +300,14 @@
       "competition_id": "ESP-SEGUNDA-DIVISION",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 267,
+      "rows": 264,
       "columns": 5
     },
     {
       "competition_id": "ESP-SEGUNDA-DIVISION",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 184,
+      "rows": 187,
       "columns": 29
     },
     {
@@ -320,21 +320,21 @@
       "competition_id": "UEFA-CHAMPIONS-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 45,
+      "rows": 36,
       "columns": 5
     },
     {
       "competition_id": "UEFA-CHAMPIONS-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 99,
+      "rows": 108,
       "columns": 29
     },
     {
       "competition_id": "UEFA-CHAMPIONS-LEAGUE",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 296,
+      "rows": 317,
       "columns": 8
     },
     {
