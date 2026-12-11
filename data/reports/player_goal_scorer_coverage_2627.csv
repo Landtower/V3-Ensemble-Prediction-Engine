@@ -15,5 +15,5 @@ NED-EERSTE-DIVISIE,0,0,0,,no_goal_event_file,No player model input is available 
 SAU-PRO-LEAGUE,0,0,0,,no_goal_event_file,No player model input is available for this competition.
 ESP-SEGUNDA-DIVISION,0,0,0,,no_goal_event_file,No player model input is available for this competition.
 UEFA-CHAMPIONS-LEAGUE,317,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-UEFA-EUROPA-LEAGUE,219,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-UEFA-CONFERENCE-LEAGUE,172,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+UEFA-EUROPA-LEAGUE,277,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+UEFA-CONFERENCE-LEAGUE,213,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."

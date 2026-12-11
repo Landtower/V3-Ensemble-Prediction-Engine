@@ -1,13 +1,13 @@
 {
-  "generated_at_utc": "2026-12-10T14:39:34.828297+00:00",
+  "generated_at_utc": "2026-12-11T15:28:26.723302+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
   "competition_count": 18,
   "totals": {
-    "fixtures_2627.csv_rows": 3035,
-    "results_2627.csv_rows": 2641,
-    "goals_2627.csv_rows": 2781
+    "fixtures_2627.csv_rows": 2995,
+    "results_2627.csv_rows": 2681,
+    "goals_2627.csv_rows": 2880
   },
   "inventory": [
     {
@@ -280,14 +280,14 @@
       "competition_id": "SAU-PRO-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 182,
+      "rows": 178,
       "columns": 5
     },
     {
       "competition_id": "SAU-PRO-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 124,
+      "rows": 128,
       "columns": 29
     },
     {
@@ -341,42 +341,42 @@
       "competition_id": "UEFA-EUROPA-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 54,
+      "rows": 36,
       "columns": 5
     },
     {
       "competition_id": "UEFA-EUROPA-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 90,
+      "rows": 108,
       "columns": 29
     },
     {
       "competition_id": "UEFA-EUROPA-LEAGUE",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 219,
+      "rows": 277,
       "columns": 8
     },
     {
       "competition_id": "UEFA-CONFERENCE-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 36,
+      "rows": 18,
       "columns": 5
     },
     {
       "competition_id": "UEFA-CONFERENCE-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 72,
+      "rows": 90,
       "columns": 29
     },
     {
       "competition_id": "UEFA-CONFERENCE-LEAGUE",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 172,
+      "rows": 213,
       "columns": 8
     }
   ],
