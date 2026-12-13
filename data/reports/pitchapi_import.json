@@ -1,13 +1,13 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-12T23:49:28.606059+00:00",
+  "retrieved_at_utc": "2026-12-13T10:48:13.919820+00:00",
   "free_plan_request_limit_per_day": 15000,
   "catalogue_leagues_seen": 77,
   "competitions_matched": 12,
   "competitions_unmatched": 0,
-  "player_stat_rows_new": 1618,
-  "player_stat_rows_total": 13708,
+  "player_stat_rows_new": 1897,
+  "player_stat_rows_total": 13987,
   "lineup_window_hours": 3,
   "lineup_player_rows": 9649,
   "lineups_confirmed": 616,
@@ -54,7 +54,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 1,
       "cached_player_matches": 11,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 3,
       "lineup_window_hours": 3
     },
     "ESP-LA-LIGA": {
@@ -65,7 +65,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 4,
       "cached_player_matches": 8,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 1,
       "lineup_window_hours": 3
     },
     "ITA-SERIE-A": {
@@ -76,7 +76,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 3,
       "cached_player_matches": 9,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 1,
       "lineup_window_hours": 3
     },
     "FRA-LIGUE-1": {
@@ -98,7 +98,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 3,
       "cached_player_matches": 9,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 3,
       "lineup_window_hours": 3
     },
     "POR-PRIMEIRA-LIGA": {
@@ -120,7 +120,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 2,
       "cached_player_matches": 10,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 2,
       "lineup_window_hours": 3
     },
     "TUR-1-LIG": {
@@ -131,17 +131,17 @@
       "player_matches_selected": 12,
       "player_matches_requested": 2,
       "cached_player_matches": 10,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 1,
       "lineup_window_hours": 3
     },
     "JPN-J1-LEAGUE": {
       "status": "ok",
       "provider_league_id": "l_2ApGa4",
       "matches_seen": 778,
-      "completed_matches_candidates": 759,
+      "completed_matches_candidates": 766,
       "player_matches_selected": 12,
-      "player_matches_requested": 0,
-      "cached_player_matches": 12,
+      "player_matches_requested": 7,
+      "cached_player_matches": 5,
       "lineup_matches_in_window": 0,
       "lineup_window_hours": 3
     }
