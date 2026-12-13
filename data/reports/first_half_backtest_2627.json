@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-12-12T15:07:49.136166+00:00",
+  "generated_at_utc": "2026-12-13T13:47:57.170111+00:00",
   "model": "Team-shrunk independent Poisson first-half score model",
   "information_cutoff": "Earlier source-local calendar dates only; target-day results excluded.",
   "feature_inputs": [
     "prior half-time home and away goals"
   ],
-  "fixtures_predicted": 5681,
-  "matches_evaluated": 1404,
+  "fixtures_predicted": 5677,
+  "matches_evaluated": 1410,
   "iterations_per_match_per_model": 100000,
   "simulated_markets": [
     "first-half 1X2",
@@ -16,12 +16,12 @@
     "most likely first-half score"
   ],
   "metrics": {
-    "matches": 1404,
-    "accuracy": 0.3896011396011396,
-    "log_loss": 1.0932735069090842,
-    "brier_score": 0.6626704149256417,
-    "home_goals_mae": 0.718103042735044,
-    "away_goals_mae": 0.6659686182336173
+    "matches": 1410,
+    "accuracy": 0.39078014184397164,
+    "log_loss": 1.0929350477015982,
+    "brier_score": 0.6623923618802844,
+    "home_goals_mae": 0.7202031368794339,
+    "away_goals_mae": 0.6658530879432615
   },
   "limitations": [
     "Only current 2026/27 half-time results are used; no prior-season warm start.",
