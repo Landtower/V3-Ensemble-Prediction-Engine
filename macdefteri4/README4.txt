@@ -1,0 +1,12 @@
+MAÇ DEFTERİ V4  |  16 Aralık 2026
+Çevrimdışı kullanım için MacDefteri4.html dosyasını tarayıcıda açın. ZIP paketini önce çıkarın. Saatler kaynak saatidir. Tarih güncellenmeden ertelenen veya biten maçlar listede kalabilir.
+Sadece lig filtresini geçenler kutusu maç sonucuna uygulanır. Filtreyi kaldırınca PAS maçların analizi de görülebilir. PAS, öneri eşiğinin karşılanmadığını belirtir. Modelin verdiği yüzde isabet garantisi değildir.
+V3.3 ana tahmindir. Lig modeli daha önceki günlerdeki sonuç sınıflarının gerçekleşen ve beklenen adetlerini 44/26/30 ön sayımları ile dengeler. 40 lig ve iki takım için en az beşer maç ile %60 en yüksek olasılık gerekir. Performans bölümündeki seçilenler tablosu lig modelini ölçer. Gol ve skorlar ana modelden gelir.
+Windows ve Python 3.11+ ile Guncelle.bat GitHub main dalından veriyi alır. Diğer sistemlerde python -m pip install numpy ve python update.py kullanın. Kaynak kodu dalında HTML yoktur, önce bu güncellemeyi çalıştırın. Yerel dosyalarla python build.py çalışır.
+Canlı kullanım için Windows'ta Baslat.bat veya python server.py ile başlatın. API_FOOTBALL_KEY ortam değişkeninden veya yerel gizli girişten anahtar alınır. Anahtar yoksa Enter. Sunucu sadece bu cihazda 127.0.0.1:18764 üzerinde çalışır. Pencereyi kapatmak sunucuyu durdurur.
+Sağlayıcı bağlantısı bölümünde günün maçlarını çağırın, doğru ev ve konuk eşleşmesini seçip veriyi alın. Tarih Türkiye saatiyle uyuşmalıdır. İsterseniz 5 dakika arayla izlemeyi açın. Yalnızca seçili maç ve açık sayfa için geçerlidir. Her yenileme 4 isteğe kadar kota kullanır. Maç değiştirince durur. API kapsamı kısıtlı olabilir. Gerçek anahtarla sınanmadı.
+Oran geçmişi aynı tarayıcı ve adreste yerel olarak tutulur. Dosya kipinde tarayıcı depolamayı engelleyebilir. JSON indir ile dışa aktarın. Otomatik fiyat yalnızca NS maç sonucu için gelir. İlk gözlem her zaman açılış değildir.
+Kadro aktarımı oyuncu adlarını doldurur. Oyuncu etkisi elle girilen gol farkı varsayımıdır. Canlı senaryo sabit kalan gol hızını xG veya şutlar ve kırmızı kart farkıyla değiştirir. Katsayılar deneysel, tarihsel doğrulama yoktur. Bu iki senaryo ana modeli etkilemez.
+Testler için node test.cjs, python provider_test.py, python server_test.py ve python metrics.py çalıştırın. metrics.py, build.py ile oluşan data dosyasını kullanır.
+Kaynaklar https://github.com/Landtower/V3-Ensemble-Prediction-Engine ve https://github.com/oladeeayo/open-matchday
+Kişisel, ticari olmayan kullanım. Verileri veya anahtarı açık depoya yüklemeyin.
