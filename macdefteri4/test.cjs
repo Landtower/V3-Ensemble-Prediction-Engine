@@ -1,0 +1,28 @@
+const elements={},document={getElementById:id=>elements[id]??={style:{},classList:{remove(){},add(){}},value:''},querySelectorAll:()=>[]}
+eval(require('fs').readFileSync('MacDefteri4.html','utf8').split('<script>')[1].split('</script>')[0]+`
+render(0)
+for(let pow of [false,true])if(Math.abs(sum(fair([2,3,4],pow))-1)>1e-9)throw Error('marj')
+$('market').value='0';priceFields()
+;['2,1','3','4'].forEach((v,i)=>$('now'+i).value=v)
+prices();if(!$('priceOut').innerHTML.includes('Oran marjı'))throw Error('price')
+$('minute').value='90';$('home').value='2';$('away').value='1';live()
+if(!$('liveOut').innerHTML.includes('%100,0'))throw Error('90')
+$('minute').value='0';$('home').value='0';$('away').value='0';live()
+if(!found[0][20].every(v=>$('liveOut').innerHTML.includes(pct(v))))throw Error('0')
+$('only').checked=true;render(2)
+if(found.filter(x=>x[0]>='2026-11-01').length!==271)throw Error('filter')
+$('only').checked=false;render(0)
+$('minute').value='45';$('s02').value='1';live()
+let short=$('liveOut').innerHTML
+$('s02').value='0';live()
+if(short===$('liveOut').innerHTML)throw Error('red')
+$('s03').value='3';live();if($('liveOut').innerHTML.includes('NaN'))throw Error('xG')
+lineup();if(!found[0][20].every(v=>$('effect').innerHTML.includes(pct(v))))throw Error('lineup')
+if(!D.every(x=>Math.abs(sum(x[21])-1)<1e-8))throw Error('league')
+console.log('V4 OK')
+console.log('OK')
+console.log(found.length)
+$('query').value='galatasaray';render();console.log(found.length);$('clear').onclick();render(1);render(2)
+console.log($('audit').innerHTML.replace(/<[^>]+>/g,' ').replace(/ +/g,' ').slice(0,1450))
+for(let x of D){if(markets(x).some(([n,p])=>p!==null&&!(p>=0&&p<=1))||Math.abs(sum(matrix(x).map(t=>t[2]))-1)>0.00001)throw Error(x[3]);delete x.m}
+`)
