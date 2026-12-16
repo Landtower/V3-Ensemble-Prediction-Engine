@@ -1,0 +1,8 @@
+Maç Defteri V3.3 • 16 Aralık 2026
+MacDefteri33.html dosyasını tarayıcıda açın. İnternet gerekmez. Yaklaşan sekmesi güncelleme tarihine göredir.
+GitHub kaynak kodundan oluşturmak veya yeni verileri almak için bu klasörde Python 3.11+ ile python -m pip install numpy ve python update.py çalıştırın. Dört CSV aynı main sürümünden indirilir. Başarılı işlem yerel HTML dosyasını değiştirir. İnternet gerektirir.
+Özel arşivdeki pred, fix, half ve stats ile yeniden oluşturmak için python -X utf8 build.py kullanın. Node.js ile node test.cjs hesaplamaları sınar. python form.py dönem sonuçlarını verir.
+Oran karşılaştırması için maç detayını açın. Aynı sağlayıcının aynı pazara ait tüm ondalık oranlarını girin. Açılış isteğe bağlıdır. Her maç değişiminde alanlar sıfırlanır. Karşılaştırma ana modeli değiştirmez.
+API-Football bağlantısı isteğe bağlıdır. Anahtarı yalnızca yerel API_FOOTBALL_KEY ortam değişkeninde tutun. python provider.py FIKSTUR_ID komutunda sağlayıcının sayısal maç kimliğini kullanın. En fazla dört API isteği yapılır. Oluşan mac-ID.json dosyasını maç detayındaki kadro alanında açın. Takım sırası ve tarihi kontrol edin. UTC günü farklı maçlar reddedilebilir. Kadro ve eksikler bilgi amaçlıdır. İlk uygun sağlayıcının 1X2 oranları yalnızca NS durumunda aktarılır. Otomatik yenileme yoktur. Sağlayıcı kotası ve lig kapsamı geçerlidir. Canlı bağlantı gerçek anahtarla denenmedi.
+Kaynaklar https://github.com/Landtower/V3-Ensemble-Prediction-Engine ve https://github.com/oladeeayo/open-matchday
+Kişisel, ticari olmayan kullanım. Sağlayıcıların veri şartlarına uyun. Çıktı HTML ve ham verileri açık depoya yüklemeyin.
