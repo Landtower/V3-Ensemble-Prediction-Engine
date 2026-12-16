@@ -1,0 +1,137 @@
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Maç Defteri • V3.3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#152842;font:15px system-ui}header{background:#10263f;color:white;padding:22px max(4%,(100% - 1150px)/2)}h1,h2,p{margin:7px 0}h1{font-size:25px}h2{font-size:19px}small,summary{color:#50647a}header small{color:#a7ced6}main{max-width:1180px;margin:auto;padding:14px}nav,.flex{display:flex;gap:7px;flex-wrap:wrap;align-items:center}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #d6dfe7;border-radius:10px;padding:11px;cursor:pointer;max-width:100%}button:hover,.on{background:#09695e;color:white}nav{margin:12px 0}section,aside{background:white;border-radius:16px;padding:16px;min-width:0}article{display:grid;grid-template-columns:minmax(300px,36%) 1fr;gap:14px;margin-top:14px}aside{max-height:83vh;overflow:auto}aside button{width:100%;text-align:left;margin:4px 0;line-height:1.65}button.on small{color:#d4ffef}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #edf0f4}.row b{text-align:right}strong{color:#067365}.box{background:#eef8f5;padding:13px;border-radius:12px;margin:12px 0;line-height:1.6}.bar{display:flex;height:10px;overflow:hidden;border-radius:9px;margin:12px 0}summary{padding:12px 0;font-weight:bold;cursor:pointer}details{border-bottom:1px solid #dee6ed}#back{display:none}#audit{margin-top:14px}input{flex:1;min-width:90px}details input,details button{margin:5px 0}.row b{overflow-wrap:anywhere}footer{padding:18px 0;line-height:1.6} @media(max-width:740px){article{display:block}aside{max-height:none}#detail,.focus aside{display:none}.focus #detail,#back{display:block}button,select,input{font-size:14px}main{padding:10px}section,aside{padding:12px}}
+</style>
+<header><small>FUTBOL AI　 /　 2026–27</small><h1>Maç Defteri <span style="color:#77dfc6">●</span></h1><small id=stamp></small></header>
+<main><nav id=tabs></nav><div class=flex><select id=league aria-label=Lig></select><input id=query placeholder="Takım ara" aria-label=Takım><input type=date id=day aria-label=Tarih><button id=clear>Temizle</button></div>
+<article id=grid><aside id=list></aside><section id=detail></section></article><section id=audit hidden></section>
+<footer><small>Open-Matchday · Landtower V3.3 · Kişisel, ticari olmayan kullanım. Saatler kaynaktaki yerel saatlerdir. Başlama saatini ayrıca kontrol edin. Veriler güncelleme anını gösterir. Canlı veriler için dosya aktarımı gerekir.</small></footer></main>
+<script>
+const D=__DATA__,today='__DAY__', $=id=>document.getElementById(id), pct=p=>'%'+(100*p).toFixed(1).replace('.',','),fmt=d=>d.split('-').reverse().join('.'),sum=a=>a.reduce((s,v)=>s+v,0),best=a=>a.indexOf(Math.max(...a)),names=['1','X','2'],esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i'),row=(a,b)=>'<div class=row><span>'+a+'</span><b>'+b+'</b></div>',fold=(a,b)=>'<details><summary>'+a+'</summary>'+b+'</details>';
+let mode=0,found=[],limit=60,selected
+const labels=['Yaklaşan','Sonuçlar','Performans'],extra=['Korner 9,5','Sarı kart 3,5','Şut 24,5','İsabetli şut 8,5','Faul 24,5','Kırmızı kart 0,5']
+$('stamp').textContent=fmt(today)+' güncellemesi  ·  '+D.length+' maç  ·  '+new Set(D.map(x=>x[2])).size+' organizasyon'
+$('league').innerHTML='<option value="">Tüm ligler</option>'+[...new Set(D.map(x=>x[2]))].sort().map(l=>'<option>'+esc(l)+'</option>').join('')
+function matrix(x){
+ if(x.m)return x.m
+ let a=[1],b=[1],m=[],s=[0,0,0]
+ for(let i=1;i<=16;i++){a.push(a[i-1]*x[9]/i);b.push(b[i-1]*x[10]/i)}
+ a.forEach((v,i)=>b.forEach((w,j)=>{let k=i>j?0:i===j?1:2;s[k]+=v*w;m.push([i,j,v*w,k])}))
+ x.mass=s; m.forEach(t=>t[2]*=x[20][t[3]]/s[t[3]])
+ return x.m=m.sort((a,b)=>b[2]-a[2])
+}
+function markets(x){
+ if(x.mk)return x.mk
+ let m=matrix(x),[a,b]=x[5],[c,d]=x[6],r=[],add=(n,p,y)=>r.push([n,p,y]),calc=f=>sum(m.map(([i,j,p])=>f(i,j)?p:0)),go=(n,f)=>add(n,calc(f),f(a,b))
+ go('KG Var',(i,j)=>i>0&&j>0)
+ for(let k=0;k<6;k++)go((k+',5 Üst'),(i,j)=>i+j>k)
+ for(let k=0;k<3;k++){go('Ev '+k+',5 Üst',(i,j)=>i>k);go('Konuk '+k+',5 Üst',(i,j)=>j>k)}
+ go('Toplam tek',(i,j)=>(i+j)%2===1)
+ go('Ev gol yemez',(i,j)=>j===0);go('Konuk gol yemez',(i,j)=>i===0)
+ for(let k=0;k<3;k++)go(names[k]+' ve KG Var',(i,j)=>i*j>0&&(i>j?0:i===j?1:2)===k)
+ x[12].forEach((p,k)=>add('İY '+k+',5 Üst',p,c==null?null:c+d>k))
+ add('İY KG Var',x[13],c==null?null:c*d>0)
+ x[14].forEach(([p,v],k)=>add(extra[k]+' Üst',p,v==null?null:v>[9,3,24,8,24,0][k]))
+ return x.mk=r
+}
+function tri(p){return '<div class=bar>'+p.map((v,k)=>'<i style="width:'+v*100+'%;background:'+['#078370','#dba24a','#4264bc'][k]+'"></i>').join('')+'</div><div class=row>'+p.map((v,k)=>'<b>'+names[k]+'　'+pct(v)+'</b>').join('')+'</div>'}
+function fair(o,power=false){
+ let inv=o.map(v=>1/v),s=sum(inv)
+ if(!power)return inv.map(v=>v/s)
+ let l=0,h=1
+ while(sum(inv.map(v=>v**h))>1)h*=2
+ for(let i=0;i<60;i++){let t=(l+h)/2;if(sum(inv.map(v=>v**t))>1)l=t;else h=t}
+ return inv.map(v=>v**h)
+}
+function fields(ids){return '<div class=flex>'+ids.map(([id,n])=>'<input inputmode="decimal" aria-label="'+n+'" id="'+id+'" placeholder="'+n+'">').join('')+'</div>'}
+function number(k){return $(k).value.trim()?Number($(k).value.replace(',','.')):NaN}
+function prices(){
+ let x=found[selected],k=+$('market').value,ms=k===0,pr=ms?x[20]:[markets(x)[k-1][1],1-markets(x)[k-1][1]],ns=ms?names:k===1?['Var','Yok']:['Üst','Alt']
+ let get=t=>ns.map((_,i)=>number(t+i)),valid=o=>o.every(v=>v>1&&v<=10000),o=get('now'),a=get('old')
+ if(!valid(o))return $('priceOut').innerHTML='Tüm güncel oranları 1’den büyük girin.'
+ let pow=$('method').value==='power',p=fair(o,pow),q=valid(a)?fair(a,pow):null
+ $('priceOut').innerHTML=row('Oran marjı',pct(sum(o.map(v=>1/v))-1))+ns.map((n,i)=>'<div class=box><b>'+n+'</b>'+row('Model / piyasa',pct(pr[i])+' / '+pct(p[i]))+row('Modelin adil oranı',pr[i]?(1/pr[i]).toFixed(2):'—')+row('Model farkı',((pr[i]-p[i])*100).toFixed(1)+' puan')+row('Eşit karışım · deneysel',pct((pr[i]+p[i])/2))+row('Teorik net beklenti',pct(pr[i]*o[i]-1))+(q?row('Açılıştan değişim',((p[i]-q[i])*100).toFixed(1)+' puan'):'')+'</div>').join('')+'<small>Beklenti, model olasılığı × oran − 1 üzerinden hesaplanır. Model hatası sonucu tersine çevirebilir. Oran değişimi tek başına nedenini göstermez.</small>'
+}
+function priceFields(){
+ let k=+$('market').value,ns=k===0?names:k===1?['Var','Yok']:['Üst','Alt']
+ $('inputs').innerHTML='<p>Güncel oranlar</p>'+fields(ns.map((n,i)=>['now'+i,n]))+'<p>Açılış oranları · isteğe bağlı</p>'+fields(ns.map((n,i)=>['old'+i,n]))
+ $('priceOut').innerHTML=''
+}
+function live(){
+ let x=found[selected],a=number('home'),b=number('away'),d=number('minute'),out=$('liveOut')
+ if(![a,b,d].every(v=>Number.isInteger(v)&&v>=0)||d>90||Math.max(a,b)>30)return out.textContent='Dakika 0–90, goller 0–30 arasında tam sayı olmalı.'
+ let m=matrix(x),p=[0,0,0],tot=0,go=0,btts=0,top=[]
+ for(let [i,j,v] of m){
+ let w
+ let h=a+i,g=b+j
+ // Conditional Poisson increments with the pre-match outcome adjustment reassigned below.
+ let raw=(n,l)=>{let s=1;for(let z=1;z<=n;z++)s*=l/z;return s}
+ w=raw(i,x[9]*(1-d/90))*raw(j,x[10]*(1-d/90))
+ let k=h>g?0:h===g?1:2
+ w*=x[20][k]/x.mass[k]
+ tot+=w;p[k]+=w;if(h+g>2)go+=w;if(h*g)btts+=w;top.push([h,g,w])
+ }
+ top.sort((u,v)=>v[2]-u[2])
+ out.innerHTML=tri(p.map(v=>v/tot))+row('2,5 Üst / KG Var',pct(go/tot)+' / '+pct(btts/tot))+top.slice(0,3).filter(t=>t[2]>0).map(([i,j,w])=>row(i+' – '+j,pct(w/tot))).join('')
+}
+function panels(x){
+ let forms=x[19].map((a,i)=>row(esc(x[3+i]),a.map(([h,g])=>h>g?'G':h===g?'B':'M').join(' ')||'Kayıt yok')).join('')
+ return fold('Form ve gol beklentisi',row('Beklenen gol · ev / konuk',x[9].toFixed(2)+' / '+x[10].toFixed(2))+forms+'<small>Soldan sağa son 10 lig veya turnuva maçı. G galibiyet, B beraberlik, M mağlubiyet. Form düzeltmesi gol farkını maç başına ±3 ile sınırlar.</small>'+row('V3.1 referansı','')+tri(x[7]))+
+ fold('Oran karşılaştırması','<select id=market onchange="priceFields()"><option value=0>Maç sonucu</option><option value=1>KG</option>'+[2,3,4,5,6,7].map(k=>'<option value='+k+'>'+(k-2)+',5 gol</option>').join('')+'</select> <select id=method><option>Oransal</option><option value=power>Üs yöntemi</option></select><div id=inputs></div><button onclick="prices()">Karşılaştır</button><div id=priceOut></div>')+
+ fold('Canlı skor senaryosu','<small>Elle giriş · Sabit gol hızı varsayımı. Uzatma, kırmızı kart ve şutlar hesaba katılmaz. Geçmiş canlı verilerle doğrulanmadı.</small>'+fields([['minute','Dakika'],['home','Ev gol'],['away','Konuk gol']])+'<button onclick="live()">Kalan süreyi hesapla</button><div id=liveOut></div>')+
+ fold('Kadro, eksikler ve veri aktarımı','<small>API-Football için paketteki provider.py ile alınan JSON dosyasını seçin. Eşleşmeyi kontrol edin. Oyuncu bilgileri tahmin yüzdesini değiştirmez.</small><input type=file accept=".json" onchange="importFeed(this)"><div id=feed></div>')
+}
+async function importFeed(input){
+ let el=$('feed'),x=found[selected]
+ try{
+ let v=JSON.parse(await input.files[0].text())
+ if(v.day!==x[0]||!confirm(v.day+' · '+v.teams.join(' – ')+'\nBu maç seçili karşılaşma mı?'))throw Error()
+ el.innerHTML='<p>'+esc(v.time)+' · '+esc(v.status)+'</p>'+v.teams.map((t,i)=>row(esc(t),esc(v.lineups[i].join(', ')||'İlk 11 yok'))).join('')+row('Eksikler',esc(v.missing.join(', ')||'Veri yok'))+row('Kaynak',esc(v.book||'Oran yok'))
+ if(v.odds.length===3&&v.status==='NS'){$('market').value='0';priceFields();v.odds.forEach((n,i)=>$('now'+i).value=String(n));prices();el.innerHTML+='<p>Maç sonucu oranları aktarıldı.</p>'}
+ if(['1H','HT','2H'].includes(v.status)&&[v.minute,...v.goals].every(Number.isInteger)){[v.minute,...v.goals].forEach((n,i)=>$(['minute','home','away'][i]).value=String(n));live();el.innerHTML+='<p>Canlı senaryo güncellendi.</p>'}
+ }catch{el.textContent='Aktarım iptal edildi veya tarih ve dosya biçimi uyuşmuyor.'}
+}
+
+function show(i,click=false){
+ selected=i;let x=found[i];document.querySelectorAll('aside [data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===i))
+ if(!x){$('detail').innerHTML='Filtrelere uygun maç yok.';return}
+ let m=matrix(x),p=x[20],r=markets(x),part=(a,b)=>r.slice(a,b).map(([n,v],k)=>row(n,v==null?'Yetersiz veri':pct(v)+' / '+pct(1-v)+(a===25&&x[14][k][1]!=null?' · Sonuç '+x[14][k][1]:''))).join('')
+ $('detail').innerHTML='<button id=back onclick="document.querySelector(\'article\').classList.remove(\'focus\')">← Liste</button><p><small>'+esc(x[2])+' · '+fmt(x[0])+' '+esc(x[1])+'</small></p><h2>'+esc(x[3])+'　'+(x[5].join(' – ')||'–')+'　'+esc(x[4])+'</h2>'+(x[6].length?'İlk yarı '+x[6].join('-'):'')+
+ '<div class=box>V3.3 Form · 1 ev sahibi, X beraberlik, 2 konuk'+tri(p)+'<small>Önceki lig maçı sayısı '+x[15]+(x[15]<30?' · Örneklem küçük':'')+'</small></div>'+
+ panels(x)+'<h2>En olası skorlar</h2>'+m.slice(0,3).map(([a,b,v])=>row(a+' – '+b,pct(v))).join('')+row('Üç skorun toplamı',pct(sum(m.slice(0,3).map(t=>t[2]))))+
+ '<p><small>Her satırda önce yazan seçeneğin, ardından tersinin olasılığı gösterilir.</small></p>'+part(0,7)+
+ fold('Çifte şans ve takım golleri',row('1X / X2 / 12',[1-p[2],1-p[0],1-p[1]].map(pct).join(' · '))+part(7,19))+
+ fold('İlk yarı',!x[18]?'Yeterli ilk yarı geçmişi yok.':tri(x[11])+row('En olası skor '+esc(x[16]),pct(x[17]))+part(19,25))+
+ fold('Kart, korner ve diğer istatistikler',part(25,31)+'<small>Takımların son 12 kayıtlı maçı ve lig ortalaması kullanılır. En az 30 lig maçı ve takım başına 4 gözlem gerekir.</small>')+
+ fold('Deneysel takım gücü modeli',tri(x[8])+'<small>Sezon içinde güncellenen Elo düzeltmesi. Ana modelden farklı sonuç verebilir. Performans sekmesinde karşılaştırın.</small>')
+ if(typeof window!=="undefined")priceFields()
+ if(click&&innerWidth<=740){$('grid').classList.add('focus');scrollTo(0,0)}
+}
+function audit(){
+ let rows=found.filter(x=>x[0]>='2026-11-01'),stats={}
+ function add(n,ok,p,y){let s=stats[n]??=[0,0,0];s[0]++;s[1]+=+ok;s[2]+=p==null?0:-Math.log(Math.max(1e-12,y?p:1-p))}
+ for(let x of rows){
+ let [a,b]=x[5],t=a>b?0:a===b?1:2,m=matrix(x),[c,d]=x[6]
+ for(let k of [20,7,8])add(k===20?'MS · Form V3.3':k===7?'MS · V3.1':'MS · Elo denemesi',best(x[k])===t,x[k][t],true)
+ if(c!=null&&x[18]){let u=c>d?0:c===d?1:2;add('İY sonucu',best(x[11])===u,x[11][u],true);add('İY skor',x[16]===c+'-'+d)}
+ for(let k of [1,3])add('Skor · ilk '+k,m.slice(0,k).some(([i,j])=>i===a&&j===b))
+ for(let [n,p,y] of markets(x))if(p!=null&&y!=null&&(!n.startsWith('İY')||x[18]))add(n,(p>=.5)===y,p,y)
+ }
+ $('audit').innerHTML='<h2>Geçmiş performans · '+rows.length+' maç</h2><p>1 Kasım 2026 ve sonrası. Her pazarda en yüksek olasılıklı seçeneğin isabeti ölçülür. Örneğin KG Var satırına KG Yok seçimleri de dahildir.</p><small>İsabet · doğru / toplam · logaritmik kayıp (düşük değer daha iyi). Skorda yalnızca isabet gösterilir.</small>'+Object.entries(stats).map(([n,[a,b,l]])=>row(n,pct(b/a)+'　'+b+'/'+a+(l?'　'+(l/a).toFixed(3):''))).join('')+
+ '<div class=box>V3.1 tahminleri arşivden alınır. Elo katsayısı 1 Kasım öncesi maçlarla seçildi. Aynı günün sonuçları yeni düzeltmelere girmez. Skorlar iki Poisson dağılımından hesaplanıp maç sonucu yüzdelerine göre dengelenir. İlk yarı ayrı modeldir. Bu geriye dönük test, gelecekte aynı isabeti garanti etmez.</div>'
+}
+function listing(){
+ $('list').innerHTML='<small>'+found.length+' maç</small>'+found.slice(0,limit).map((x,i)=>'<button data-i="'+i+'" onclick="show('+i+',true)"><small>'+fmt(x[0])+' '+esc(x[1])+' · '+esc(x[2])+'</small><br><b>'+esc(x[3])+' '+(x[5].join('–')||'–')+' '+esc(x[4])+'</b><br><small>'+(x[5].length?'Tahmin':x[0]===today?'Durumu doğrulanmadı':'MS')+' · '+names[best(x[20])]+'　'+pct(Math.max(...x[20]))+'</small></button>').join('')+(found.length>limit?'<button onclick="limit+=60;listing()">Daha fazla göster</button>':'')
+}
+function render(k=mode){
+ mode=k;limit=60;$('tabs').innerHTML=labels.map((n,i)=>'<button class="'+(mode===i?'on':'')+'" onclick="render('+i+')">'+n+'</button>').join('')
+ $('grid').classList.remove('focus');$('grid').style.display=mode===2?'none':'';$('audit').hidden=mode!==2
+ found=D.filter(x=>(mode?x[5].length:!x[5].length&&x[0]>=today)&&(!$('league').value||x[2]===$('league').value)&&(!$('day').value||x[0]===$('day').value)&&norm(x[3]+' '+x[4]).includes(norm($('query').value.trim())))
+ if(mode===2)return audit()
+ if(mode)found.reverse()
+ listing();$('list').scrollTop=0;show(0)
+}
+for(let id of ['league','query','day'])$(id).oninput=()=>render()
+$('clear').onclick=()=>{$('league').value=$('query').value=$('day').value='';render()}
+render()
+</script></html>
