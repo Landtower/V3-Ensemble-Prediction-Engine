@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-12-16T11:50:24.546885+00:00",
+  "generated_at_utc": "2026-12-17T06:14:21.908831+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
   "competition_count": 18,
   "totals": {
-    "fixtures_2627.csv_rows": 2866,
-    "results_2627.csv_rows": 2834,
+    "fixtures_2627.csv_rows": 2861,
+    "results_2627.csv_rows": 2839,
     "goals_2627.csv_rows": 3046
   },
   "inventory": [
@@ -240,14 +240,14 @@
       "competition_id": "JPN-J1-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 12,
+      "rows": 10,
       "columns": 5
     },
     {
       "competition_id": "JPN-J1-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 387,
+      "rows": 389,
       "columns": 29
     },
     {
@@ -280,14 +280,14 @@
       "competition_id": "SAU-PRO-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 171,
+      "rows": 168,
       "columns": 5
     },
     {
       "competition_id": "SAU-PRO-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 135,
+      "rows": 138,
       "columns": 29
     },
     {

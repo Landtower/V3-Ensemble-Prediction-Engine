@@ -1,42 +1,42 @@
 {
-  "generated_at_utc": "2026-12-16T11:56:46.298858+00:00",
+  "generated_at_utc": "2026-12-17T06:18:17.046872+00:00",
   "information_cutoff": "Earlier source-local calendar dates only; target-day results excluded.",
   "iterations_per_match_per_model": 100000,
   "models": {
     "bayesian_gamma_poisson": {
       "predictions": 5700,
-      "matches": 2834,
-      "accuracy": 0.4541284403669725,
-      "log_loss": 1.0617772439602458,
-      "brier_score": 0.6375362491335934
+      "matches": 2839,
+      "accuracy": 0.4543853469531525,
+      "log_loss": 1.0615448506839984,
+      "brier_score": 0.6373880812030305
     },
     "bivariate_poisson": {
       "predictions": 5700,
-      "matches": 2834,
-      "accuracy": 0.45589273112208895,
-      "log_loss": 1.0678375473949049,
-      "brier_score": 0.6401860997646442
+      "matches": 2839,
+      "accuracy": 0.4561465304684748,
+      "log_loss": 1.0676461183518213,
+      "brier_score": 0.6400622644634033
     },
     "dixon_coles": {
       "predictions": 5700,
-      "matches": 2834,
-      "accuracy": 0.4544812985179958,
-      "log_loss": 1.0660316781811643,
-      "brier_score": 0.6392049441549046
+      "matches": 2839,
+      "accuracy": 0.45473758365621697,
+      "log_loss": 1.0658486157222775,
+      "brier_score": 0.6390866245613241
     },
     "elo_adjusted_poisson": {
       "predictions": 5700,
-      "matches": 2834,
-      "accuracy": 0.4562455892731122,
-      "log_loss": 1.0632655684588086,
-      "brier_score": 0.6379538103887085
+      "matches": 2839,
+      "accuracy": 0.45649876717153925,
+      "log_loss": 1.0630344284409534,
+      "brier_score": 0.6378038525425854
     },
     "time_decayed_poisson": {
       "predictions": 5700,
-      "matches": 2834,
-      "accuracy": 0.4537755822159492,
-      "log_loss": 1.0639670104434908,
-      "brier_score": 0.6384892741184909
+      "matches": 2839,
+      "accuracy": 0.4540331102500881,
+      "log_loss": 1.063741972543264,
+      "brier_score": 0.6383455049101103
     }
   },
   "prediction_rows": 28500,

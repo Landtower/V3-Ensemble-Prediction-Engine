@@ -1,9 +1,9 @@
 {
   "provider": "StrikerAPI",
   "status": "success",
-  "request_date_utc": "2026-12-16",
+  "request_date_utc": "2026-12-17",
   "date_utc": "2026-12-17",
-  "retrieved_at_utc": "2026-12-16T11:50:46.708935+00:00",
+  "retrieved_at_utc": "2026-12-17T06:14:39.730774+00:00",
   "eligible_fixture_count_for_query_date": 1,
   "upcoming_window_days": 4,
   "games_returned": 0,
