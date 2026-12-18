@@ -1,7 +1,7 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-18T11:46:18.336872+00:00",
+  "retrieved_at_utc": "2026-12-18T17:06:42.383626+00:00",
   "free_plan_request_limit_per_day": 15000,
   "catalogue_leagues_seen": 77,
   "competitions_matched": 12,
@@ -9,9 +9,9 @@
   "player_stat_rows_new": 0,
   "player_stat_rows_total": 16046,
   "lineup_window_hours": 3,
-  "lineup_player_rows": 12661,
-  "lineups_confirmed": 778,
-  "lineups_unconfirmed": 11883,
+  "lineup_player_rows": 12663,
+  "lineups_confirmed": 908,
+  "lineups_unconfirmed": 11755,
   "competitions": {
     "ENG-PREMIER-LEAGUE": {
       "status": "ok",
@@ -32,7 +32,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 1,
       "lineup_window_hours": 3
     },
     "GER-BUNDESLIGA": {
@@ -43,7 +43,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 1,
       "lineup_window_hours": 3
     },
     "GER-2-BUNDESLIGA": {
@@ -54,7 +54,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 2,
       "lineup_window_hours": 3
     },
     "ESP-LA-LIGA": {
@@ -76,7 +76,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 2,
       "lineup_window_hours": 3
     },
     "FRA-LIGUE-1": {
@@ -98,7 +98,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 1,
       "lineup_window_hours": 3
     },
     "POR-PRIMEIRA-LIGA": {
