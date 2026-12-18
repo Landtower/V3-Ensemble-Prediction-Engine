@@ -1,13 +1,13 @@
 {
-  "generated_at_utc": "2026-12-17T06:14:21.908831+00:00",
+  "generated_at_utc": "2026-12-18T05:41:21.304209+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
   "competition_count": 18,
   "totals": {
-    "fixtures_2627.csv_rows": 2861,
-    "results_2627.csv_rows": 2839,
-    "goals_2627.csv_rows": 3046
+    "fixtures_2627.csv_rows": 2850,
+    "results_2627.csv_rows": 2860,
+    "goals_2627.csv_rows": 3096
   },
   "inventory": [
     {
@@ -220,14 +220,14 @@
       "competition_id": "TUR-1-LIG",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 111,
+      "rows": 120,
       "columns": 5
     },
     {
       "competition_id": "TUR-1-LIG",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 107,
+      "rows": 108,
       "columns": 29
     },
     {
@@ -280,14 +280,14 @@
       "competition_id": "SAU-PRO-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 168,
+      "rows": 166,
       "columns": 5
     },
     {
       "competition_id": "SAU-PRO-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 138,
+      "rows": 140,
       "columns": 29
     },
     {
@@ -362,21 +362,21 @@
       "competition_id": "UEFA-CONFERENCE-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 19,
+      "rows": 1,
       "columns": 5
     },
     {
       "competition_id": "UEFA-CONFERENCE-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 95,
+      "rows": 113,
       "columns": 29
     },
     {
       "competition_id": "UEFA-CONFERENCE-LEAGUE",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 213,
+      "rows": 263,
       "columns": 8
     }
   ],

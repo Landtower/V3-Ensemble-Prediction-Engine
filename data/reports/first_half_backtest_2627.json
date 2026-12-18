@@ -1,11 +1,11 @@
 {
-  "generated_at_utc": "2026-12-17T06:21:49.048151+00:00",
+  "generated_at_utc": "2026-12-18T05:53:17.954889+00:00",
   "model": "Team-shrunk independent Poisson first-half score model",
   "information_cutoff": "Earlier source-local calendar dates only; target-day results excluded.",
   "feature_inputs": [
     "prior half-time home and away goals"
   ],
-  "fixtures_predicted": 5700,
+  "fixtures_predicted": 5710,
   "matches_evaluated": 1493,
   "iterations_per_match_per_model": 100000,
   "simulated_markets": [
