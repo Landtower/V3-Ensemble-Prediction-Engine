@@ -1,13 +1,13 @@
 {
-  "generated_at_utc": "2026-12-18T05:41:21.304209+00:00",
+  "generated_at_utc": "2026-12-19T05:30:37.580445+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
   "competition_count": 18,
   "totals": {
-    "fixtures_2627.csv_rows": 2850,
-    "results_2627.csv_rows": 2860,
-    "goals_2627.csv_rows": 3096
+    "fixtures_2627.csv_rows": 2829,
+    "results_2627.csv_rows": 2877,
+    "goals_2627.csv_rows": 3115
   },
   "inventory": [
     {
@@ -35,14 +35,14 @@
       "competition_id": "ENG-CHAMPIONSHIP",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 300,
+      "rows": 299,
       "columns": 5
     },
     {
       "competition_id": "ENG-CHAMPIONSHIP",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 252,
+      "rows": 253,
       "columns": 29
     },
     {
@@ -55,42 +55,42 @@
       "competition_id": "GER-BUNDESLIGA",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 189,
+      "rows": 188,
       "columns": 5
     },
     {
       "competition_id": "GER-BUNDESLIGA",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 117,
+      "rows": 118,
       "columns": 29
     },
     {
       "competition_id": "GER-BUNDESLIGA",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 409,
+      "rows": 411,
       "columns": 8
     },
     {
       "competition_id": "GER-2-BUNDESLIGA",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 171,
+      "rows": 169,
       "columns": 5
     },
     {
       "competition_id": "GER-2-BUNDESLIGA",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 135,
+      "rows": 137,
       "columns": 29
     },
     {
       "competition_id": "GER-2-BUNDESLIGA",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 398,
+      "rows": 403,
       "columns": 8
     },
     {
@@ -118,21 +118,21 @@
       "competition_id": "ITA-SERIE-A",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 230,
+      "rows": 228,
       "columns": 5
     },
     {
       "competition_id": "ITA-SERIE-A",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 150,
+      "rows": 152,
       "columns": 29
     },
     {
       "competition_id": "ITA-SERIE-A",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 367,
+      "rows": 379,
       "columns": 8
     },
     {
@@ -160,14 +160,14 @@
       "competition_id": "NED-EREDIVISIE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 164,
+      "rows": 163,
       "columns": 5
     },
     {
       "competition_id": "NED-EREDIVISIE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 142,
+      "rows": 143,
       "columns": 29
     },
     {
@@ -200,14 +200,14 @@
       "competition_id": "TUR-SUPER-LIG",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 171,
+      "rows": 169,
       "columns": 5
     },
     {
       "competition_id": "TUR-SUPER-LIG",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 135,
+      "rows": 137,
       "columns": 29
     },
     {
@@ -220,14 +220,14 @@
       "competition_id": "TUR-1-LIG",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 120,
+      "rows": 119,
       "columns": 5
     },
     {
       "competition_id": "TUR-1-LIG",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 108,
+      "rows": 105,
       "columns": 29
     },
     {
@@ -260,14 +260,14 @@
       "competition_id": "NED-EERSTE-DIVISIE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 190,
+      "rows": 182,
       "columns": 5
     },
     {
       "competition_id": "NED-EERSTE-DIVISIE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 190,
+      "rows": 198,
       "columns": 29
     },
     {
@@ -280,14 +280,14 @@
       "competition_id": "SAU-PRO-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 166,
+      "rows": 164,
       "columns": 5
     },
     {
       "competition_id": "SAU-PRO-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 140,
+      "rows": 142,
       "columns": 29
     },
     {
@@ -362,14 +362,14 @@
       "competition_id": "UEFA-CONFERENCE-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 1,
+      "rows": 0,
       "columns": 5
     },
     {
       "competition_id": "UEFA-CONFERENCE-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 113,
+      "rows": 114,
       "columns": 29
     },
     {
