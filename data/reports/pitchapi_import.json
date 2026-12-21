@@ -1,17 +1,17 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-21T06:39:48.505904+00:00",
+  "retrieved_at_utc": "2026-12-21T16:28:08.854076+00:00",
   "free_plan_request_limit_per_day": 15000,
   "catalogue_leagues_seen": 77,
   "competitions_matched": 12,
   "competitions_unmatched": 0,
-  "player_stat_rows_new": 0,
-  "player_stat_rows_total": 20080,
+  "player_stat_rows_new": 30,
+  "player_stat_rows_total": 20110,
   "lineup_window_hours": 3,
-  "lineup_player_rows": 14426,
-  "lineups_confirmed": 1246,
-  "lineups_unconfirmed": 13180,
+  "lineup_player_rows": 14425,
+  "lineups_confirmed": 1286,
+  "lineups_unconfirmed": 13139,
   "competitions": {
     "ENG-PREMIER-LEAGUE": {
       "status": "ok",
@@ -109,7 +109,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 1,
       "lineup_window_hours": 3
     },
     "TUR-SUPER-LIG": {
@@ -120,18 +120,18 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 1,
       "lineup_window_hours": 3
     },
     "TUR-1-LIG": {
       "status": "ok",
       "provider_league_id": "l_1BFfna",
       "matches_seen": 765,
-      "completed_matches_candidates": 573,
+      "completed_matches_candidates": 574,
       "player_matches_selected": 12,
-      "player_matches_requested": 0,
-      "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "player_matches_requested": 1,
+      "cached_player_matches": 11,
+      "lineup_matches_in_window": 1,
       "lineup_window_hours": 3
     },
     "JPN-J1-LEAGUE": {
