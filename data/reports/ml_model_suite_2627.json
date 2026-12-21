@@ -1,24 +1,24 @@
 {
-  "generated_at_utc": "2026-12-20T05:31:56.880002+00:00",
+  "generated_at_utc": "2026-12-21T06:06:26.654927+00:00",
   "information_cutoff": "Earlier source-local calendar dates only; target-day results excluded.",
   "iterations_per_match_per_model": 100000,
   "minimum_training_matches": 60,
-  "available_prior_match_rows": 2934,
+  "available_prior_match_rows": 2973,
   "cold_start_fallback_rows": 136,
   "models": {
     "xgboost": {
       "predictions": 5702,
-      "matches": 2934,
-      "accuracy": 0.4723926380368098,
-      "log_loss": 1.0470491050868602,
-      "brier_score": 0.6305888362567819
+      "matches": 2973,
+      "accuracy": 0.47494113689875544,
+      "log_loss": 1.0453465321697146,
+      "brier_score": 0.6293569757221653
     },
     "lightgbm": {
       "predictions": 5702,
-      "matches": 2934,
-      "accuracy": 0.4611451942740286,
-      "log_loss": 1.0439255197858919,
-      "brier_score": 0.6285683571833677
+      "matches": 2973,
+      "accuracy": 0.46350487722838885,
+      "log_loss": 1.042188050745608,
+      "brier_score": 0.6273126048285238
     }
   },
   "feature_inputs": [

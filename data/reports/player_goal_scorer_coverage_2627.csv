@@ -1,19 +1,19 @@
 competition_id,events,scorer_names,unmatched_events,scorer_name_coverage,status,interpretation
-ENG-PREMIER-LEAGUE,362,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-ENG-CHAMPIONSHIP,0,0,0,,no_goal_event_file,No player model input is available for this competition.
-GER-BUNDESLIGA,429,429,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-GER-2-BUNDESLIGA,422,422,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-ESP-LA-LIGA,434,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-ITA-SERIE-A,389,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-FRA-LIGUE-1,291,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-NED-EREDIVISIE,0,0,0,,no_goal_event_file,No player model input is available for this competition.
-POR-PRIMEIRA-LIGA,0,0,0,,no_goal_event_file,No player model input is available for this competition.
-TUR-SUPER-LIG,0,0,0,,no_goal_event_file,No player model input is available for this competition.
+ENG-PREMIER-LEAGUE,371,371,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+ENG-CHAMPIONSHIP,612,612,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+GER-BUNDESLIGA,441,441,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+GER-2-BUNDESLIGA,433,433,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+ESP-LA-LIGA,446,446,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+ITA-SERIE-A,402,402,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+FRA-LIGUE-1,291,291,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+NED-EREDIVISIE,457,457,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+POR-PRIMEIRA-LIGA,290,290,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+TUR-SUPER-LIG,428,428,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 TUR-1-LIG,0,0,0,,no_goal_event_file,No player model input is available for this competition.
-JPN-J1-LEAGUE,0,0,0,,no_goal_event_file,No player model input is available for this competition.
-NED-EERSTE-DIVISIE,0,0,0,,no_goal_event_file,No player model input is available for this competition.
-SAU-PRO-LEAGUE,0,0,0,,no_goal_event_file,No player model input is available for this competition.
-ESP-SEGUNDA-DIVISION,0,0,0,,no_goal_event_file,No player model input is available for this competition.
-UEFA-CHAMPIONS-LEAGUE,317,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-UEFA-EUROPA-LEAGUE,277,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-UEFA-CONFERENCE-LEAGUE,263,0,0,0.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+JPN-J1-LEAGUE,949,949,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+NED-EERSTE-DIVISIE,714,714,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+SAU-PRO-LEAGUE,431,431,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+ESP-SEGUNDA-DIVISION,555,555,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+UEFA-CHAMPIONS-LEAGUE,317,317,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+UEFA-EUROPA-LEAGUE,277,277,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+UEFA-CONFERENCE-LEAGUE,263,263,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
