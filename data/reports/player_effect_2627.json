@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-22T04:02:21.637607+00:00",
-  "fixture_predictions": 5702,
+  "generated_at_utc": "2026-12-22T07:06:23.175411+00:00",
+  "fixture_predictions": 5708,
   "iterations_per_match_per_model": 100000,
   "confirmed_lineup_coverage": 0,
   "prior_player_history_coverage": 0,
@@ -8,7 +8,7 @@
   "cold_start": "Missing player history or confirmed lineups yields the existing time-decayed team baseline without an invented player adjustment.",
   "source_rows": {
     "player_stats": 20361,
-    "lineup_players": 14425
+    "lineup_players": 14423
   },
   "limitations": [
     "This is a shrinkage-based player-lineup impact model, not an independently trained player-value estimator.",
