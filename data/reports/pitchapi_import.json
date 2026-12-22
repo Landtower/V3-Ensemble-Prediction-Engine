@@ -1,7 +1,7 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-22T11:09:53.865122+00:00",
+  "retrieved_at_utc": "2026-12-22T18:05:47.837334+00:00",
   "free_plan_request_limit_per_day": 15000,
   "catalogue_leagues_seen": 77,
   "competitions_matched": 12,
@@ -109,7 +109,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 2,
       "lineup_window_hours": 3
     },
     "TUR-SUPER-LIG": {
