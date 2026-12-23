@@ -7,7 +7,7 @@ ESP-LA-LIGA,448,448,0,1.000000,post_match_scorer_events_only,"Scorer names do no
 ITA-SERIE-A,402,402,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 FRA-LIGUE-1,291,291,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 NED-EREDIVISIE,457,457,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-POR-PRIMEIRA-LIGA,303,303,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+POR-PRIMEIRA-LIGA,311,311,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 TUR-SUPER-LIG,429,429,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 TUR-1-LIG,0,0,0,,no_goal_event_file,No player model input is available for this competition.
 JPN-J1-LEAGUE,949,949,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
