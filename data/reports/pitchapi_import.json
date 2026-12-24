@@ -1,7 +1,7 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-24T09:38:44.371198+00:00",
+  "retrieved_at_utc": "2026-12-24T16:55:46.035494+00:00",
   "free_plan_request_limit_per_day": 15000,
   "catalogue_leagues_seen": 77,
   "competitions_matched": 12,
