@@ -1,6 +1,6 @@
 competition_id,events,scorer_names,unmatched_events,scorer_name_coverage,status,interpretation
-ENG-PREMIER-LEAGUE,372,372,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
-ENG-CHAMPIONSHIP,612,612,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+ENG-PREMIER-LEAGUE,382,382,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
+ENG-CHAMPIONSHIP,637,637,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 GER-BUNDESLIGA,441,441,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 GER-2-BUNDESLIGA,433,433,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."
 ESP-LA-LIGA,448,448,0,1.000000,post_match_scorer_events_only,"Scorer names do not identify appearances, minutes, lineup status, or pre-match availability."

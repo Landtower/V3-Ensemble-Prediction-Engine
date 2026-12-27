@@ -1,10 +1,10 @@
 competition_id,file,status,rows,columns
-ENG-PREMIER-LEAGUE,fixtures_2627.csv,ok,220,5
-ENG-PREMIER-LEAGUE,results_2627.csv,ok,160,57
-ENG-PREMIER-LEAGUE,goals_2627.csv,ok,372,11
-ENG-CHAMPIONSHIP,fixtures_2627.csv,ok,288,5
-ENG-CHAMPIONSHIP,results_2627.csv,ok,264,57
-ENG-CHAMPIONSHIP,goals_2627.csv,ok,612,11
+ENG-PREMIER-LEAGUE,fixtures_2627.csv,ok,213,5
+ENG-PREMIER-LEAGUE,results_2627.csv,ok,167,57
+ENG-PREMIER-LEAGUE,goals_2627.csv,ok,382,11
+ENG-CHAMPIONSHIP,fixtures_2627.csv,ok,276,5
+ENG-CHAMPIONSHIP,results_2627.csv,ok,276,57
+ENG-CHAMPIONSHIP,goals_2627.csv,ok,637,11
 GER-BUNDESLIGA,fixtures_2627.csv,ok,180,5
 GER-BUNDESLIGA,results_2627.csv,ok,126,57
 GER-BUNDESLIGA,goals_2627.csv,ok,441,11

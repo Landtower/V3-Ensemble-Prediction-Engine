@@ -1,55 +1,55 @@
 {
-  "generated_at_utc": "2026-12-25T06:35:32.599906+00:00",
+  "generated_at_utc": "2026-12-27T06:08:29.002352+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
   "competition_count": 18,
   "totals": {
-    "fixtures_2627.csv_rows": 2727,
-    "results_2627.csv_rows": 2981,
-    "goals_2627.csv_rows": 7718
+    "fixtures_2627.csv_rows": 2708,
+    "results_2627.csv_rows": 3000,
+    "goals_2627.csv_rows": 7753
   },
   "inventory": [
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 220,
+      "rows": 213,
       "columns": 5
     },
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 160,
+      "rows": 167,
       "columns": 57
     },
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 372,
+      "rows": 382,
       "columns": 11
     },
     {
       "competition_id": "ENG-CHAMPIONSHIP",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 288,
+      "rows": 276,
       "columns": 5
     },
     {
       "competition_id": "ENG-CHAMPIONSHIP",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 264,
+      "rows": 276,
       "columns": 57
     },
     {
       "competition_id": "ENG-CHAMPIONSHIP",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 612,
+      "rows": 637,
       "columns": 11
     },
     {
