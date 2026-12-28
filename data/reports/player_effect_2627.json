@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-27T20:53:38.026940+00:00",
+  "generated_at_utc": "2026-12-28T00:27:14.535421+00:00",
   "fixture_predictions": 5708,
   "iterations_per_match_per_model": 100000,
   "confirmed_lineup_coverage": 0,
@@ -7,7 +7,7 @@
   "information_cutoff": "Player match stats strictly earlier than target local kickoff date; only confirmed starting XIs are used.",
   "cold_start": "Missing player history or confirmed lineups yields the existing time-decayed team baseline without an invented player adjustment.",
   "source_rows": {
-    "player_stats": 21332,
+    "player_stats": 21374,
     "lineup_players": 15463
   },
   "limitations": [
