@@ -1,42 +1,42 @@
 {
-  "generated_at_utc": "2026-12-27T06:13:57.451325+00:00",
+  "generated_at_utc": "2026-12-28T07:08:38.164521+00:00",
   "information_cutoff": "Earlier source-local calendar dates only; target-day results excluded.",
   "iterations_per_match_per_model": 100000,
   "models": {
     "bayesian_gamma_poisson": {
       "predictions": 5708,
-      "matches": 3000,
-      "accuracy": 0.4613333333333333,
-      "log_loss": 1.0574604507713528,
-      "brier_score": 0.634614657692268
+      "matches": 3004,
+      "accuracy": 0.4620505992010652,
+      "log_loss": 1.0573701993713251,
+      "brier_score": 0.634559885278763
     },
     "bivariate_poisson": {
       "predictions": 5708,
-      "matches": 3000,
-      "accuracy": 0.463,
-      "log_loss": 1.0628486316501309,
-      "brier_score": 0.6369835325318003
+      "matches": 3004,
+      "accuracy": 0.4633821571238349,
+      "log_loss": 1.062730186914408,
+      "brier_score": 0.6369140727545942
     },
     "dixon_coles": {
       "predictions": 5708,
-      "matches": 3000,
-      "accuracy": 0.46166666666666667,
-      "log_loss": 1.061232408659072,
-      "brier_score": 0.6361025902848663
+      "matches": 3004,
+      "accuracy": 0.46171770972037285,
+      "log_loss": 1.0611021698233676,
+      "brier_score": 0.6360249136223031
     },
     "elo_adjusted_poisson": {
       "predictions": 5708,
-      "matches": 3000,
-      "accuracy": 0.4633333333333333,
-      "log_loss": 1.0586094642953765,
-      "brier_score": 0.634884636088401
+      "matches": 3004,
+      "accuracy": 0.4640479360852197,
+      "log_loss": 1.0584873400648727,
+      "brier_score": 0.6348121828916119
     },
     "time_decayed_poisson": {
       "predictions": 5708,
-      "matches": 3000,
-      "accuracy": 0.46066666666666667,
-      "log_loss": 1.0593352415572053,
-      "brier_score": 0.6354253600748682
+      "matches": 3004,
+      "accuracy": 0.4613848202396804,
+      "log_loss": 1.059218520442678,
+      "brier_score": 0.6353545968101881
     }
   },
   "prediction_rows": 28540,

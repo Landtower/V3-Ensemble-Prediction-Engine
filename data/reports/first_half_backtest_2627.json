@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-27T06:18:51.849149+00:00",
+  "generated_at_utc": "2026-12-28T07:13:30.459305+00:00",
   "model": "Team-shrunk independent Poisson first-half score model",
   "information_cutoff": "Earlier source-local calendar dates only; target-day results excluded.",
   "feature_inputs": [
@@ -17,9 +17,9 @@
   ],
   "metrics": {
     "matches": 1580,
-    "accuracy": 0.3943037974683544,
-    "log_loss": 1.089423612389636,
-    "brier_score": 0.660240983270254,
+    "accuracy": 0.39367088607594936,
+    "log_loss": 1.0894370062666328,
+    "brier_score": 0.6602514206967097,
     "home_goals_mae": 0.7080814734177224,
     "away_goals_mae": 0.6677505499999988
   },

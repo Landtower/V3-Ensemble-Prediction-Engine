@@ -1,34 +1,34 @@
 {
-  "generated_at_utc": "2026-12-27T06:08:29.002352+00:00",
+  "generated_at_utc": "2026-12-28T07:03:13.161776+00:00",
   "source": "open-matchday",
   "season": "2627",
   "input_directory": "/home/runner/work/V3-Ensemble-Prediction-Engine/V3-Ensemble-Prediction-Engine/data/raw/open_matchday/current",
   "competition_count": 18,
   "totals": {
-    "fixtures_2627.csv_rows": 2708,
-    "results_2627.csv_rows": 3000,
-    "goals_2627.csv_rows": 7753
+    "fixtures_2627.csv_rows": 2704,
+    "results_2627.csv_rows": 3004,
+    "goals_2627.csv_rows": 7763
   },
   "inventory": [
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 213,
+      "rows": 210,
       "columns": 5
     },
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 167,
+      "rows": 170,
       "columns": 57
     },
     {
       "competition_id": "ENG-PREMIER-LEAGUE",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 382,
+      "rows": 389,
       "columns": 11
     },
     {
@@ -182,21 +182,21 @@
       "competition_id": "POR-PRIMEIRA-LIGA",
       "file": "fixtures_2627.csv",
       "status": "ok",
-      "rows": 172,
+      "rows": 171,
       "columns": 5
     },
     {
       "competition_id": "POR-PRIMEIRA-LIGA",
       "file": "results_2627.csv",
       "status": "ok",
-      "rows": 134,
+      "rows": 135,
       "columns": 57
     },
     {
       "competition_id": "POR-PRIMEIRA-LIGA",
       "file": "goals_2627.csv",
       "status": "ok",
-      "rows": 311,
+      "rows": 314,
       "columns": 11
     },
     {
