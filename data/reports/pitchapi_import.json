@@ -1,7 +1,7 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-28T07:21:27.098607+00:00",
+  "retrieved_at_utc": "2026-12-28T17:59:48.200198+00:00",
   "free_plan_request_limit_per_day": 15000,
   "catalogue_leagues_seen": 77,
   "competitions_matched": 12,
@@ -9,9 +9,9 @@
   "player_stat_rows_new": 0,
   "player_stat_rows_total": 21374,
   "lineup_window_hours": 3,
-  "lineup_player_rows": 16150,
-  "lineups_confirmed": 1606,
-  "lineups_unconfirmed": 14544,
+  "lineup_player_rows": 16153,
+  "lineups_confirmed": 1652,
+  "lineups_unconfirmed": 14501,
   "competitions": {
     "ENG-PREMIER-LEAGUE": {
       "status": "ok",
@@ -109,7 +109,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 3,
       "lineup_window_hours": 3
     },
     "TUR-SUPER-LIG": {
