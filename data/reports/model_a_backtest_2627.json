@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-28T07:12:44.125777+00:00",
+  "generated_at_utc": "2026-12-29T07:37:29.340546+00:00",
   "model": "Model A score-only independent-Poisson baseline",
   "method": "Expanding same-competition history; only matches on earlier source-local calendar dates are used. All matches on the target date are excluded because source kickoff UTC offsets are unavailable.",
   "feature_inputs": [
@@ -33,30 +33,30 @@
     ]
   },
   "fixture_predictions": 5708,
-  "completed_matches_evaluated": 3004,
+  "completed_matches_evaluated": 3007,
   "cold_start_predictions": 65,
   "overall": {
-    "matches": 3004,
-    "accuracy": 0.4677097203728362,
-    "log_loss": 1.0427493186941312,
-    "brier_score": 0.627667030907819,
-    "home_goals_mae": 1.038003299600532,
-    "away_goals_mae": 0.9935586391478027
+    "matches": 3007,
+    "accuracy": 0.4679082141669438,
+    "log_loss": 1.042462666106062,
+    "brier_score": 0.6274607101711307,
+    "home_goals_mae": 1.0376063717991346,
+    "away_goals_mae": 0.992859596940472
   },
   "league_average_benchmark": {
-    "matches": 3004,
-    "accuracy": 0.43974700399467376,
-    "log_loss": 1.070169052485171,
-    "brier_score": 0.6478700258656584,
-    "home_goals_mae": 1.068828229693742,
-    "away_goals_mae": 1.0050853195739005
+    "matches": 3007,
+    "accuracy": 0.43964083804456267,
+    "log_loss": 1.0702132589067808,
+    "brier_score": 0.6478983567140105,
+    "home_goals_mae": 1.0688947302959764,
+    "away_goals_mae": 1.004539572331226
   },
   "delta_model_a_minus_benchmark": {
-    "accuracy": 0.027962716378162444,
-    "log_loss": -0.02741973379103979,
-    "brier_score": -0.020202994957839504,
-    "home_goals_mae": -0.030824930093209968,
-    "away_goals_mae": -0.011526680426097724
+    "accuracy": 0.028267376122381116,
+    "log_loss": -0.027750592800718676,
+    "brier_score": -0.020437646542879828,
+    "home_goals_mae": -0.03128835849684175,
+    "away_goals_mae": -0.01167997539075405
   },
   "by_competition": {
     "ENG-CHAMPIONSHIP": {
@@ -336,27 +336,27 @@
     },
     "POR-PRIMEIRA-LIGA": {
       "model_a": {
-        "matches": 135,
-        "accuracy": 0.4888888888888889,
-        "log_loss": 0.9973703256028206,
-        "brier_score": 0.5973010287825382,
-        "home_goals_mae": 0.9278608888888891,
-        "away_goals_mae": 0.941209177777778
+        "matches": 138,
+        "accuracy": 0.4927536231884058,
+        "log_loss": 0.9921107071024522,
+        "brier_score": 0.5934654603126424,
+        "home_goals_mae": 0.9216062898550726,
+        "away_goals_mae": 0.9271151811594206
       },
       "league_average_benchmark": {
-        "matches": 135,
-        "accuracy": 0.362962962962963,
-        "log_loss": 1.0803725053397732,
-        "brier_score": 0.6556242899685079,
-        "home_goals_mae": 0.9709380444444448,
-        "away_goals_mae": 1.0082514740740744
+        "matches": 138,
+        "accuracy": 0.36231884057971014,
+        "log_loss": 1.081113942667429,
+        "brier_score": 0.6560730440894247,
+        "home_goals_mae": 0.9745151304347829,
+        "away_goals_mae": 0.9962908913043481
       },
       "delta_model_a_minus_benchmark": {
-        "accuracy": 0.12592592592592589,
-        "log_loss": -0.08300217973695267,
-        "brier_score": -0.058323261185969644,
-        "home_goals_mae": -0.04307715555555569,
-        "away_goals_mae": -0.06704229629629643
+        "accuracy": 0.13043478260869568,
+        "log_loss": -0.0890032355649768,
+        "brier_score": -0.06260758377678233,
+        "home_goals_mae": -0.05290884057971024,
+        "away_goals_mae": -0.06917571014492752
       }
     },
     "SAU-PRO-LEAGUE": {
