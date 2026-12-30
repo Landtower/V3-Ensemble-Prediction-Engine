@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-29T07:30:21.344906+00:00",
+  "generated_at_utc": "2026-12-30T06:55:58.799866+00:00",
   "model": "OpenPlay xG time-decayed independent-Poisson / Skellam score-difference model",
   "information_cutoff": "Historical xG availability date must be strictly earlier than fixture local date.",
   "historical_xg_rows": 21555,
