@@ -1,7 +1,7 @@
 {
   "provider": "PitchAPI",
   "status": "success",
-  "retrieved_at_utc": "2026-12-30T11:00:38.624606+00:00",
+  "retrieved_at_utc": "2026-12-30T18:20:24.260038+00:00",
   "free_plan_request_limit_per_day": 15000,
   "catalogue_leagues_seen": 77,
   "competitions_matched": 12,
@@ -21,7 +21,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 7,
       "lineup_window_hours": 3
     },
     "ENG-CHAMPIONSHIP": {
@@ -109,7 +109,7 @@
       "player_matches_selected": 12,
       "player_matches_requested": 0,
       "cached_player_matches": 12,
-      "lineup_matches_in_window": 0,
+      "lineup_matches_in_window": 1,
       "lineup_window_hours": 3
     },
     "TUR-SUPER-LIG": {
