@@ -1,7 +1,7 @@
 {
   "provider": "open-matchday",
   "season": "2627",
-  "retrieved_at_utc": "2026-12-30T06:54:48.750458+00:00",
+  "retrieved_at_utc": "2026-12-31T06:56:47.898083+00:00",
   "upstream_commit": "1ff0131e7f6e4efb294945931e64876e00b277df",
   "summary_generated_utc": "2026-12-29T19:02:25Z",
   "snapshot_directory": "data/raw/open_matchday/current",
